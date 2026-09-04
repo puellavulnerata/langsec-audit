@@ -274,8 +274,8 @@ thing to report, rather than assert.
   resource-blindness of first- and higher-order logic, and the definition admitting a
   weird control-flow graph that adds no edges.
 - S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the Reddit
-  comment bomb and Heiderich's CSS-only password extraction, as substitution-is-computation
-  templates.
+  comment bomb and Heiderich's CSS-only password extraction, as templates for
+  substitution as computation.
 - D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
   & Potential Applications for ICS. S4x14, 2013 — Machine A has a hidden Machine B inside
   it, an exploit is proof Machine B exists, and the distinction from reprogramming.
