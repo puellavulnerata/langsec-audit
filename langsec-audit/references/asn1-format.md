@@ -1,0 +1,141 @@
+# ASN.1 and its encoding rules
+
+Read this during Step 2 whenever X.509, PKCS, LDAP, SNMP, Kerberos, TLS certificates,
+CMS, or any telecom protocol crosses a trust boundary. ASN.1 is the format the langsec
+literature returns to most often, because it is the case where the *specification's form*
+demonstrably caused the vulnerability class.
+
+## Separate the notation from the encoding
+
+ASN.1 is a schema notation. BER, CER, DER, PER, OER, XER, and JER are encoding rules for
+it. An audit that says "the ASN.1 parser" has not said enough; name the encoding rules,
+because the accepted language differs enormously between them.
+
+The module itself is part of the grammar in a way that is easy to miss: whether tagging is
+implicit or explicit is declared in the module header, and it changes the bytes on the
+wire. A reader implemented against one module and a writer against another produce
+mutually unintelligible encodings of the same abstract value.
+
+## Why the parsers are hand-written, and why that matters
+
+The causal chain, from the Kaminsky–Patterson–Sassaman work, is worth stating in a report
+because it explains the vulnerability *class* rather than an instance:
+
+ASN.1 requires a context-sensitive parser. The specification is not written in a form
+conducive to generating one. So implementations hand-write their parsers. Hand-written
+parsers of a context-sensitive format produce different parse trees for the same input.
+Those divergences are exploitable, and there are many of them — the PKI Layer Cake work
+found over twenty distinct ways that SSL/TLS implementations could interpret the same
+certificate, including the Common Name, which is the field the whole system's identity
+decision rests on.
+
+The recommendation that follows is in `grammar-classification.md`: compile the module with
+a real ASN.1 compiler rather than hand-rolling a reader. Where that is refused, the audit's
+job is to say what is being accepted in exchange.
+
+## BER is ambiguous by design; DER is a subset nobody enforces
+
+BER permits multiple valid encodings of the same abstract value. That is not a defect in
+BER — it is a design goal, for streaming encoders — but it means byte-level comparison,
+hashing, and signing are meaningless over BER.
+
+The constructs that vary:
+
+- **Indefinite-length encoding**, terminated by an end-of-contents marker, so length is
+  not known in advance and nesting is delimited rather than counted.
+- **Non-minimal length encoding**: the long form with more length octets than necessary,
+  including a length of 0 written in several bytes.
+- **Constructed strings**: an OCTET STRING or a character string split into an arbitrary
+  number of chunks. A parser that reassembles them and one that rejects them accept
+  different languages, and a filter looking for a substring can be evaded by splitting it
+  across chunks.
+- **BOOLEAN**: any non-zero content octet is true in BER; DER requires `0xFF`. So a value
+  of `0x01` is true to one reader and non-DER to another.
+- **INTEGER**: non-minimal encodings with redundant leading zero or `0xFF` octets.
+- **SET OF ordering**, unconstrained in BER and required to be sorted in DER, which matters
+  because signatures are computed over the encoded form.
+- **DEFAULT values**, which DER requires be omitted when equal to the default. A decoder
+  must supply them, and two decoders can supply different ones if the module they compiled
+  differs.
+
+CER is a third profile, using indefinite length where DER uses definite — so "canonical"
+is itself ambiguous unless the profile is named.
+
+**The recurring finding is a reader that claims DER and accepts BER.** It accepts a
+strictly larger language than the specification it cites, and it is a differential with
+every stricter peer. Where the encoding is authenticated, it is worse than a differential:
+see the signed-versus-re-encoded case in `differentials.md`.
+
+## Length, depth, and arithmetic
+
+TLV nests, so every ASN.1 document is a tree with unbounded depth and every element
+carries an attacker-controlled length. This is the archetype of the pattern
+`context-sensitivity.md` describes, and the implementation consequences are the ones in
+`c-idioms.md`:
+
+- A length field drives an allocation. Bound it against the remaining input *before*
+  allocating, not after.
+- Length arithmetic overflows. The classic instance is a length near the integer maximum
+  producing a small value after an addition, passing a bounds check, and then being used
+  as a large copy count.
+- Nesting depth is unbounded, so a recursive descent decoder stack-overflows on a document
+  of nothing but nested constructed tags.
+- High-tag-number form encodes tags of 31 and above across multiple octets, with the same
+  non-minimal-encoding question as lengths.
+- OID arcs are base-128 with no length bound, and non-minimal arc encodings exist.
+- BIT STRING carries an initial octet giving the number of unused trailing bits. It must
+  be 0–7, and in DER the unused bits must be zero. A decoder that ignores it reads a
+  different bit string than one that honours it.
+
+## INTEGER is the canonical wrong-type bug
+
+ASN.1 INTEGER is arbitrary precision and signed two's complement. Implementations map it
+onto a platform integer, and the mismatch is the second flavour of parser bug from Step 3:
+the parse succeeds on a well-formed input and constructs an object of the wrong type.
+
+Two consequences worth checking by name. A certificate serial number with the high bit set
+is negative as an INTEGER; implementations that treat it as unsigned disagree about the
+serial, which is the field used for revocation. And a value larger than the platform width
+either truncates, wraps, or raises depending on the language — the Bignum-to-Fixnum case
+that appears in the langsec literature and in Step 3.
+
+## Strings and identity
+
+X.509 puts identity in string fields, and ASN.1 has many string types with different
+character sets: PrintableString, IA5String, UTF8String, BMPString, UniversalString, and
+TeletexString, whose character set is famously under-specified in practice. The questions
+for an audit:
+
+- Do comparisons happen across types? A name encoded as BMPString and one as UTF8String
+  can denote the same characters and compare unequal, or the reverse after normalization.
+- Is normalization applied, once, before comparison? See the canonicalization notes in
+  `differentials.md`.
+- Are embedded NULs handled? The null-prefix attack — a CN of
+  `bank.example\0.attacker.example` validating as one name and displaying as another — is
+  exactly terminator-versus-length confusion between a length-prefixed ASN.1 string and a
+  C string, and it is in `differentials.md` for that reason.
+
+## Open types are declared context-sensitivity
+
+`ANY DEFINED BY` and the newer open-type notation say outright that the type of one field
+is determined by the value of another — usually an algorithm OID. This is the textbook
+non-local dependency, and it is where implementations diverge most, because each must
+maintain its own table mapping OIDs to types and those tables differ. An unknown OID's
+handling — skip, reject, treat the value as opaque — is an accept-set decision that the
+module does not make for you.
+
+PKCS#1 signature padding is the worked example the literature uses: it was proved
+context-sensitive and given an attribute grammar, and the Bleichenbacher forgery is what
+an ad hoc padding check gets instead. `grammar-classification.md` has that thread.
+
+## What to check, and what to recommend
+
+- Name the encoding rules, and test whether the reader enforces them. A short corpus of
+  BER-only constructs — indefinite length, constructed string, non-minimal integer,
+  `0x01` boolean, unsorted SET OF — fed to a reader that claims DER is a five-minute test
+  with a high hit rate.
+- Where two components see the same structure, differential-test them against each other;
+  this is the format that parse-tree differential analysis was invented for.
+- Compile the module. Bound depth, total length, element count, and OID arc count.
+- Never re-encode for verification. Verify over the received octets and carry those octets
+  forward if they are needed again.

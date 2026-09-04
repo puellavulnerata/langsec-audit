@@ -1,0 +1,77 @@
+{
+  "skill_name": "langsec-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Take a look at src/proto/frame.c and tell me if the framing code looks solid before I merge it.",
+      "expected_output": "Names the input language and where (if anywhere) it is specified; identifies whether a recognizer boundary exists in this file or validation is spread across the handlers; anchors any memory-safety issue to the structural fact that produced it rather than listing it standalone; uses the report structure from SKILL.md including a 'checked and found sound' section.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We parse the same record header in the C daemon and in the Python management tool. Is that going to bite us?",
+      "expected_output": "Treats this as a parser-differential question rather than a code-duplication question; enumerates the specific ways the two readers can disagree (length vs terminator, duplicate fields, numeric edges, trailing data, canonicalization); proposes round-trip and differential testing; recommends a single grammar or single recognizer as the structural fix.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I want to add an optional extension field to our TLV wire format. What's the cleanest way to do it without breaking old clients?",
+      "expected_output": "Recognizes that a format change is a grammar change; discusses what the extension does to the accepted language and to old-vs-new parser agreement; raises unknown-field handling policy (ignore vs reject) as the differential risk it is; does not simply produce an encoding scheme without addressing the accept-set consequences.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "This reads a container header, then loops reading child records until it reaches the end of the buffer. Every child length is checked against the remaining buffer size before we read it. That's the bounds check covered, right?",
+      "expected_output": "Identifies that the correct upper bound for a nested length is the enclosing container's remaining bytes, not the buffer size, and that checking only the buffer accepts a child overhanging its parent; describes the bound as a chain, one comparison per level, all checked before any is used; asks whether the container's own counter is verified to be exactly zero at the close and not only at the open; classifies the format as length-prefixed and therefore not context-free without concluding it is intractable to recognize.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "We're adding a compression extension that gets negotiated in the handshake. The record parser is unchanged \u2014 it still validates every length the same way it always has. Anything to worry about?",
+      "expected_output": "Treats the negotiated parameter as part of the session state rather than as a handshake-parsing question; asks which later checks consult the negotiated value and which consult a default, and notes that a check using the default is wrong in both directions and only on sessions where the option is in use; distinguishes pre- and post-decompression lengths as two different lengths; frames it as context-sensitivity with the distance measured in messages.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Uploads come in, we run libmagic to decide whether a file is a ZIP or a PDF and hand it to the matching parser. The AV scanner runs over the same bytes first. Seems clean enough.",
+      "expected_output": "Treats format identification as part of the recognizer and as a differential site in its own right; asks whether the scanner and the dispatcher use the same detector set in the same order, and whether either decides on a prefix rather than the whole artifact; raises polyglots and the possibility of a non-deterministic outcome; recommends rejecting when more than one detector fires and reducing the set of accepted formats, rather than tuning the sniffing order.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "We replaced the hand-rolled TLV reader with a Hammer grammar. That should put the parsing bugs behind us \u2014 anything left to check?",
+      "expected_output": "Does not treat the combinator library as a clean bill of health; checks for h_end_p at the top level and names trailing-data acceptance as the formalism's default rather than an oversight; asks which backend the grammar compiles under and treats compilation to a weaker backend as a reproducible classification result; looks for h_attr_bool and h_action predicates and actions as places where state or effects void the memoization guarantee and where syntax escaped the grammar; identifies the recognizer boundary as wherever the combinators stop rather than wherever the library is imported.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "I tidied the grammar \u2014 factored the shared prefix out of two alternatives and put the common case first so it matches sooner. No behavior change, just cleanup.",
+      "expected_output": "Recognizes that prioritized choice makes alternative order part of the accepted language, so reordering is a protocol change rather than cleanup; notes that sequence distributes into choice on the left but not the right, so factoring a shared suffix can change the language even though the same move is sound in a CFG; asks whether the two branches are disjoint, notes that disjointness is undecidable in general, and offers the e1 / !e1 e2 rewrite as a way to test order-dependence; warns that a shadowed branch will not show up in coverage.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "We verify the PDF signature with one library, and if it checks out we render a preview with another. Both are well maintained and up to date. That's fine, right?",
+      "expected_output": "Treats this as two independent parses of one file rather than as a library-quality question; identifies that a signature covers a document version and that the renderer, parsing from the end of the file, sees the latest incremental update rather than the signed one; asks whether the byte range signed is exactly the byte range parsed; raises shadow attacks and the fact that later updates are permitted by the format rather than malformed; recommends that verification hand the consumer the object it validated instead of both components opening the file, and that the UI distinguish signed from signed-and-since-modified.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "Our reader loads the index at the end of the container, seeks to each entry, and parses it. Every entry gets validated field by field against the spec before we use it. Is there anything left?",
+      "expected_output": "Identifies the staged or chained shape in which an earlier stage decides where the next one parses, and states that per-entry validation cannot catch a mis-aimed parse because the result is a well-formed entry the document does not contain; asks what validates the index itself and what happens when it disagrees with the data; asks whether entry extents are checked for overlap and whether the parser can say which bytes of the file it consumed, proposing parsed-byte coverage and cavity size as a reportable property; raises recovery behaviour when the index is unusable; does not treat the field-level checks as the recognizer boundary.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "We've replaced the format reader with a formally verified one \u2014 the proofs are in the repo. Can we drop the fuzzing job?",
+      "expected_output": "Does not dismiss the verification but scopes it: asks which artifact is actually deployed and what connects it to the proved one, whether reviewed translations, differential testing on a corpus, or nothing; asks what the specification excluded, expecting primitive parsers, error handling and recovery paths, and notes that exclusions cluster where the entrances to weird states are; distinguishes syntactic correctness from rules over the object graph such as required fields, referent types and prohibited cycles, and asks where those are checked; asks whether termination is proved or bought with a depth or fuel limit; keeps fuzzing for the unverified remainder rather than treating the question as settled either way.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "Uploads go through our scanner before the processing service touches them, and anything the scanner errors on gets quarantined. The scanner and the service both handle the format. Are we covered?",
+      "expected_output": "Frames the requirement as a relation between two accepted languages rather than as a property of the scanner, and asks for the difference: encodings or compression methods the service implements and the scanner does not, version and extension skew, and whether either recovers from malformed input where the other gives up; asks what happens on scanner timeout, resource limit, or crash and identifies fail-open there as an unauthenticated bypass with a documented trigger; treats format dispatch as part of the filter and asks whether both sides identify the format the same way over the same bytes; raises the benign error rate as the availability cost of quarantine-on-error and asks for it to be measured on real traffic; recommends collapsing the two accept-sets, by sharing a parser or by regenerating the artifact from a validated parse, over tuning the scanner.",
+      "files": []
+    }
+  ]
+}

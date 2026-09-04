@@ -1,0 +1,238 @@
+# Recovering a grammar you were not given
+
+Read this when Step 1 or Step 4 finds no written specification — the finding #1 case — and
+before recommending that anyone derive one from traffic, from a corpus, or from the
+implementation. Something can usually be recovered. What matters for the report is which of
+several very different things you get, because they support different claims.
+
+## The result depends entirely on what you can ask
+
+Inference splits on the kind of evidence available, and the split decides what is possible
+at all:
+
+- **Positive data only.** Inputs known to be valid: captured traffic, a regression corpus,
+  log files, the files in a directory.
+- **Positive and negative data**, each labelled — an *informant*.
+- **Queries.** Something will answer "is this string in the language?" on demand. The
+  implementation itself is such an oracle.
+
+Gold's 1967 result is the fact to carry into any conversation about this: no class
+containing all the regular languages is identifiable in the limit from positive data alone.
+The negative result reaches all the way to the bottom of the ladder, not just to the
+interesting rungs. So a grammar derived from a corpus of valid inputs is not the language,
+however large the corpus, and cannot be made into the language by collecting more of it.
+That is a theorem and not a limitation of anyone's tool.
+
+Everything that works in practice works because it is not in the positive-only setting.
+L\* has membership queries and counterexamples; a fuzzer has the program's own accept or
+reject. Both use the implementation as the oracle — which is why they work, and why what
+they produce describes the implementation rather than the format.
+
+## Queries do not rescue the class either
+
+An oracle fixes this for regular languages and for nothing above, and the two reasons are
+worth keeping straight before recommending L\* or anything shaped like it.
+
+- **Equivalence queries are not answerable for context-free grammars.** CFG equivalence is
+  undecidable, so the Minimally Adequate Teacher that makes L\* work one rung down has no
+  implementation here. What exists at this rung are approximations of a MAT, and the
+  approximation is where the guarantee went.
+- **Angluin's approximate-fingerprints result.** For nondeterministic finite acceptors,
+  context-free grammars, and DNF/CNF formulas, an adversarial oracle can answer every
+  equivalence query with a counterexample that eliminates only a superpolynomially small
+  fraction of the class, and can keep doing so superpolynomially many times without running
+  out of hypotheses. Exact learning in polynomial time is blocked even given a perfect
+  oracle. This is not the oracle being unavailable; it is the oracle being unhelpful.
+
+Both bite the same way in practice. The equivalence query gets replaced by "generate a few
+thousand tests, and if none disagree, call it equivalent," which makes the learned automaton
+a hypothesis with a test suite behind it. Say that in the report, in those words, rather
+than "we learned the state machine."
+
+## The negative results quantify over the class
+
+Gold, Angluin and everything built on them are statements about learning a *class*: the
+algorithm must succeed on every language the class contains, including the infinite and
+pathological ones that are in it only because no definition excluded them. That is a far
+stronger demand than an audit ever makes, which concerns one format, in one deployment.
+Conflating the two is why "grammar inference is impossible" gets said in rooms where
+something useful was available.
+
+Curley and Harang's demonstration is the one to reach for. URIs are context-free in general
+— RFC 3986 bounds neither the length nor the structure of authority, path, query or
+fragment — and the class fails both standard positive criteria outright. It has no **finite
+thickness**: the string `/` is a member of every candidate URI language, so observing it
+narrows nothing, and a class where a string sits in infinitely many languages cannot be
+narrowed at all. It has **infinite elasticity**: let each w_n be a path element of length n
+and each L_n a URI set whose first path segment is shorter than n, and every prefix of the
+sequence lies inside L_n while w_n does not. Either result alone denies identification in
+the limit, and Kearns and Valiant close the probabilistic escape as well — PAC-learning
+DFAs is cryptographically hard, reducible to the Diffie-Hellman assumption, so PAC-learning
+any class containing them is at least that hard.
+
+A three-layer character LSTM then learned the URIs of one Apache server anyway: novel URIs
+— ones absent from training — classified into response classes at about 95% against a Bayes
+ceiling near 99.7%, rising to roughly 99% once response codes were grouped, and compressed
+generatively to 0.564 bits per character where the character-frequency baseline is 3.76.
+The conclusion to carry into Step 2: the URI language *as deployed on one server* does not
+use the expressive power its class allows. Deployed formats are usually like this. A class
+is a worst case for a format, and the accept-set actually exercised can sit far below it —
+that gap is where every practical inference result lives, and it is also the gap a
+restriction-to-a-defined-subset recommendation is proposing to make explicit.
+
+## What each method actually produces
+
+**Mining a corpus** — pattern learners, template extraction, "we have a year of pcaps."
+You get an under-approximation: a description every observed input satisfies, certainly
+excluding valid inputs nobody happened to send. Under-approximating is the safe direction,
+which makes the result usable as an enforcement whitelist and unusable as a specification.
+Say which one you are recommending. Two practical traps. A pattern learner cannot produce a
+pattern longer than the shortest string in its input, so a single short input collapses the
+result to one variable and the corpus has to be batched by message type or endpoint first.
+And the inferred description has a class of its own: regular patterns, where each variable
+occurs once, give regular languages with polynomial membership, while general patterns give
+an NP-complete membership test, which is not a thing to put on an input path. Rule 1 applies
+to the artifact you infer as much as to the format you inferred it from.
+
+**Automaton learning** — L\*, LearnLib, Tomte. Applies to the session language rather than
+the message format; `session-languages.md` is where it is routed from and has the operational
+requirements. It inherits the limit of its oracle: the machine is bounded by the input
+alphabet, so messages the harness cannot send are transitions that cannot be discovered.
+
+**Sequence models.** An RNN, LSTM or transformer trained on captured inputs is corpus
+mining with a different hypothesis space, and inherits the caveats above plus one of its
+own: you cannot read the accept-set off the model. Two numbers are worth asking for anyway,
+because they say different things. Compression — bits per character against a
+character-frequency baseline — measures how much structure was found, and a large gap is
+evidence the format is far simpler than its class. Classification accuracy measures whether
+the model can stand in for a recognizer, and belongs beside a ceiling (below). Finite-state
+machines can be extracted from a trained network, and that is the artifact worth asking for
+if the goal is a filter, since a DFA can be inspected, diffed against a specification and
+deployed cheaply where the network cannot.
+
+**Fuzzing.** A coverage-guided fuzzer is a language learner nobody labels as one. It searches
+for inputs that reach new code, and reaching code is what being in the accepted language
+means. Started from the string `hello` against libjpeg, AFL produces recognizable JPEG
+structure — the format recovered from its recognizer, with no knowledge of the format
+anywhere in the loop. The corpus a fuzzing run leaves behind is therefore a sample of the
+implementation's accepted language and a reasonable seed for the corpus-mining case above,
+with the same caveats.
+
+**Transcribing the specification.** The method nobody counts as inference, and the only one
+that produces the *specification's* language rather than some implementation's. Where a prose
+standard exists, it can be turned into a machine-readable model directly: the Arlington PDF
+model (`github.com/pdf-association/arlington-pdf-model`) was extracted semi-automatically
+from the tables in the ISO source document and then manually checked, and covers roughly
+514 objects and 3,551 keys with about 40 predicates for the relationships the tables cannot
+hold. Four things about it are worth carrying to any
+format with a written standard nobody has mechanized.
+
+- It is not an approximation in either direction; it is the yardstick both directions are
+  measured against, and it is what makes "this parser accepts more than the format" a
+  statement with a truth value.
+- Validating it against a corpus finds three different things at once — errors in the model,
+  errors in the standard, and places where extant data has settled on something else — and
+  every difference has to be assigned to one of the three. In the PDF case a requirement that
+  essentially no writer honoured was resolved by changing the standard.
+- Keep it in a format that survives ordinary tooling. The PDF work evaluated a purpose-built
+  DSL with editor support and rejected it for tab-separated text, because `grep`, `cut` and a
+  ten-line script were how researchers actually queried the model, and the heavier toolchain
+  would have taken that away from every team not already using it.
+- Once it exists, per-object checks are generated from it rather than hand-written, and
+  claims about what the format requires cite it rather than someone's reading. Both are the
+  same move as generating a parser from a grammar, one level up.
+
+The cost is honest and should be stated: this is months of expert time, it is only available
+where a specification exists in a machine-processable source, and the model needs an owner or
+it drifts out of step with the standard it was derived from.
+
+## The sub-language hypothesis
+
+A program nominally accepting one language accepts a union of sub-languages, one per
+distinguishable path through its code, and that union is not the specification's language.
+Step 5 finds the same fact from the other end when it finds a fast path beside a general
+path. Stated this way it also suggests what to do: where sub-languages can be tied to code
+paths, input can be restricted to the paths known to be safe, which is a defensible use of
+an under-approximation drawn from real traffic. The recommendation is a whitelist in front
+of the existing parser, not a replacement for it, and the report should say plainly that the
+residual risk is everything the corpus did not contain.
+
+## A learned recognizer is a second parser
+
+The recommendation above — an under-approximating whitelist in front of a parser nobody can
+fix — needs a caveat it did not have. A filter deciding which inputs reach the real parser
+*is* a parser, with a smaller domain, which is exactly the object Step 5 hunts for.
+Everything in `differentials.md` applies to it, and applies worse when it is a neural
+network, because its accept-set cannot be read off and compared with the one behind it. Make
+the recommendation anyway when the alternative is an unsecurable parser with nothing in
+front of it, but make it as a differential you are taking on deliberately: name the required
+direction — the filter must reject strictly more than the parser behind it, and must never
+rewrite what it passes — and state that the residual risk is every disagreement between the
+two.
+
+The accuracy number is also a specific kind of claim, and its ceiling is a finding. Curley
+and Harang measure against the Bayes error rate rather than against 100% because the same
+URI, on the same server, returned 200, 302 or 500 depending on state the URI did not carry:
+in 221 of their 471 misses the identical novel URI appeared under both a normal-request and
+a bad-request label, the deciding information having been in cookies. No recognizer over the
+URI alone can do better, however good the model. So when a filter's achievable accuracy is
+bounded below one, that bound is telling you the recognizer's view of the input is
+incomplete, and the missing part is usually session state. Go to `session-languages.md` and
+find out what it is. A ceiling below one is a scoping finding, not a model-quality finding.
+
+## Which direction the approximation runs
+
+Every tool that tells you something about an accept-set you were not given errs in one
+direction, and a report is only sound if it says which:
+
+- **Under-approximation.** Corpus mining, fuzzing corpora, learned filters. Everything it
+  reports as accepted really is; valid inputs are missing. Safe for enforcement, unusable as
+  a specification. That is all the material above.
+- **Over-approximation.** Sound static analysis — abstract interpretation over a finite
+  abstract state space, reasoning about every possible execution rather than observed ones.
+  Nothing real is missed; things that cannot happen are reported. Safe for *absence* claims,
+  unusable as a bug list.
+
+The audit's "checked and found sound" section is an absence claim, so it sits in the second
+column, and it should either rest on an over-approximating argument or be phrased as "looked
+and did not find," which is a different sentence. Aldous and Might's non-interference work
+calibrates what the mechanical version costs: the analysis eliminates false negatives by
+construction and pays in false positives, and on their largest analysed application it
+proved no flow existed for 62.5% of source/sink pairs under a context-insensitive analysis
+and 73.7% under a context-sensitive one. The deliverable is a smaller pile for a human, not
+a clean bill — which is the honest shape of every absence claim, and worth matching in the
+report's own wording. Two incidental results transfer. The more precise analysis was also
+the *faster* one, because precision shrank the state space faster than it added cost, so
+"we used the cheap analysis because the precise one will not scale" is worth checking
+rather than assuming. And the analysis became tractable only once the extra bookkeeping was
+lifted out of the state space and run over the finished graph afterwards — the general form
+being that instrumenting the machine to answer a question about it is usually worse than
+answering the question from what it produced.
+
+## What an inferred artifact is good for
+
+It describes the implementation, which is exactly the thing the audit did not want to trust.
+Its value is therefore never authority. It is comparison:
+
+- against the specification, where every difference is a finding in one direction or the
+  other;
+- against another implementation — a differential test with both accept-sets made explicit
+  (`differentials.md`);
+- against the previous release, which turns "did that refactor change what we accept?" into
+  a question with an answer;
+- as a test-input generator in both directions: strings it accepts that the specification
+  forbids, strings the specification permits that it rejects.
+
+One thing it is not good for, and worth stating in any recommendation: inference does not
+find deliberately hidden behaviour. A trigger outside the alphabet you searched with is
+invisible to every method here. "We learned the grammar" is otherwise heard as "we
+enumerated the behaviour."
+
+## The deliverable
+
+Where there is no specification, the strongest thing an audit can recommend is that the
+grammar be written down and maintained as the artifact the recognizer is generated from;
+`grammar-classification.md` has the vehicles. Inference is how you get a first draft when
+the code is all there is. It is not a substitute for that draft becoming a specification
+someone owns, and an inferred description nobody promotes decays into one more undocumented
+accept-set, now with a tool's name attached to it.
