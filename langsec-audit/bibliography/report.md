@@ -1,24 +1,28 @@
 # Backfill report
 
-Phase 5 of `tasks/backfill-citations.md`. Corpus: 30 PDFs in `langsec-papers/`.
+Phase 5 of `tasks/backfill-citations.md`. Corpus: 31 PDFs in `langsec-papers/`.
+
+Updated after one re-run: `underwood-android-shotgun-parsers.pdf` was added to the corpus
+at the maintainer's direction once phase 5 reported `shotgun-parsers.md:122` unresolved.
+Counts below are post-re-run.
 
 ## Counts
 
 | | |
 |---|---|
-| Sources indexed | **34** — 30 corpus PDFs, plus 4 non-paper sources harvested from the three pre-existing `## Sources` sections |
-| Index confidence | 25 `high`, 9 `low`, 0 `manual` |
+| Sources indexed | **35** — 31 corpus PDFs, plus 4 non-paper sources harvested from the three pre-existing `## Sources` sections |
+| Index confidence | 25 `high`, 10 `low`, 0 `manual` |
 | Mentions found | **223**, across 20 of the 33 `.md` files |
-| Resolved | **160** |
+| Resolved | **161** |
 | Ambiguous | **30** |
-| Unresolved | **25** |
+| Unresolved | **24** |
 | Files gaining a `## Sources` section | 13 |
 | Files whose existing section was merged into | 3 |
 | Files left without one | 17 |
 
 ## PDFs no mention referred to
 
-None. Every one of the 30 corpus papers is referred to by at least one mention.
+None. Every one of the 31 corpus papers is referred to by at least one mention.
 
 One paper is referred to but never *citably*: `bratus-exploit-programming-2011`
 (Bratus, Locasto, Patterson, Sassaman, Shubina, *Exploit Programming*, ;login: 36(6)).
@@ -68,8 +72,7 @@ CVE-2020-10735. **Extending the index to cover these is a maintainer decision.**
 verifiable identifiers rather than claims, so adding them would be cheap and would make
 about a dozen more mentions citable; a re-run picks them up.
 
-**Genuinely outside the corpus (12).** Underwood's SPW16 tainted-path-length paper; the
-page-fault/descriptor-table weird machine; the Android Master Key bugs; Cloudbleed and
+**Genuinely outside the corpus (11).** The page-fault/descriptor-table weird machine; the Android Master Key bugs; Cloudbleed and
 Ragel; Seriot's JSON minefield and JSONTestSuite; Bernstein's qmail retrospective as a
 primary source; SQL's `WITH RECURSIVE`; the ASN.1 2^1008 length cap; Kaitai Struct; the
 Hammer backend set (`PB_REGULAR`/`PB_LL`/`PB_LALR`/`PB_GLR`); the OpenResty 100-entry
@@ -94,11 +97,12 @@ truncation default; the Lua hosting inventory.
 
 Load-bearing claims worth full-text verification, in priority order. Not acted on here.
 
-1. **`shotgun-parsers.md:122`** — "Underwood's SPW16 paper, which recorded and normalized
-   tainted path lengths per application." No such paper is in the corpus. The only
-   Underwood present is a different work, cited by `grosch-length-fields-2017` as
-   "Underwood and Laib [17] studied chunk-based …". Possible conflation of two authors or
-   two papers; the whole "quantitative handle" section rests on it.
+1. ~~`shotgun-parsers.md:122`, the Underwood attribution.~~ **Closed by the re-run.** The
+   paper is Underwood and Locasto, *In Search Of Shotgun Parsers In Android Applications*,
+   LangSec 2016; its first page confirms the FlowDroid extension and the per-application
+   normalization, so the claim stands and is now cited. It is a different work from the
+   "Underwood and Laib" chunk-based paper cited by `grosch-length-fields-2017`, which is
+   what made it look like a conflation.
 2. **`grammar-inference.md:73–76`** — "compressed generatively to 0.564 bits per character
    where the character-frequency baseline is 3.76." `curley-posthoc-inference-2016` states
    a baseline of "6.6724 bits per character, assuming each character is seen uniformly at

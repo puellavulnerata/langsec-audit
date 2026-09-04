@@ -216,6 +216,10 @@ than a backlog.
   definition and the "deadliest of patterns" framing, the special-case heuristic with its
   two buckets and no third, the OpenBSD IPv6 and mbuf material, and the Reddit comment
   bomb and IE8 response-rewriting as the escaping and filter-both-ends myths.
+- K. Underwood, M. E. Locasto. In Search Of Shotgun Parsers In Android Applications.
+  LangSec / IEEE SPW 2016 — tainted path length as a quantitative handle: FlowDroid
+  extended to measure how far untrusted data spreads across 55 Google Play applications,
+  normalized by application size.
 - D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
   & Potential Applications for ICS. S4x14, 2013 — Mongrel's Ragel-based parser proving
   better than Apache at rejecting bad requests and being deployed in front of it for a

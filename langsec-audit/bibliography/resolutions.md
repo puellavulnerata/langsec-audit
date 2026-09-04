@@ -11,6 +11,10 @@ read into context) and used as a *tiebreaker only*. Every justification below qu
 the grep actually returned. Where grep found nothing, the mention is unresolved, not
 resolved to the nearest plausible paper.
 
+This file has been through one re-run: `underwood-android-shotgun-2016` was added to the
+corpus after phase 5 reported `shotgun-parsers.md:122` unresolved, and that row now
+resolves.
+
 Nothing outside `index.tsv` was ever cited. Standards and CVEs named in the prose but not
 harvested into the index in phase 1 (RFC 1122, 761, 793, 3986, 4253, 4627/7159/8259,
 7049/8949/8610, 8785, ECMA-404, ISO 32000-1, CVE-2013-2028, CVE-2002-3092, CVE-2020-10735)
@@ -281,7 +285,7 @@ are therefore **unresolved by construction** — see the phase 5 report.
 | 91–96 | resolved | `bratus-shotgun-parsers-2012` | The deck carries the OpenBSD IPv6/mbuf material. |
 | 101–112 | resolved | `bratus-bugs-to-kill-2015` | The article carries the figure: "…not least those 272 single-character case statements). In 2013, it was foun[d]…". |
 | 106–107 | unresolved | — | CVE-2013-2028 and CVE-2002-3092 are not in the index. |
-| 122–125 | unresolved | — | **No Underwood SPW16 tainted-path-length paper is in the corpus.** The only Underwood in the corpus is a different work, cited by `grosch-length-fields-2017` as "Underwood and Laib [17] studied chunk-based …". Flagged for phase 6. |
+| 122–125 | resolved | `underwood-android-shotgun-2016` | Added to the corpus in a re-run after phase 5 reported it unresolved. The first page states it: "By extending the FlowDroid framework for static taint analysis, we are able to quantify the spread of untrusted data through 55 applications selected from 15 categories on the Google Play store", with input spread normalized by application size. Distinct from the "Underwood and Laib" chunk-based work cited by `grosch-length-fields-2017`. |
 | 127–137 | resolved | `costin-lua-static-2017` | The sanitiser-list argument is routed to that paper's `gsub` example, and static-analysis sanitiser configuration is the paper's subject. |
 | 143–154 | resolved | `bratus-shotgun-parsers-2012` | The deck lists both: "The Reddit Comment Bomb, 2009" and "IE8". |
 | 158–161 | ambiguous | `bratus-shotgun-parsers-2012`, `highfill-taken-out-of-context-2013` | "these talks", plural, and the BIND/OpenSSH/OpenBSD specimens are on both. |
