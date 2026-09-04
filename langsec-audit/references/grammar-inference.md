@@ -236,3 +236,25 @@ grammar be written down and maintained as the artifact the recognizer is generat
 the code is all there is. It is not a substitute for that draft becoming a specification
 someone owns, and an inferred description nobody promotes decays into one more undocumented
 accept-set, now with a tool's name attached to it.
+
+## Sources
+
+- S. S. Curley, R. E. Harang. Grammatical Inference and Machine Learning Approaches to
+  Post-Hoc LangSec. LangSec / IEEE SPW 2016 — Angluin's approximate-fingerprints result,
+  the URI class failing finite thickness and infinite elasticity, Kearns and Valiant
+  closing the PAC escape through the Diffie-Hellman assumption, the character LSTM that
+  learned one server's URIs anyway, and the Bayes error rate as a ceiling that is itself
+  a scoping finding.
+- P. Wyatt. Work in Progress: Demystifying PDF Through a Machine-Readable Definition.
+  LangSec / IEEE SPW 2021 — transcription as the one method producing the specification's
+  language: semi-automatic extraction from the ISO tables, corpus validation separating
+  model errors from standard errors from settled practice, tab-separated text chosen over
+  a purpose-built DSL, and the cost and ownership caveats.
+  `github.com/pdf-association/arlington-pdf-model` is the model itself.
+- P. Aldous, M. Might. A Posteriori Taint-Tracking for Demonstrating Non-Interference in
+  Expressive Low-Level Languages. LangSec / IEEE SPW 2016 — what an over-approximating
+  absence claim costs and delivers, the more precise analysis also being the faster one,
+  and lifting bookkeeping out of the state space rather than instrumenting the machine.
+- K. N. Wood, R. E. Harang. Grammatical Inference and Language Frameworks for LangSec.
+  LangSec / IEEE SPW 2015 — the pattern-language classes and their membership complexity,
+  and AFL recovering JPEG structure from libjpeg without being given the format.

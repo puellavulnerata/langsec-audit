@@ -173,3 +173,25 @@ those actually supports.
 
 A grammar that exists only in a reviewer's head is the condition the audit is meant to
 end.
+
+## Sources
+
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — unambiguous
+  context-free grammars as exactly the deterministic ones, the W3C Rule of Least Power as
+  the echo of "no stronger than the input language", and PKCS#1 proved context-sensitive
+  and given an attribute grammar.
+- N. M. Grosch, J. Koenig, S. Lucks. Taming the Length Field in Binary Data: Calc-Regular
+  Languages. LangSec / IEEE SPW 2017 — length-prefixed formats as provably not
+  context-free yet still linear-time recognizable, which is why a class is a worst case
+  rather than a prediction.
+- B. Ford. Parsing Expression Grammars: A Recognition-Based Syntactic Foundation. POPL
+  2004 — linear-time parsing for every PEG beside undecidable emptiness and equivalence,
+  the two axes the table collapses.
+- D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
+  & Potential Applications for ICS. S4x14, 2013 — sufficiently complex input becoming
+  indistinguishable from executable byte code.
+- S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
+  ICS. LangSec / IEEE SPW 2016 — Hammer as a vehicle built for writing the grammar down.
+- G. Couprie. Nom, a Byte Oriented, Streaming, Zero Copy, Parser Combinators Library in
+  Rust. LangSec / IEEE SPW 2015 — nom as the same vehicle in Rust.
