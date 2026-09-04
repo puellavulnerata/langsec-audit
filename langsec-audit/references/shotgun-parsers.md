@@ -209,3 +209,27 @@ than a backlog.
      undecidable input-validation problem for an undecidable equivalence problem, and
      adds the monitor's own bugs. That is the IDS lesson, and it is why "add a WAF" is
      not this recommendation.
+
+## Sources
+
+- S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the
+  definition and the "deadliest of patterns" framing, the special-case heuristic with its
+  two buckets and no third, the OpenBSD IPv6 and mbuf material, and the Reddit comment
+  bomb and IE8 response-rewriting as the escaping and filter-both-ends myths.
+- D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
+  & Potential Applications for ICS. S4x14, 2013 — Mongrel's Ragel-based parser proving
+  better than Apache at rejecting bad requests and being deployed in front of it for a
+  performance win.
+- S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. ;login: 40(4), 2015 —
+  the Nginx header parser's 272 single-character case statements and the 2013 chunk-length
+  bug, as the cost of an illegible recognizer.
+- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
+  IEEE Security & Privacy, March/April 2012 — that boundaries between layers of
+  abstraction become boundaries of competence.
+- A. Costin. Lua Code: Security Overview and Practical Approaches to Static Analysis.
+  LangSec / IEEE SPW 2017 — the sanitiser list as the taint tool's own accept-set, worked
+  through the silent `gsub` escaper in `lua-idioms.md`.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — why a monitor
+  modelling a target's computation is the wrong shape, which is why "add a WAF" is not
+  the front-end recommendation.

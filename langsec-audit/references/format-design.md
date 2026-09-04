@@ -198,3 +198,18 @@ Then, to weaken a format you do control, in the order that usually pays:
    what keep a length-prefixed format cheap to recognize, and what is lost without them.
 
 `grammar-classification.md` covers the classification these recommendations rest on.
+
+## Sources
+
+- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
+  IEEE Security & Privacy, March/April 2012 — the three patched design rules this file is
+  built on, robust error handling as a recognition question, recognition rather than
+  provenance as the basis of trust, and layer boundaries becoming boundaries of
+  competence.
+- T. Goodspeed. Phantom Boundaries and Cross-Layer Illusions in 802.15.4 Digital Radio.
+  LangSec / IEEE SPW 2014 — in-band signaling at the PHY, where a damaged preamble or SFD
+  lets a receiver latch onto a frame's interior; and Ossmann and Spill's Isolated
+  Complementary Binary Linear Block Codes as the separate-codebooks remedy.
+- A. Dabrowski, I. Echizen, E. R. Weippl. Error-Correcting Codes as Source for Decoding
+  Ambiguity. LangSec / IEEE SPW 2015 — error-correction parity as ignorable space a second
+  message can travel in.
