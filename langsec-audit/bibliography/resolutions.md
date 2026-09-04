@@ -15,10 +15,12 @@ This file has been through one re-run: `underwood-android-shotgun-2016` was adde
 corpus after phase 5 reported `shotgun-parsers.md:122` unresolved, and that row now
 resolves.
 
-Nothing outside `index.tsv` was ever cited. Standards and CVEs named in the prose but not
-harvested into the index in phase 1 (RFC 1122, 761, 793, 3986, 4253, 4627/7159/8259,
-7049/8949/8610, 8785, ECMA-404, ISO 32000-1, CVE-2013-2028, CVE-2002-3092, CVE-2020-10735)
-are therefore **unresolved by construction** — see the phase 5 report.
+Nothing outside `index.tsv` was ever cited. A second re-run extended the index to cover
+standards documents at the maintainer's direction: 14 RFCs, ECMA-404 and ISO 32000-1 now
+have rows, verified against the RFC Editor's bibliographic records and Ecma's own page
+rather than written from recollection, and the mentions naming them resolve. The three
+CVEs named in prose (CVE-2013-2028, CVE-2002-3092, CVE-2020-10735) are **still
+unresolved**, pending a decision on whether that category joins the index too.
 
 ## SKILL.md
 
@@ -44,7 +46,9 @@ are therefore **unresolved by construction** — see the phase 5 report.
 
 | line | outcome | id | justification |
 |---|---|---|---|
-| 12, 40–41, 55–56, 103 | unresolved | — | RFC 8949, RFC 7049 and RFC 8610 are not in the index. |
+| 12, 55–56 | resolved | `rfc-8949` | The well-formed/valid line and the duplicate-key security consideration are that RFC's own text. |
+| 40–41 | resolved | `rfc-7049` + `rfc-8949` | The ordering rule changed between them, which is the whole point of the passage. |
+| 103 | resolved | `rfc-8610` | CDDL is that RFC. |
 
 ## references/context-sensitivity.md
 
@@ -63,7 +67,7 @@ are therefore **unresolved by construction** — see the phase 5 report.
 | 122–126 | resolved | `bratus-shotgun-parsers-2012` | The deck lists "BIND 8.2 NXT". |
 | 127–130 | ambiguous | `bogk-pdf-coq-2014`, `tullsen-trust-chain-2022` | Indirect `/Length` is central to both. |
 | 139–147 | resolved | `bogk-pdf-coq-2014` | The three cycles come out of the Coq termination failure that is the paper's subject. |
-| 140 | unresolved | — | ISO 32000-1 is not in the index (only ISO 32000-2:2020 is). |
+| 140 | resolved | `iso-32000-1-2008` | The three cycles are legal under clauses 7.3.8.2, 7.3.10 and 7.5.8 of that document. |
 | 165–166 | resolved | `bogk-pdf-coq-2014` | The paper states the figure: "trivial, and spans 500 lines". |
 | 172–183 | resolved | `bratus-shotgun-parsers-2012` | The deck carries the OpenBSD "mbuff overflow" material. |
 | 205–206 | resolved | `bratus-shotgun-parsers-2012` | "the shotgun-parser talk" is this deck by name. |
@@ -103,13 +107,13 @@ are therefore **unresolved by construction** — see the phase 5 report.
 | line | outcome | id | justification |
 |---|---|---|---|
 | 11–20 | resolved | `sassaman-postel-patch-2012` | The mention names Sassaman, Patterson, Bratus and 2012, and the paper is the patch. |
-| 32–37 | unresolved | — | RFC 1122 is not in the index. |
+| 32–37 | resolved | `rfc-1122` | The enumerated-header-field example of laudable tolerance is that document's own. |
 | 57–59 | unresolved | — | No corpus paper reaches `WITH RECURSIVE`. |
 | 72–80 | resolved | `goodspeed-phantom-boundaries-2014` | The SFD/preamble latch at the PHY is the paper's mechanism. |
 | 100–108 | resolved | `goodspeed-phantom-boundaries-2014` | Ossmann and Spill's "Unambiguous Encapsulation — Separating Data and Signaling" is reference [6] of this paper; it is the only route by which the corpus carries the ICBLBC remedy. |
 | 110–119 | resolved | `dabrowski-ecc-ambiguity-2015` | Parity as carrying capacity is that paper's mechanism. |
 | 121–127 | ambiguous | `sassaman-langsec-tr-2011`, `sassaman-halting-problems-2011` | Ambiguity-as-a-protocol-property is argued in both, in near-identical wording. |
-| 137 | unresolved | — | RFC 761 is not in the index. |
+| 137 | resolved | `rfc-761` | The formulation named in the passage is that document's. |
 | 144–148 | resolved | `sassaman-postel-patch-2012` | The paper's central recommendation. |
 | 152–164 | resolved | `sassaman-postel-patch-2012` | The paper contains the phrase: "input validation or sanity checking become boundaries of competence". |
 | 173–177 | ambiguous | `sassaman-langsec-tr-2011`, `sassaman-halting-problems-2011` | Both discuss Bernstein's qmail retrospective in the same words ("We find several momentous insights in these"). |
@@ -140,7 +144,7 @@ are therefore **unresolved by construction** — see the phase 5 report.
 | 36–39 | ambiguous | `curley-posthoc-inference-2016`, `wood-grammatical-inference-2015` | Both discuss the MAT and CFG equivalence. |
 | 40–45 | resolved | `curley-posthoc-inference-2016` | The paper has a section headed "C. Approximate Fingerprints": "Angluin's series of papers built upon the work of Gold". |
 | 54–59 | ambiguous | `curley-posthoc-inference-2016`, `wood-grammatical-inference-2015` | Quantifying over a class is both papers' framing. |
-| 61–68 | resolved | `curley-posthoc-inference-2016` | The mention names Curley and Harang; finite thickness and infinite elasticity are that paper's URI argument. |
+| 61–68 | resolved | `curley-posthoc-inference-2016` + `rfc-3986` | The mention names Curley and Harang; finite thickness and infinite elasticity are that paper's URI argument, resting on RFC 3986 bounding neither length nor structure. |
 | 69–71 | resolved | `curley-posthoc-inference-2016` | The paper states it: "used to break the Diffie-Hellman (DH) assumption". |
 | 73–76 | resolved | `curley-posthoc-inference-2016` | The LSTM-over-Apache-URIs experiment is the paper's. **Figures need phase 6** — see the report. |
 | 89–95 | resolved | `wood-grammatical-inference-2015` | The paper tabulates pattern, regular-pattern and extended-pattern language classes with their membership complexities. |
@@ -161,7 +165,8 @@ are therefore **unresolved by construction** — see the phase 5 report.
 | line | outcome | id | justification |
 |---|---|---|---|
 | 4–5 | ambiguous | `sassaman-langsec-tr-2011`, `sassaman-postel-patch-2012` | "the langsec literature recommends" points at no one paper. |
-| 16–17, 64 | unresolved | — | The JSON RFCs, ECMA-404 and RFC 8785 are not in the index. |
+| 16–17 | resolved | `rfc-4627` + `rfc-7159` + `rfc-8259` + `ecma-404` | The lineage the passage enumerates, member by member. |
+| 64 | resolved | `rfc-8785` | JCS is that RFC. |
 | 99–101 | unresolved | — | Seriot's *Parsing JSON is a Minefield* is not in the corpus. |
 
 ## references/lua-idioms.md
@@ -172,6 +177,12 @@ are therefore **unresolved by construction** — see the phase 5 report.
 | 161–173 | unresolved | — | The hosting inventory is plausibly Costin's survey but the prose attributes nothing, and grep did not tie the per-hosting source/sink lists to the paper. Not resolved by proximity. |
 | 181–186 | resolved | `costin-lua-static-2017` | The paper contains the construct: "cgilua.handlelp(template .. '.lp') … CGILua code containing a simple local file inclusion vulnerability". |
 | 189–193 | unresolved | — | The OpenResty 100-entry truncation default is in no corpus paper. |
+
+## references/multipart-format.md
+
+| line | outcome | id | justification |
+|---|---|---|---|
+| 43–46 | resolved | `rfc-2231` + `rfc-5987` | The continuation and `filename*` encoding syntax the passage describes is defined by those two documents, which the prose names. Missed in the first phase 2 pass and picked up when the index was extended to standards. |
 
 ## references/parser-combinators.md
 
@@ -257,9 +268,9 @@ are therefore **unresolved by construction** — see the phase 5 report.
 |---|---|---|---|
 | 14–20 | resolved | `poll-session-languages-2015` | The paper's title and thesis: session languages as finite automata. |
 | 22–33 | resolved | `poll-session-languages-2015` | Input-enabledness is the paper's term. |
-| 35–41 | resolved | `poll-session-languages-2015` | The paper's SSH material; RFC 4253 itself is not in the index. |
+| 35–41 | resolved | `rfc-4253` + `poll-session-languages-2015` | The quoted KEXINIT/NEWKEYS rule and the SSH_MSG_UNIMPLEMENTED instruction are that RFC's; the reading of them as a session-language problem is the paper's. |
 | 46–52 | resolved | `tse-session-protocols-2017` | The mention names Tse and Johnson; the SSH/SMB/IMAP/HTTP/SMTP capture run is the paper's evaluation. |
-| 55–59 | resolved | `tse-session-protocols-2017` | Named in the mention; the paper's TCP DFA work (its code shows `changeState`/`getTransitions dfa`). |
+| 55–59 | resolved | `rfc-793` + `tse-session-protocols-2017` | The diagram-versus-prose disagreement is a property of RFC 793; the missing teardown transition is what Tse and Johnson had to add. |
 | 65–87 | resolved | `poll-session-languages-2015` | The five implementation shapes are the paper's taxonomy; it discusses OpenSSH's dispatch table directly ("For example, OpenSSH, which is written in …"). |
 | 91–96 | resolved | `tse-session-protocols-2017` | The window-scale failure is that paper's finding on its own captures. |
 | 113–121 | resolved | `poll-session-languages-2015` | The flaw classes and the e.dentifier2 case are the paper's (de Ruiter's own device work). |

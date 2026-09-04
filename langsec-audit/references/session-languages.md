@@ -224,3 +224,7 @@ pretends this is free will be ignored.
   disagreeing with its own prose, the window-scale negotiation the parser's state did not
   carry, the omniscient observer's collapsed states, and the tests-and-effects transition
   shape with its `hasSynFlag`/`hasNoSynFlag` cost.
+- RFC 793 — the ASCII state machine that omits transitions its own surrounding prose
+  requires.
+- RFC 4253 — the KEXINIT/NEWKEYS message-range rule and the blanket
+  SSH_MSG_UNIMPLEMENTED instruction.

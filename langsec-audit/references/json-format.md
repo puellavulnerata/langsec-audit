@@ -114,3 +114,10 @@ test as the gap it is.
   peer that does not.
 - **Prototype pollution** is a JavaScript consequence of JSON's ordinary key syntax rather
   than a JSON property; see `javascript-idioms.md`.
+
+## Sources
+
+- RFC 8259; RFC 7159; RFC 4627; ECMA-404 — the specification lineage deployed parsers
+  implement different members of, and the source of duplicate names as a SHOULD and of
+  the range and precision latitude.
+- RFC 8785 — JCS, one of the two workable ways to sign a JSON document.

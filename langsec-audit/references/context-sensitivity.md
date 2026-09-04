@@ -227,3 +227,5 @@ design choice; it is a commitment to a class of bug that testing does not elimin
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — that a grammar in
   which one element's value influences another part of the string is at least
   context-sensitive.
+- ISO 32000-1:2008 — clauses 7.3.8.2, 7.3.10 and 7.5.8, under which all three PDF
+  reference cycles are legal.

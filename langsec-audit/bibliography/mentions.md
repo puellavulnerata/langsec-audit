@@ -168,6 +168,12 @@ Files with no attributing passage at all are listed at the end.
 | 181–186 | "**Lua Pages** … `cgilua.handlelp(name)` *executes* the named page" | design |
 | 189–193 | "`ngx.req.get_uri_args()`, `get_post_args()`, and `get_headers()` each stop at 100 entries by default and **truncate silently** on older versions" | figure |
 
+## references/multipart-format.md
+
+| line | fragment | kind |
+|---|---|---|
+| 43–46 | "**RFC 2231 / RFC 5987 continuations and encodings.** `filename*=UTF-8''...` coexists with plain `filename=`, and when both are present implementations differ on which wins" | standard |
+
 ## references/parser-combinators.md
 
 | line | fragment | kind |
@@ -336,10 +342,10 @@ Files with no attributing passage at all are listed at the end.
 ## Files with no attributing passage
 
 `references/c-idioms.md`, `references/cpp-idioms.md`, `references/java-idioms.md`,
-`references/javascript-idioms.md`, `references/multipart-format.md`,
-`references/perl-idioms.md`, `references/protobuf-format.md`, `references/reporting.md`,
-`references/rust-idioms.md`, `references/shell-idioms.md`, `references/sql-idioms.md`,
-`references/yaml-format.md`, `references/zip-format.md`.
+`references/javascript-idioms.md`, `references/perl-idioms.md`,
+`references/protobuf-format.md`, `references/reporting.md`, `references/rust-idioms.md`,
+`references/shell-idioms.md`, `references/sql-idioms.md`, `references/yaml-format.md`,
+`references/zip-format.md`.
 
 These describe language and format mechanics directly; nothing in them points at a named
 source, a named result, or a figure taken from outside work.

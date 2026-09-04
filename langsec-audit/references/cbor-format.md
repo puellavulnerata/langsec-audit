@@ -105,3 +105,11 @@ Major type 6 attaches a semantic tag to the following item. The audit questions:
   "write the grammar down" recommendation in `grammar-classification.md`.
 - Restrict the tag set to an allowlist, and pin the deterministic-encoding profile
   anywhere bytes are signed or compared.
+
+## Sources
+
+- RFC 8949 — the well-formedness/validity distinction this file reuses, the current
+  deterministic encoding, and the duplicate-key security consideration.
+- RFC 7049 — the superseded canonical ordering, length first and then bytewise, which is
+  the half of the pair that makes signing ambiguous.
+- RFC 8610 — CDDL, the schema language the closing recommendation names.

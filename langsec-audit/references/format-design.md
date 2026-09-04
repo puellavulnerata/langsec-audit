@@ -213,3 +213,7 @@ Then, to weaken a format you do control, in the order that usually pays:
 - A. Dabrowski, I. Echizen, E. R. Weippl. Error-Correcting Codes as Source for Decoding
   Ambiguity. LangSec / IEEE SPW 2015 — error-correction parity as ignorable space a second
   message can travel in.
+- RFC 1122 — the enumerated-header-field example of laudable tolerance, and the
+  instruction that the robustness principle applies at every layer.
+- RFC 761 — the formulation of accepting a message whose meaning is clear despite a
+  technical error.

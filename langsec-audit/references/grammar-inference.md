@@ -258,3 +258,5 @@ accept-set, now with a tool's name attached to it.
 - K. N. Wood, R. E. Harang. Grammatical Inference and Language Frameworks for LangSec.
   LangSec / IEEE SPW 2015 — the pattern-language classes and their membership complexity,
   and AFL recovering JPEG structure from libjpeg without being given the format.
+- RFC 3986 — bounding neither the length nor the structure of a URI's components, which
+  is what puts the class where Curley and Harang's argument needs it.

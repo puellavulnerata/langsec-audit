@@ -101,3 +101,8 @@ the two components to disagree about.
 - Impose every limit named above explicitly, since none of them come from the format.
 - For inspection layers, decode to the same representation the application will use, or
   accept that the layer is inspecting a different document and say so in the report.
+
+## Sources
+
+- RFC 2231; RFC 5987 — the parameter continuation and `filename*` encoding syntax that
+  coexists with plain `filename=`, and the differential when both are present.
