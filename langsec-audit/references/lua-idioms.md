@@ -240,3 +240,10 @@ grep -rnE 'get_uri_args|get_post_args|get_headers|unescape_uri|ngx\.re\.'
 # LuaJIT ffi on the input path
 grep -rnE '\bffi\.(cast|string|new|copy)\b'
 ```
+
+## Sources
+
+- A. Costin. Lua Code: Security Overview and Practical Approaches to Static Analysis.
+  LangSec / IEEE SPW 2017 — the one-character mutation of an HTML escaper that leaves
+  `gsub` silently returning its argument untouched, and `cgilua.handlelp` turning a
+  path-controlled include into code execution.

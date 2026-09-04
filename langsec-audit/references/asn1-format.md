@@ -139,3 +139,14 @@ an ad hoc padding check gets instead. `grammar-classification.md` has that threa
 - Compile the module. Bound depth, total length, element count, and OID arc count.
 - Never re-encode for verification. Verify over the received octets and carry those octets
   forward if they are needed again.
+
+## Sources
+
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — PKCS#1 padding
+  proved context-sensitive and given an attribute grammar, and ASN.1 as the format
+  parse-tree differential analysis was built for.
+- L. Sassaman, M. L. Patterson, S. Bratus, A. Shubina. The Halting Problems of Network
+  Stack Insecurity. ;login: 36(6), 2011 — the causal chain from the Kaminsky-Patterson-
+  Sassaman work: a context-sensitive format, a specification unsuited to generating a
+  parser, hand-written parsers, and divergent parse trees over X.509 Common Names.
