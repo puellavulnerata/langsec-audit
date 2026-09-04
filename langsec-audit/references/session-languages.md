@@ -209,3 +209,18 @@ input-enabled state machine is genuinely messy to write down, and state handling
 interleaves with the rest of the message processing in a way that resists generation
 from a specification. The recommendation is still the automaton, but an audit that
 pretends this is free will be ignored.
+
+## Sources
+
+- E. Poll, J. de Ruiter, A. Schubert. Protocol State Machines and Session Languages:
+  Specification, Implementation, and Security Flaws. LangSec / IEEE SPW 2015 — the session
+  language as a finite automaton whose equivalence to a specification is decidable,
+  input-enabledness, the five places a state machine lives in code, the flaw classes and
+  the e.dentifier2 skipped-button case, the finding that session flaws let an attacker
+  skip a step rather than program a machine, and L*/LearnLib protocol state fuzzing with
+  its Peach and SNOOZE model-based counterparts.
+- K. S. Tse, P. C. Johnson. A Framework for Validating Session Protocols. LangSec / IEEE
+  SPW 2017 — the captures that exercised only the working transitions, RFC 793's diagram
+  disagreeing with its own prose, the window-scale negotiation the parser's state did not
+  carry, the omniscient observer's collapsed states, and the tests-and-effects transition
+  shape with its `hasSynFlag`/`hasNoSynFlag` cost.

@@ -293,3 +293,27 @@ read from that type and never from the wire bytes. Where a second implementation
 unavoidable — a proxy that must forward, a reader in another language — the two must be
 generated from a single grammar, or one must be treated as untrusted and its output
 re-validated by the other.
+
+## Sources
+
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 (later IEEE Systems
+  Journal 7(3), 2013) — the parse tree differential itself, the zeroth- and first-order
+  hierarchy that says where else to look, Clayton's content-filter attack as the
+  higher-order illustration, and why a monitor trades input validation for an undecidable
+  equivalence problem.
+- A. Dabrowski, I. Echizen, E. R. Weippl. Error-Correcting Codes as Source for Decoding
+  Ambiguity. LangSec / IEEE SPW 2015 — the barcode symbols carrying two valid codes at
+  once across thirteen commercial readers, the non-determinism of the outcome, and error
+  correction as carrying capacity.
+- T. Goodspeed. Phantom Boundaries and Cross-Layer Illusions in 802.15.4 Digital Radio.
+  LangSec / IEEE SPW 2014 — a total decoder as a stage that cannot reject, the chip-code
+  rotation that steers the receiver into decoding a different frame, and the unstated
+  assumption that received objects are the transmitted ones.
+- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
+  IEEE Security & Privacy, March/April 2012 — liberal acceptance as the generator of a
+  differential-rich ecosystem.
+- E. Poll, J. de Ruiter, A. Schubert. Protocol State Machines and Session Languages:
+  Specification, Implementation, and Security Flaws. LangSec / IEEE SPW 2015 —
+  disagreement as identity: e-passport nationality recovered from abnormal-session
+  responses, and state machine inference reproducing the distinguishers.
