@@ -280,10 +280,10 @@ a long audit so findings get framed right the first time.
 - L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle. IEEE
   Security & Privacy, March/April 2012 — Rule 1, computational power as privilege, stated
   there as the third of the three patched design rules.
-- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security Applications
-  of Formal Language Theory. Dartmouth TR2011-709, 2011 — Rule 3: that two components'
-  agreement on a language is undecidable above deterministic context-free, so composition
-  can only be tested for.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — Rule 3: that two
+  components' agreement on a language is undecidable above
+  deterministic context-free, so composition can only be tested for.
 
 ---
 

@@ -223,6 +223,7 @@ design choice; it is a commitment to a class of bug that testing does not elimin
 - D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
   & Potential Applications for ICS. S4x14, 2013 — the three informal context-dependency
   tests, and the length-value graveyard of empires.
-- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security Applications
-  of Formal Language Theory. Dartmouth TR2011-709, 2011 — that a grammar in which one
-  element's value influences another part of the string is at least context-sensitive.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — that a grammar in
+  which one element's value influences another part of the string is at least
+  context-sensitive.
