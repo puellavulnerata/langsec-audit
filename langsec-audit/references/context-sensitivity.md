@@ -205,3 +205,24 @@ implemented as mutation, which is the hardest variety to audit.
 The blunt version from the shotgun-parser talk is worth keeping in mind while auditing:
 the more context you need, the worse your position. Format complexity is not a neutral
 design choice; it is a commitment to a class of bug that testing does not eliminate.
+
+## Sources
+
+- N. M. Grosch, J. Koenig, S. Lucks. Taming the Length Field in Binary Data: Calc-Regular
+  Languages. LangSec / IEEE SPW 2017 — the pumping-lemma proof that netstrings are not
+  context-free, the accumulator automaton that recognizes them in linear time, the three
+  conditions that keep the cheap recognizer available, non-closure under union, and the
+  leading-zeros defect in the canonical netstrings implementation.
+- S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the BIND
+  8.2 NXT case, the OpenBSD mbuf analysis, and "the more context you need, the worse your
+  position."
+- A. Bogk, M. Schöpl. The Pitfalls of Protocol Design: Attempting to Write a Formally
+  Verified PDF Parser. LangSec / IEEE SPW 2014 — the three cheapest reference cycles in
+  PDF, found by failing to prove termination, and the 500-line cost of proving the
+  visited-set fix correct.
+- D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
+  & Potential Applications for ICS. S4x14, 2013 — the three informal context-dependency
+  tests, and the length-value graveyard of empires.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security Applications
+  of Formal Language Theory. Dartmouth TR2011-709, 2011 — that a grammar in which one
+  element's value influences another part of the string is at least context-sensitive.
