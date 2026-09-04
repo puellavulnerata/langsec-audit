@@ -278,3 +278,36 @@ Report these when recommending the change, or the recommendation reads as advoca
   depends on the grammar.
 - A safe parser linked into an unsafe host still supplies gadgets to an attacker who has
   a bug elsewhere; the process is only as isolated as its weakest component.
+
+## Sources
+
+- S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
+  ICS. LangSec / IEEE SPW 2016 — "start with a grammar, stay with a grammar"; the DNP3
+  complexity-shifting finding and its four named obstacles; the per-block-size link-layer
+  construction; the length-driven resource exhaustion and count-field overflow found by
+  fuzzing; and ELFbac enforcing the recognizer boundary.
+- G. Couprie. Nom, a Byte Oriented, Streaming, Zero Copy, Parser Combinators Library in
+  Rust. LangSec / IEEE SPW 2015 — parsers returning slices of the input, the three-state
+  `IResult` distinguishing incomplete from invalid, and the honest costs including the
+  benchmark comparison against hand-written C.
+- P. Chifflier, G. Couprie. Writing Parsers Like It Is 2017. LangSec / IEEE SPW 2017 —
+  Rusticata: fuzzing individual parsing functions, the explicit per-connection parser
+  context for TLS, the preserved-but-typed invalid value, and the scope-the-fix-to-the-
+  parser argument from VLC and Suricata.
+- A. Bogk, M. Schöpl. The Pitfalls of Protocol Design: Attempting to Write a Formally
+  Verified PDF Parser. LangSec / IEEE SPW 2014 — termination as a type obligation: the
+  dependent-pair result type, the inexpressibility of an empty-string parser, `many` as
+  one-or-more, and the cyclic-reference PDF that came out of the failed proof.
+- P. Mundkur, L. Briesemeister, N. Shankar, P. Anantharaman, S. Ali, Z. Lucas, S. Smith.
+  Research Report: The Parsley Data Format Definition Language. LangSec / IEEE SPW 2020 —
+  the PEG core with attribute grammar and constraints, the total expression sublanguage
+  and L-attributed design, the `scan` primitive and its polyglot flag, and the proof of
+  parse re-checkable by a grammar-independent verifier.
+- M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
+  Trust Chain. LangSec / IEEE SPW 2022 — the Haskell pre-DOM specification beside a
+  production parser, and what that specification excludes.
+- L. W. Li, G. Eakman, E. J. M. Garcia, S. Atman. Accessible Formal Methods for Verified
+  Parser Development. LangSec / IEEE SPW 2021 — the ACL2 parser and validator generated
+  beside operational C from shared metalanguage expressions, and its stated exclusions.
+- S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. ;login: 40(4), 2015 —
+  the eleven years the same class of bug survived in Nginx.
