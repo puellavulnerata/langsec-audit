@@ -263,3 +263,34 @@ are visited. A session driven through a legal-but-unintended message ordering is
 case, so the mechanism is present at the session level. What stays open is whether the state
 carried across messages is rich enough to compose those steps into a primitive — which is the
 thing to report, rather than assert.
+
+## Sources
+
+- J. Vanegue. The Weird Machines in Proof-Carrying Code. LangSec / IEEE SPW 2014 — the
+  prefix / suffix / non-contiguous-subsequence checklist for interrupted blocks, the
+  transducer-game model that makes the attacker's output tape the program's input tape,
+  the concrete-input-and-stack-symbolic-heap modelling choice, the program proof aliasing
+  problem and its Curry-Howard consequence, the CompCert memory-model gap, the
+  resource-blindness of first- and higher-order logic, and the definition admitting a
+  weird control-flow graph that adds no edges.
+- S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the Reddit
+  comment bomb and Heiderich's CSS-only password extraction, as substitution-is-computation
+  templates.
+- D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
+  & Potential Applications for ICS. S4x14, 2013 — Machine A has a hidden Machine B inside
+  it, an exploit is proof Machine B exists, and the distinction from reprogramming.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — Dullien's
+  observation that the weird state space explodes in the presence of bugs and of the
+  transitions between those states.
+- S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
+  ICS. LangSec / IEEE SPW 2016 — DNP3's object group and variation as the standard
+  Interpreter-pattern instance in a wire format.
+- S. Bratus, T. Darley, M. Locasto, M. L. Patterson, R. Shapiro, A. Shubina. Beyond
+  Planted Bugs in "Trusting Trust": The Input-Processing Frontier. IEEE Security &
+  Privacy, January/February 2014 — DWARF unwinding metadata driving execution on the
+  error path.
+- E. Poll, J. de Ruiter, A. Schubert. Protocol State Machines and Session Languages:
+  Specification, Implementation, and Security Flaws. LangSec / IEEE SPW 2015 — the open
+  question of whether session-language flaws give rise to weird machines, left open here
+  because that work reports never having met one.
