@@ -191,8 +191,17 @@ the input, and deferring it to consumers means every consumer re-checks or none 
 
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
   Trust Chain. LangSec / IEEE SPW 2022 — the trust-chain framing, the
-  staged-versus-dynamic comparison, and the observation that any format relying on file
-  offsets has one.
+  staged-versus-dynamic comparison, the observation that any format relying on file
+  offsets has one, the unstandardised parameters of a backward scan, cavity measurement,
+  ICC tag-data sharing as type confusion the format authorized, and recovery as a second
+  dialect entered on inputs an attacker chose.
 - L. W. Li, G. Eakman, E. J. M. Garcia, S. Atman. Accessible Formal Methods for Verified
   Parser Development. LangSec / IEEE SPW 2021 — the four rule shapes for validating an
   object graph.
+- P. Wyatt. Work in Progress: Demystifying PDF Through a Machine-Readable Definition.
+  LangSec / IEEE SPW 2021 — that checks generated from a model of the format turn up
+  graph violations nobody seeded, because artifacts carrying them still open and render.
+- P. Mundkur, L. Briesemeister, N. Shankar, P. Anantharaman, S. Ali, Z. Lucas, S. Smith.
+  Research Report: The Parsley Data Format Definition Language. LangSec / IEEE SPW 2020 —
+  the seek-or-scan primitive a data-definition language has to add to express backwards
+  parsing, and its compiler flagging that primitive as polyglot-enabling.

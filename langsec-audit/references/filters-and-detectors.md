@@ -154,8 +154,9 @@ and the disposition for "no verdict" is a security decision, not an operational 
 
 - P. Anantharaman, R. Lathrop, R. Shapiro, M. E. Locasto. PolyDoc: Surveying PDF Files
   from the PolySwarm Network. LangSec 2023 — the malformation/malice association, the
-  benign error base rate, the uncategorized-error finding, and tracing parsers to obtain
-  structural features.
+  benign error base rate, the uncategorized-error finding, werewolf files as the design
+  target structural detection does not see, and tracing parsers to obtain structural
+  features.
 - A. Shepard. PDF Error Ontology trees for SAFEDOCS, 2020 —
   `gitlab.special-circumstanc.es/andrea/error-ontology`, a worked parser-error taxonomy
   with per-tool patterns, and a reasonable starting point for building one.

@@ -182,7 +182,8 @@ signed bytes.
 
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
   Trust Chain. LangSec / IEEE SPW 2022 — the pre-DOM staging, the staged-versus-dynamic
-  comparison, cavities, and the signature/incremental-update analysis.
+  comparison, cavities, the embedded ICC profile as a trust chain inside the trust chain,
+  and the signature/incremental-update analysis that shadow attacks generalize.
 - P. Wyatt. Work in Progress: Demystifying PDF Through a Machine-Readable Definition.
   LangSec / IEEE SPW 2021 — the Arlington model,
   `github.com/pdf-association/arlington-pdf-model`.
