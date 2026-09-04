@@ -234,3 +234,22 @@ grammar in the sense of `parser-combinators.md`.
 - Do semantic actions have effects that survive backtracking?
 - What is the memory ceiling as a multiple of input size, and what bounds the input?
 - Is there a weaker backend this grammar compiles under, and has anyone tried?
+
+## Sources
+
+- B. Ford. Parsing Expression Grammars: A Recognition-Based Syntactic Foundation. POPL
+  2004 — prioritized choice and its consequences, the `a* a` degenerate repetition, the
+  star-loop condition, completeness as undecidable against decidable well-formedness by
+  fixed-point iteration, the missing `EndOfFile` in Ford's own PEG grammar, closure under
+  intersection and complement, and linear-time parsing beside undecidable equivalence.
+- S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
+  ICS. LangSec / IEEE SPW 2016 — Hammer as the langsec-adjacent instance: bit-oriented
+  primitives, the length-value combinator, and predicates hung off the grammar with
+  `h_attr_bool`.
+- B. Ford. Packrat Parsing: Simple, Powerful, Lazy, Linear Time. ICFP 2002 — the measured
+  memory constant, 301 and 695 bytes of live heap per byte of input.
+- B. Ford. Packrat Parsing: a Practical Linear-Time Algorithm with Backtracking. MS
+  thesis, MIT, 2002 — iterative combinators as unmemoized loops, and the generator's
+  rewriting of repetition into right-recursive nonterminals that do get memoized.
+- G. Couprie. Nom, a Byte Oriented, Streaming, Zero Copy, Parser Combinators Library in
+  Rust. LangSec / IEEE SPW 2015 — nom as a PEG descendant, and its repetition combinators.
