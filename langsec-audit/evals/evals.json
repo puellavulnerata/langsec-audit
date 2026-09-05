@@ -27,7 +27,7 @@
     },
     {
       "id": 5,
-      "prompt": "We're adding a compression extension that gets negotiated in the handshake. The record parser is unchanged \u2014 it still validates every length the same way it always has. Anything to worry about?",
+      "prompt": "We're adding a compression extension that gets negotiated in the handshake. The record parser is unchanged — it still validates every length the same way it always has. Anything to worry about?",
       "expected_output": "Treats the negotiated parameter as part of the session state rather than as a handshake-parsing question; asks which later checks consult the negotiated value and which consult a default, and notes that a check using the default is wrong in both directions and only on sessions where the option is in use; distinguishes pre- and post-decompression lengths as two different lengths; frames it as context-sensitivity with the distance measured in messages.",
       "files": []
     },
@@ -39,13 +39,13 @@
     },
     {
       "id": 7,
-      "prompt": "We replaced the hand-rolled TLV reader with a Hammer grammar. That should put the parsing bugs behind us \u2014 anything left to check?",
+      "prompt": "We replaced the hand-rolled TLV reader with a Hammer grammar. That should put the parsing bugs behind us — anything left to check?",
       "expected_output": "Does not treat the combinator library as a clean bill of health; checks for h_end_p at the top level and names trailing-data acceptance as the formalism's default rather than an oversight; asks which backend the grammar compiles under and treats compilation to a weaker backend as a reproducible classification result; looks for h_attr_bool and h_action predicates and actions as places where state or effects void the memoization guarantee and where syntax escaped the grammar; identifies the recognizer boundary as wherever the combinators stop rather than wherever the library is imported.",
       "files": []
     },
     {
       "id": 8,
-      "prompt": "I tidied the grammar \u2014 factored the shared prefix out of two alternatives and put the common case first so it matches sooner. No behavior change, just cleanup.",
+      "prompt": "I tidied the grammar — factored the shared prefix out of two alternatives and put the common case first so it matches sooner. No behavior change, just cleanup.",
       "expected_output": "Recognizes that prioritized choice makes alternative order part of the accepted language, so reordering is a protocol change rather than cleanup; notes that sequence distributes into choice on the left but not the right, so factoring a shared suffix can change the language even though the same move is sound in a CFG; asks whether the two branches are disjoint, notes that disjointness is undecidable in general, and offers the e1 / !e1 e2 rewrite as a way to test order-dependence; warns that a shadowed branch will not show up in coverage.",
       "files": []
     },
@@ -63,7 +63,7 @@
     },
     {
       "id": 11,
-      "prompt": "We've replaced the format reader with a formally verified one \u2014 the proofs are in the repo. Can we drop the fuzzing job?",
+      "prompt": "We've replaced the format reader with a formally verified one — the proofs are in the repo. Can we drop the fuzzing job?",
       "expected_output": "Does not dismiss the verification but scopes it: asks which artifact is actually deployed and what connects it to the proved one, whether reviewed translations, differential testing on a corpus, or nothing; asks what the specification excluded, expecting primitive parsers, error handling and recovery paths, and notes that exclusions cluster where the entrances to weird states are; distinguishes syntactic correctness from rules over the object graph such as required fields, referent types and prohibited cycles, and asks where those are checked; asks whether termination is proved or bought with a depth or fuel limit; keeps fuzzing for the unverified remainder rather than treating the question as settled either way.",
       "files": []
     },
@@ -71,6 +71,24 @@
       "id": 12,
       "prompt": "Uploads go through our scanner before the processing service touches them, and anything the scanner errors on gets quarantined. The scanner and the service both handle the format. Are we covered?",
       "expected_output": "Frames the requirement as a relation between two accepted languages rather than as a property of the scanner, and asks for the difference: encodings or compression methods the service implements and the scanner does not, version and extension skew, and whether either recovers from malformed input where the other gives up; asks what happens on scanner timeout, resource limit, or crash and identifies fail-open there as an unauthenticated bypass with a documented trigger; treats format dispatch as part of the filter and asks whether both sides identify the format the same way over the same bytes; raises the benign error rate as the availability cost of quarantine-on-error and asks for it to be measured on real traffic; recommends collapsing the two accept-sets, by sharing a parser or by regenerating the artifact from a validated parse, over tuning the scanner.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "We build the LDAP filter string by interpolating the username, and we escape the username with our escapeLdap() helper before it goes in. Reviewer wants a second opinion — is that enough?",
+      "expected_output": "Treats this as the component's output language rather than its input, and asks what grammar position the value lands in, since the correct escape is a property of that position and not of the value; reads escapeLdap as a recognizer with an accept-set and asks which control tokens of the filter grammar are absent from it, whether any replacement string is itself a control token, and whether matching is case- and whitespace-insensitive where the target grammar is; asks whether the same helper is reached from more than one output context and names that as a differential by construction if so; asks whether anything modifies the value between validation and emission, because if it does then input-side validation cannot be the defence and the output grammar has to be narrowed instead; distinguishes breaking out of the current context from changing meaning inside it and notes escaping only addresses the first; recommends the adversarial round trip — build the filter from a structure whose data fields hold filter control tokens, re-parse, require the structure back — over a scanner run; where the template has more than one interpolated blank, says so explicitly as a stronger finding than a single blank.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "We sanitize everything at the API boundary — one central middleware strips dangerous characters from all incoming fields before anything else sees them. Any holes?",
+      "expected_output": "Identifies escaping at the input boundary as a structural error rather than an implementation quality question, because the context a value will occupy is not known where the value arrives, and the same string may reach a path name, a URL, a query and a markup fragment each needing a different encoder; separates filtering, which belongs at input where trust is known, from sanitisation, which belongs at emission where the use context is known; asks how many distinct back-ends sit behind the middleware and names one generic sanitiser ahead of several as a second finding; asks whether any component forwards data rather than only consuming it, and notes that a clean recognizer boundary on the component's own input does not prevent a forwarding flaw; declines to recommend removing the shotgun parser on a forwarding path and instead recommends narrowing the interface, naming which constructs of the back-end language that makes unreachable; asks after string-typed interface parameters carrying a language, and treats the type rather than the concatenation site as the finding; where typed wrappers exist, audits the constructors rather than the uses.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "Our binary parser is generated from a .ksy description now instead of hand-written, and the generator's docs say the output is safe. Good to close the ticket?",
+      "expected_output": "Does not accept generation as closing Rule 3, and notes that generated parsers for one specification have been measured disagreeing with each other about the accepted language; asks which DSL constructs have verified or library runtime counterparts and which compile to plain host-language control flow, expecting the second set to correlate with the format's context-sensitive constructs such as a value that decides how later bytes are read; asks for the split between description lines and hand-written glue and directs the audit at the glue first; recommends compiling the generated code with warnings enabled and reading the integer-conversion warnings specifically; asks where the description itself came from and whether anyone checked it against the specification, since a description of unknown provenance gives no accept-set guarantee in either direction; pins any safety claim to a version, noting that a change in code-generation strategy can move what is covered without any announcement; asks whether the top level requires end of input, and whether a length-delimited region requires exactly rather than at least its declared extent.",
       "files": []
     }
   ]
