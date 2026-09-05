@@ -61,8 +61,9 @@ Lua patterns are their own small language, and the differences are the finding:
   from input is an injection into the substitution.
 - **A table or function replacement that yields `nil` or `false` leaves the match
   unchanged.** This is the rule that makes a broken sanitiser silent rather than loud.
-  Costin's example is a one-character mutation of a correct HTML escaper: every key in the
-  replacement table gains a leading space, so the table maps `" <"` rather than `"<"`,
+  Costin's example is a one-character-per-key mutation of a correct HTML escaper: all four
+  keys in the replacement table gain a leading space, so the table maps `" <"` rather than
+  `"<"`,
   while the pattern `[<>&"]` still matches the bare characters. Every lookup misses, every
   match is kept, and `htmlescape` returns its argument untouched. It compiles, it runs, it
   passes a test that only checks the function exists, and it reads correct at a glance.
@@ -97,12 +98,13 @@ Wrap in parentheses to truncate to one value.
 
 ## Tables, `nil`, and metatables
 
-- **`nil` terminates.** `#t` is only defined for sequences without holes; on a table with a
-  gap it may return either border. A length check on an input-derived table is therefore
-  not a length check, and `ipairs` stops at the first missing index while `pairs` does not.
+- **`nil` terminates.** `#t` is only defined for sequences without holes; on a table with
+  a gap it may return either border. A length check on an input-derived table is therefore
+  not a length check, and `ipairs` stops at the first missing index while `pairs` does
+  not.
 - **A missing field reads as `nil`, not an error.** `data.is_admin` is falsy whether the
-  field was absent, misspelled in the code, or genuinely false. Absence and falsity are the
-  same value, so a schema layer that distinguishes them is the recognizer boundary — a
+  field was absent, misspelled in the code, or genuinely false. Absence and falsity are
+  the same value, so a schema layer that distinguishes them is the recognizer boundary — a
   table straight out of `cjson.decode` is the Lua spelling of the no-validated-type
   finding.
 - **`pairs` order is unspecified**, so re-serializing a parsed table does not round-trip
@@ -126,19 +128,19 @@ mixing both has two different rejection paths.
 ## Strings hold NUL; the standard library does not
 
 A Lua string is length-counted and may contain zero bytes. Every standard-library function
-that ends up handing libc a path or a command line passes a NUL-terminated pointer instead.
-So the truncation is not something an embedding host has to get wrong — it is reachable from
-pure Lua, through `io.open`, `io.popen`, `os.execute`, `os.remove`, `os.rename`, `loadfile`,
-`dofile`, and `require`.
+that ends up handing libc a path or a command line passes a NUL-terminated pointer
+instead. So the truncation is not something an embedding host has to get wrong — it is
+reachable from pure Lua, through `io.open`, `io.popen`, `os.execute`, `os.remove`,
+`os.rename`, `loadfile`, `dofile`, and `require`.
 
 That defeats the most common validation idiom in the language, which is concatenating a
-suffix to constrain what a name may refer to. `io.open(name .. ".txt")` with a `name` ending
-in a percent-encoded NUL opens the file without the extension; `cgilua.handlelp(t .. ".lp")`
-does the same and then executes the result. Prefixing a directory fails for a simpler reason
-— `io.open("/tmp/" .. name)` is traversal on its own, no NUL required. Neither the prefix nor
-the suffix is a check; both are string concatenation standing where a recognizer should be.
-Reject `\0` explicitly in any input-derived name and validate the *resolved* path rather
-than the fragment.
+suffix to constrain what a name may refer to. `io.open(name .. ".txt")` with a `name`
+ending in a percent-encoded NUL opens the file without the extension; `cgilua.handlelp(t
+.. ".lp")` does the same and then executes the result. Prefixing a directory fails for a
+simpler reason — `io.open("/tmp/" .. name)` is traversal on its own, no NUL required.
+Neither the prefix nor the suffix is a check; both are string concatenation standing where
+a recognizer should be. Reject `\0` explicitly in any input-derived name and validate the
+*resolved* path rather than the fragment.
 
 ## The Lua/C boundary
 
@@ -162,13 +164,14 @@ OpenResty is the one most people mean, but server-side Lua arrives through at le
 distinct hostings, each with its own tainted-source API. Step 1 should name which one:
 
 - **`ngx_lua` / OpenResty**, under Nginx: `ngx.req.get_uri_args`, `get_post_args`,
-  `get_headers`, `ngx.var.*`; sinks `ngx.say`, `ngx.print`, `ngx.redirect`, `ngx.header.*`.
+  `get_headers`, `ngx.var.*`; sinks `ngx.say`, `ngx.print`, `ngx.redirect`,
+  `ngx.header.*`.
 - **`mod_lua`**, under Apache httpd, with handlers registered by `AddHandler lua-script`:
   `r:parseargs()`, `r:parsebody()`, `r.headers_in`; sinks `r:puts`, `r:write`,
-  `r.content_type`. Check the `LuaScope` directive, which decides whether interpreter state
-  is shared across requests — a shared scope makes globals a cross-request channel.
-- **CGILua**, over CGI or FastCGI: `cgilua.QUERY.*` and `cgilua.POST.*`; sinks `cgilua.put`
-  and `cgilua.htmlheader`.
+  `r.content_type`. Check the `LuaScope` directive, which decides whether interpreter
+  state is shared across requests — a shared scope makes globals a cross-request channel.
+- **CGILua**, over CGI or FastCGI: `cgilua.QUERY.*` and `cgilua.POST.*`; sinks
+  `cgilua.put` and `cgilua.htmlheader`.
 - **Lua-WSAPI** (`wsapi-cgi`, `wsapi-fcgi`): the environment-table interface underneath
   CGILua, also used directly under Lighttpd or anything else speaking CGI.
 
@@ -178,20 +181,21 @@ origin's, with the Lua code as neither party. And a codebase supporting more tha
 these has a per-hosting entry point with a shared handler behind it, so a check written
 against one API's semantics gets applied to input the other produced.
 
-**Lua Pages** deserve a separate note. A `.lp` file is (X)HTML with Lua between `<?lua` and
-`?>`, so the file is two languages in one document and the templating layer is a second
-parser over it — the embedded-language red flag from `grammar-classification.md`, in a file
-extension. `cgilua.handlelp(name)` *executes* the named page, which makes any path-controlled
-include remote code execution rather than file disclosure.
+**Lua Pages** deserve a separate note. A `.lp` file is (X)HTML with Lua between `<?lua`
+and `?>`, so the file is two languages in one document and the templating layer is a
+second parser over it — the embedded-language red flag from `grammar-classification.md`,
+in a file extension. `cgilua.handlelp(name)` *executes* the named page, which makes any
+path-controlled include remote code execution rather than file disclosure.
 
 ## OpenResty
 
-Most security-relevant Lua parsing lives here, and the truncation defaults are the finding:
+Most security-relevant Lua parsing lives here, and the truncation defaults are the
+finding:
 
-- `ngx.req.get_uri_args()`, `get_post_args()`, and `get_headers()` each stop at 100 entries
-  by default and **truncate silently** on older versions. The upstream or the origin sees
-  arguments the Lua code never did, which is a differential with the Lua layer as the
-  blind spot — pass an explicit limit and check the returned error.
+- `ngx.req.get_uri_args()`, `get_post_args()`, and `get_headers()` each stop at 100
+  entries by default and **truncate silently** on older versions. The upstream or the
+  origin sees arguments the Lua code never did, which is a differential with the Lua layer
+  as the blind spot — pass an explicit limit and check the returned error.
 - Duplicate headers and args become a table in one position and a string in another, so
   code written for the string case gets a table when the request repeats a parameter.
 - `ngx.re` is PCRE, not Lua patterns, with its own option letters: `a` for anchored, `j`
@@ -244,6 +248,8 @@ grep -rnE '\bffi\.(cast|string|new|copy)\b'
 ## Sources
 
 - A. Costin. Lua Code: Security Overview and Practical Approaches to Static Analysis.
-  LangSec / IEEE SPW 2017 — the one-character mutation of an HTML escaper that leaves
-  `gsub` silently returning its argument untouched, and `cgilua.handlelp` turning a
-  path-controlled include into code execution.
+  LangSec / IEEE SPW 2017 — the leading-space mutation of an HTML escaper's replacement
+  table that leaves `gsub` silently returning its argument untouched, `cgilua.handlelp`
+  turning a path-controlled include into code execution, and the four Lua web-hosting
+  models. Costin's claim about detecting this statically is that it is "non-trivial ...
+  using pure static approaches", which is weaker than undecidability.

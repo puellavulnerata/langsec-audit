@@ -1,10 +1,11 @@
 # XML
 
-Read this during Step 2 when XML crosses a trust boundary. XML is the format with the
-most CVEs against its parsers of any in common use — over 500 in the NVD by 2017 — and
-the reason is structural rather than incidental: the document type declaration makes XML
-a format with a macro preprocessor, so an XML parser is an interpreter before it is a
-recognizer.
+Read this during Step 2 when XML crosses a trust boundary. XML is the format with the most
+CVEs against its parsers of any in common use — Bratus, Patterson and Shubina counted over
+600 by 2015, against roughly 60 for JSON — and the reason is structural rather than
+incidental: the document type declaration makes XML a format with a macro preprocessor, so
+an XML parser is an interpreter before it is a recognizer. They attribute the gap to the
+same entity mechanism this file is mostly about.
 
 ## The class
 
@@ -107,3 +108,9 @@ protocol rather than sniffed from the content.
   compiler, removes the entire class rather than configuring it off.
 - Where XML must be signed, prefer signing the octets at a lower layer over XML Signature,
   and if XML Signature is required, pin the canonicalization variant in the specification.
+
+## Sources
+
+- S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. USENIX ;login: 40(4),
+  2015 — the CVE counts for XML and JSON, and entities as the context-sensitivity behind
+  the gap between them.

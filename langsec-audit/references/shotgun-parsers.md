@@ -136,17 +136,18 @@ under 30% of its graph diameter and most were under 5%, which is both the base r
 makes "long" mean anything and a reason to expect the measurement to exonerate more code
 than it implicates. Report the distribution, not one path.
 
-Read a taint tool's output for what it is, though. Every such tool needs a list of functions
-it will treat as sanitising, because whether a given function actually sanitises is not
-decidable from the source, and that list arrives by configuration. The verdict is therefore
-"no flow reaches a sink except through something on the list" — the list is the tool's
-accept-set, and one function on it that does not do its job turns every finding it suppresses
-into a false negative. The silent `gsub` escaper in `lua-idioms.md` is the worked example.
-Whether a flow is exploitable at all depends further on the sink's language at runtime, since
-the same reflected string is an injection in an HTML context and inert in a plain-text one,
-and where the content type is computed rather than literal no static answer exists. Ask for
-the sanitiser list alongside the report; auditing it is faster than auditing the code it
-exonerates.
+Read a taint tool's output for what it is, though. Every such tool needs a list of
+functions it will treat as sanitising, because establishing whether a given function
+actually sanitises is, in Costin's phrasing, non-trivial by pure static approaches — and
+that list arrives by configuration rather than by analysis. The verdict is therefore "no
+flow reaches a sink except through something on the list" — the list is the tool's
+accept-set, and one function on it that does not do its job turns every finding it
+suppresses into a false negative. The silent `gsub` escaper in `lua-idioms.md` is the
+worked example. Whether a flow is exploitable at all depends further on the sink's
+language at runtime, since the same reflected string is an injection in an HTML context
+and inert in a plain-text one, and where the content type is computed rather than literal
+no static answer exists. Ask for the sanitiser list alongside the report; auditing it is
+faster than auditing the code it exonerates.
 
 ## Three myths to refuse
 
