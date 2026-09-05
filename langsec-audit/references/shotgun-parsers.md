@@ -11,10 +11,11 @@ the deadliest of the patterns.
 
 ## The metaphor is load-bearing
 
-The image is a shotgun's spread. Checks are pellets, scattered across the program. Have a
-dense enough collection of them and you will hit most things — but the attacker only has
-to find one gap. That asymmetry is the whole argument, and it explains why adding more
-checks feels like progress and isn't: tightening a spread is not the same as aiming.
+The image, from Highfill, Bratus and Patterson's ICS talk, is a shotgun's spread. Checks
+are pellets, scattered across the program. Have a dense enough collection of them and you
+will hit most things — but the attacker only has to find one gap. That asymmetry is the
+whole argument, and it explains why adding more checks feels like progress and isn't:
+tightening a spread is not the same as aiming.
 
 It also explains what fuzzing is doing. A fuzzer finds the white space between the pellet
 marks; it is a semi-random inverse of defining the valid input language. Two consequences
@@ -119,10 +120,21 @@ path length up to the point where recognition completes. Short paths mean a reco
 exists and the rest of the program works on validated objects; long paths mean checking
 has been smeared across the call graph.
 
-This was operationalized on Android applications in Underwood's SPW16 paper, which
-recorded and normalized tainted path lengths per application. Even a rough version —
-count of functions between entry point and deepest input-derived read — turns a stylistic
-objection into a number that survives a code review argument.
+This was operationalized on Android applications by Underwood and Locasto, who recorded
+tainted path lengths per application and normalized them against an upper bound on the
+interprocedural control-flow graph's diameter — the sum of per-method diameters, not the
+application's size, which was only their sampling cutoff. Even a rough version — count of
+functions between entry point and deepest input-derived read — turns a stylistic objection
+into a number.
+
+Carry their scope with the number, because it bounds what the number can settle. Spread
+relative to size is explicitly a *necessary but not sufficient* condition for a shotgun
+parser, so a long path is a candidate to examine rather than a finding. The correlation
+between long paths and the pattern is named in the paper as work still to be done. And
+their own headline result runs the reassuring way: every application's average path was
+under 30% of its graph diameter and most were under 5%, which is both the base rate that
+makes "long" mean anything and a reason to expect the measurement to exonerate more code
+than it implicates. Report the distribution, not one path.
 
 Read a taint tool's output for what it is, though. Every such tool needs a list of functions
 it will treat as sanitising, because whether a given function actually sanitises is not
@@ -215,15 +227,19 @@ than a backlog.
 - S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the
   definition and the "deadliest of patterns" framing, the special-case heuristic with its
   two buckets and no third, the OpenBSD IPv6 and mbuf material, and the Reddit comment
-  bomb and IE8 response-rewriting as the escaping and filter-both-ends myths.
+  bomb and IE8 response-rewriting as the escaping and filter-both-ends myths. The
+  shotgun-spread image itself is not in this deck; see Highfill below.
 - K. Underwood, M. E. Locasto. In Search Of Shotgun Parsers In Android Applications.
   LangSec / IEEE SPW 2016 — tainted path length as a quantitative handle: FlowDroid
   extended to measure how far untrusted data spreads across 55 Google Play applications,
-  normalized by application size.
+  normalized against an upper bound on interprocedural graph diameter; the
+  necessary-but-not-sufficient scoping of the measure, and the under-30%/under-5%
+  distribution that calibrates it.
 - D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
-  & Potential Applications for ICS. S4x14, 2013 — Mongrel's Ragel-based parser proving
-  better than Apache at rejecting bad requests and being deployed in front of it for a
-  performance win.
+  & Potential Applications for ICS. S4x14, 2013 — the shotgun-spread metaphor itself, with
+  fuzzing as the search for white space between the pellet marks; well-governed feature
+  addition; and Mongrel's Ragel-based parser proving better than Apache at rejecting bad
+  requests and being deployed in front of it for a performance win.
 - S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. ;login: 40(4), 2015 —
   the Nginx header parser's 272 single-character case statements and the 2013 chunk-length
   bug, as the cost of an illegible recognizer.
