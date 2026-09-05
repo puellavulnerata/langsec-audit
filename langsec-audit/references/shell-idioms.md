@@ -7,6 +7,10 @@ find between a recognizer and a processor, because every expansion re-parses the
 the previous one. The audit question is therefore usually not "is this parser correct"
 but "why is untrusted input being parsed here at all."
 
+`unparsing.md` has the general argument this file is one instance of: why the correct
+escape is a property of position in the output grammar, and why escaping anywhere but at
+the point of emission is structurally wrong.
+
 Start from the position that a shell script is not a place to recognize untrusted input,
 and that the correct structural fix is frequently to move the parsing into a program with
 types and call the shell with an argument vector, or not at all.

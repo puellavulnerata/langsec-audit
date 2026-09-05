@@ -98,7 +98,9 @@ The structural fixes are the standard ones for this class, in order of preferenc
 the length out of band or make the framing layer's language disjoint from the payload's;
 carry control and data on separate channels or in separate typed fields; and where an
 escaping rule is unavoidable, make it part of the grammar and generate its recognizer,
-never a hand-written escape function called by convention at each site.
+never a hand-written escape function called by convention at each site. `unparsing.md` has
+the general treatment of the writer's side, including why an escaping rule applied anywhere
+but at the point of emission is wrong however carefully it is written.
 
 At the PHY the rule sharpens to: signalling and data should not share a codebook. Relying
 on a single distance metric to keep them apart fails against an adversary, because the

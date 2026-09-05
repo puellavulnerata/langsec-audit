@@ -6,6 +6,10 @@ usually not the language the parser is written in — it is the language the par
 writing *into*. So the audit target is the boundary between the application's data and the
 database's grammar, and the recurring finding is that the boundary is a string operation.
 
+`unparsing.md` has the general argument this file is one instance of: why the correct
+escape is a property of position in the output grammar, and why escaping anywhere but at
+the point of emission is structurally wrong.
+
 The database also has its own recognizers — for numbers, for collated text, for JSON path
 expressions — and those disagree with the application's. Both halves belong in the report.
 

@@ -94,6 +94,12 @@ For each attacker-controlled input:
   are where the interesting bugs live, because nobody owns them. Mark which of those
   stages can fail and which cannot: a stage with no failure mode is not a recognizer, and
   it hands the next layer objects no sender ever sent.
+- Record where the data *leaves*, and name the language it lands in. A component that
+  builds a query, a command line, a path, a filter expression or a markup fragment is a
+  writer as well as a reader, and the failure there is not a parser bug: the back-end
+  parses correctly and its functionality is exposed without constraint. Read
+  `unparsing.md`. A forwarding sink whose target language nobody has named is the same
+  finding as a format with no grammar.
 
 If a format has no written grammar, that is finding #1, ahead of anything in the code: the
 accepted language is whatever the code happens to accept, which nobody has enumerated and
@@ -249,7 +255,8 @@ For C++, read `c-idioms.md` first; all of it still applies.
 Shell and SQL are different in kind: usually not the language the parser is written in
 but the language it writes *into*. Read `sql-idioms.md` whenever code in any host language
 builds SQL, and `shell-idioms.md` whenever it builds a command line, alongside the file
-for that host language.
+for that host language. `unparsing.md` has the general argument both are instances of, and
+covers the output languages that have no file of their own.
 
 These are the mechanisms by which a structural weakness becomes an exploit, and they come
 last because they are downstream of everything above. If this step produces more findings
