@@ -13,7 +13,6 @@ is a person — and then the catalogue.
 
 ## Deciding which language it is
 
-
 Before any grammar applies, something decided which grammar. That decision is part of the
 recognizer and is almost never audited as one, because it is usually not a decision at all
 but a search: a battery of cheap detectors for magic values and synchronization patterns,
@@ -58,7 +57,6 @@ ECC memory, and to non-correcting ignorable space generally, for which see
 `format-design.md`.
 
 ## A stage that cannot reject is not a recognizer
-
 
 Some stages on an input path are total functions: every input yields an output and there
 is no failure mode. Forward error correction is the pure case. A block decoder matches the
@@ -105,7 +103,6 @@ Two generalisations past radio:
 
 ## When one of the two components is a person
 
-
 Every technique above assumes two programs. One case matters and does not fit: a byte
 string that is both **rendered for a human** and **parsed by a machine** carries a
 differential in which the human is one of the two parsers. Code review, an approval
@@ -128,7 +125,6 @@ finding is worth carrying too: a fix crossing an ownership boundary does not hap
 someone is named to make it.
 
 ## Where a second parser hides
-
 
 **Two implementations in one tree.** A C fast path and a scripting-language slow path.
 A kernel-side and a userspace-side reader. A parser and its serializer, which encodes
@@ -217,7 +213,6 @@ verification are reached by different inputs: a scanner that gives up where a re
 repairs is a filter with a documented bypass.
 
 ## Sources
-
 
 - W. Woodruff, N. Carroll, S. Peters. Differential Analysis of x86-64 Instruction
   Decoders. LangSec / IEEE SPW 2021 — the over-/under-/mis-support taxonomy and the
