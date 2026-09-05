@@ -70,14 +70,17 @@ and data?** If yes, the recognizer that finds the boundary has a language that i
 attacker-supplied content, and it will occasionally recognize data as signaling.
 
 The clearest instance is at the PHY layer. In unencrypted variable-frame-length digital
-radio — 802.15.4, Bluetooth, older 802.11 — a damaged preamble or Start of Frame
-Delimiter lets a receiver latch onto the *interior* bytes of a frame and read them as a
-new frame. So an attacker who can only influence a Layer 3 payload can inject Layer 2
-frames without owning a radio, because the finite automaton matching the SFD in the
-symbol stream cannot distinguish signaling from payload that looks like signaling.
-Ambient noise supplies the damage for free; no attacker capability is needed for that
-part. Layer 2 engineers do not expect this of the PHY, which is the boundary-of-competence
-problem in its purest form.
+radio, a damaged preamble or Start of Frame Delimiter lets a receiver latch onto the
+*interior* bytes of a frame and read them as a new frame. So an attacker who can only
+influence a Layer 3 payload can inject Layer 2 frames without owning a radio, because the
+finite automaton matching the SFD in the symbol stream cannot distinguish signaling from
+payload that looks like signaling. This is the packet-in-packet attack, shown on 802.15.4
+by Goodspeed and colleagues at WOOT 2011; Goodspeed's later work, which the rest of this
+section draws on, treats 802.15.4 specifically and cites Barisani for the wired 802.3
+case, so do not assume a result about one radio transfers to another without checking its
+framing. On a busy band, ambient noise supplies the damage for free; no attacker
+capability is needed for that part. Layer 2 engineers do not expect this of the PHY, which
+is the boundary-of-competence problem in its purest form.
 
 The same shape, one layer at a time:
 
@@ -99,8 +102,8 @@ never a hand-written escape function called by convention at each site.
 
 At the PHY the rule sharpens to: signalling and data should not share a codebook. Relying
 on a single distance metric to keep them apart fails against an adversary, because the
-symmetries that make an error-correcting code optimal are usable to steer the decoder — see
-"A stage that cannot reject" in `differentials.md` for the 802.15.4 case. Ossmann and
+symmetries that make an error-correcting code optimal are usable to steer the decoder —
+see "A stage that cannot reject" in `differentials.md` for the 802.15.4 case. Ossmann and
 Spill's Isolated Complementary Binary Linear Block Codes are the worked remedy: two
 separated codes, one for data and one for signalling, spaced so that error cannot carry a
 symbol from one into the other. That defeats classical packet-in-packet and the
@@ -112,11 +115,12 @@ channels" at a layer where there is only one channel.
 Every part of a format that a conforming reader is required to ignore is space a second
 message can travel in: reserved fields, alignment padding, comment blocks, unallocated
 extension slots, tolerated trailing bytes, and — the case nobody counts — error-correction
-parity. A format carrying forward error correction can have an entire second message written
-over its codewords and still decode the first one bit-for-bit, so nothing above the decoder
-sees any corruption to notice. `differentials.md` covers the consequence. The design rule is
-short: minimize the ignorable region, require it to hold a fixed value, and reject rather
-than skip when it does not. "Must be zero" is a constraint only if something checks.
+parity. A format carrying forward error correction can have an entire second message
+written over its codewords and still decode the first one bit-for-bit, so nothing above
+the decoder sees any corruption to notice. `differentials.md` covers the consequence. The
+design rule is short: minimize the ignorable region, require it to hold a fixed value, and
+reject rather than skip when it does not. "Must be zero" is a constraint only if something
+checks.
 
 ## Ambiguity is a property of the protocol, not of a message
 
@@ -141,11 +145,14 @@ Two readings of robustness are commonly conflated, and only one is defensible:
   come from. The repaired artifact is one no sender produced, and the repair rule is an
   unwritten part of the accepted language that no other implementation shares.
 
-Robust error handling is only possible when the input is treated as a formal language
-with a recognizer derived from an explicit grammar; otherwise the error states are
-exactly the states nobody enumerated. If a length field can be damaged, everything after
-it is misinterpreted before any checksum gets a chance to reject the message — and if the
-checksum sits after the length field, it is misidentified too.
+Robust error handling is only possible when the input is treated as a formal language with
+a recognizer *preferably* derived from an explicit grammar, or at least checked against
+one — Sassaman, Patterson and Bratus's own qualification, and worth keeping, because
+checking an existing recognizer against a grammar is the recommendation a team will
+actually accept. Otherwise the error states are exactly the states nobody enumerated. If a
+length field can be damaged, everything after it will likely be misinterpreted before any
+checksum gets a chance to reject the message — and if the checksum sits after the length
+field, it may be misidentified too.
 
 ## Authentication is not recognition
 
@@ -156,12 +163,14 @@ specifically for recognition that is skipped, shortened, or deferred because:
 - the sender is another component of the same system, a lower layer, or "internal";
 - an earlier layer is assumed to have filtered or normalized.
 
-That last one is the common case. Layered designs are dominated by the implicit
-assumption that layer boundaries pass only well-formed data conforming to the expected
-abstraction, and RFC 1122's instruction that the principle applies at *every* layer is
-almost universally ignored. Layers of abstraction become boundaries of competence: each
-side assumes the other checked. Cross-layer vulnerabilities persist for decades in that
-gap, and it is the same finding as Step 1's "assumptions inherited from a caller."
+That last one is the common case. Layered designs are dominated by the implicit assumption
+that layer boundaries pass only well-formed data conforming to the expected abstraction,
+and RFC 1122's instruction that the principle applies at *every* layer is almost
+universally ignored. Layers of abstraction become boundaries of competence — the phrase is
+Sassaman, Patterson and Bratus's, who footnote it to Bratus and Goodspeed — and each side
+assumes the other checked. Such expectations can be pervasive enough that cross-layer
+vulnerabilities *might persist unnoticed* for decades in that gap, which is the same
+finding as Step 1's "assumptions inherited from a caller."
 
 Signature verification is the sharpest instance, because a trust chain is a chain of
 parsers. See the trust-chain section of `differentials.md`.
@@ -180,22 +189,21 @@ component never sees the format are all better than a second careful parser.
 fixed and too strong to recognize — SQL is the canonical case — the answer is not a better
 validator for the whole language. It is to define the small language this application
 actually accepts, which is usually very simple, and generate a recognizer for *that*. The
-finding is then against any code trying to filter the full language, and the recommendation
-is to replace it rather than improve it.
+finding is then against any code trying to filter the full language, and the
+recommendation is to replace it rather than improve it.
 
 Then, to weaken a format you do control, in the order that usually pays:
 
 1. Remove the length-value dependency: fixed-width fields, or a framing layer that
-   delimits before any interpretation begins.
-2. Remove the offsets and cross-references, or make them opaque to the recognizer.
-3. Fix one canonical encoding per value and reject the others — the DER-over-BER move.
-4. Bound nesting depth and repetition counts in the grammar, not in the code.
-5. Turn the extension mechanism into a registry of fixed-length enumerated values, so
-   that tolerance stays in the RFC 1122 case.
-6. Where a length field survives, make it self-delimiting, and tag alternatives with a
-   fixed-width discriminator read *before* any length, so that no reader ever resolves a
-   choice by trying a branch. `context-sensitivity.md` explains why those two properties are
-   what keep a length-prefixed format cheap to recognize, and what is lost without them.
+delimits before any interpretation begins. 2. Remove the offsets and cross-references, or
+make them opaque to the recognizer. 3. Fix one canonical encoding per value and reject the
+others — the DER-over-BER move. 4. Bound nesting depth and repetition counts in the
+grammar, not in the code. 5. Turn the extension mechanism into a registry of fixed-length
+enumerated values, so that tolerance stays in the RFC 1122 case. 6. Where a length field
+survives, make it self-delimiting, and tag alternatives with a fixed-width discriminator
+read *before* any length, so that no reader ever resolves a choice by trying a branch.
+`context-sensitivity.md` explains why those two properties are what keep a length-prefixed
+format cheap to recognize, and what is lost without them.
 
 `grammar-classification.md` covers the classification these recommendations rest on.
 
@@ -203,13 +211,19 @@ Then, to weaken a format you do control, in the order that usually pays:
 
 - L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
   IEEE Security & Privacy, March/April 2012 — the three patched design rules this file is
-  built on, robust error handling as a recognition question, recognition rather than
-  provenance as the basis of trust, and layer boundaries becoming boundaries of
-  competence.
+  built on, robust error handling as a recognition question with its "preferably derived
+  from an explicit grammar, or at least checked against one" qualification, recognition
+  rather than provenance as the basis of trust, the RFC 1122 fixed-length tolerance
+  analysis, ambiguity as a property of the protocol rather than of a message, and layer
+  boundaries becoming boundaries of competence — which that paper footnotes to Bratus and
+  Goodspeed.
 - T. Goodspeed. Phantom Boundaries and Cross-Layer Illusions in 802.15.4 Digital Radio.
   LangSec / IEEE SPW 2014 — in-band signaling at the PHY, where a damaged preamble or SFD
-  lets a receiver latch onto a frame's interior; and Ossmann and Spill's Isolated
-  Complementary Binary Linear Block Codes as the separate-codebooks remedy.
+  lets a receiver latch onto a frame's interior, on 802.15.4 specifically and citing
+  Barisani for 802.3; and Ossmann and Spill's Isolated Complementary Binary Linear Block
+  Codes as the separate-codebooks remedy. The packet-in-packet attack it builds on is
+  Goodspeed, Bratus, Melgares, Shapiro and Speers, WOOT 2011, summarised there as prior
+  work.
 - A. Dabrowski, I. Echizen, E. R. Weippl. Error-Correcting Codes as Source for Decoding
   Ambiguity. LangSec / IEEE SPW 2015 — error-correction parity as ignorable space a second
   message can travel in.
