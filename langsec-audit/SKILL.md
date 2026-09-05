@@ -188,7 +188,10 @@ Scattered validation is the shotgun-parser pattern; read `shotgun-parsers.md`. T
 to bring back: "there is no recognizer boundary" beats a list of the checks missing at each
 site, and the pattern is often a symptom of a format that admits no clean recognizer, so
 return to Step 2 before recommending a refactor. Read `parser-combinators.md` before
-recommending a generated or combinator-based recognizer, and when auditing one that exists.
+recommending a generated or combinator-based recognizer, and when auditing one that exists;
+read `verified-parsers.md` as well wherever the recognizer was generated from a grammar or
+anyone claims it is verified, because that claim names a perimeter and the perimeter is
+where the findings are.
 
 ## Step 4 — The session language
 

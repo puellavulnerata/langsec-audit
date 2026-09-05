@@ -14,6 +14,8 @@ Read `peg-packrat.md` too, and read it first if the library is Hammer, nom, Pars
 other descendant of parsing expression grammars — which is most of them. This file is
 about the engineering; that one is about the formalism underneath, and it decides the
 termination, ordering and linear-time questions that the engineering cannot.
+`verified-parsers.md` has what a verification or generation claim actually asserts, and is
+where the scoped-claim questions now live.
 
 ## What they are, and the one property that matters
 
@@ -63,10 +65,10 @@ Do not treat the presence of a combinator library as a clean bill of health. Che
   associated with the connection and passed to the higher-level parsers. Find that object;
   if the context is a global, or is reconstructed from whatever is in scope, the
   context-sensitivity has escaped the grammar again.
-- **Ordering in `choice`/`alt`.** Alternatives are tried in order, so the accepted language
-  depends on their arrangement in the source and reordering is a silent protocol change.
-  `peg-packrat.md` has the rest: shadowed branches, the factoring identity that does not
-  hold, and the rewrite that forces a choice to be order-independent.
+- **Ordering in `choice`/`alt`.** Alternatives are tried in order, so the accepted
+  language depends on their arrangement in the source and reordering is a silent protocol
+  change. `peg-packrat.md` has the rest: shadowed branches, the factoring identity that
+  does not hold, and the rewrite that forces a choice to be order-independent.
 - **Does the linear-time claim survive the code?** Combinator libraries are usually
   advertised as linear, and the guarantee has specific preconditions — no parser state, no
   unmemoized repetition, bounded input. `peg-packrat.md` lists them.
@@ -80,9 +82,9 @@ input-derived `n`, unbounded recursion depth — are in `rust-idioms.md`.
 
 ## Termination as a type obligation
 
-The libraries in the field make progress a property you check. It can instead be a property
-you cannot violate, and the contrast is worth knowing because it tells you what the
-checkable version leaves on the table.
+The libraries in the field make progress a property you check. It can instead be a
+property you cannot violate, and the contrast is worth knowing because it tells you what
+the checkable version leaves on the table.
 
 Bogk and Schöpl's Coq parser puts a dependent pair in the result type:
 
@@ -91,10 +93,11 @@ Definition parser (T : Type) :=
   forall l : list ascii, optionE (T * {l' : list ascii | sublist l' l}).
 ```
 
-A parser does not return the remaining input; it returns the remaining input *together with
-a proof that it is strictly shorter*. `sequential` composes two such proofs by transitivity,
-so the obligation is discharged once inside each combinator rather than at every use site,
-and the measure needed to accept a recursive `many` then falls out of the type.
+A parser does not return the remaining input; it returns the remaining input *together
+with a proof that it is strictly shorter*. `sequential` composes two such proofs by
+transitivity, so the obligation is discharged once inside each combinator rather than at
+every use site, and the measure needed to accept a recursive `many` then falls out of the
+type.
 
 Two consequences, which are also what the guarantee costs:
 
@@ -104,25 +107,26 @@ Two consequences, which are also what the guarantee costs:
   something an analysis has to be remembered and run to rule out.
 - **`many` is one-or-more, never zero-or-more.** Optionality has to be re-expressed:
   "optional whitespace then X" becomes "X, or one-or-more whitespace then X". Every such
-  construct in their PDF subset had an equivalent form, which is the useful data point when
-  someone objects that the discipline is unworkable.
+  construct in their PDF subset had an equivalent form, which is the useful data point
+  when someone objects that the discipline is unworkable.
 
-**Step-indexing is the anti-pattern, and it is what most codebases have.** A fuel counter, a
-maximum recursion depth, or an iteration cap makes any recursion trivially well-founded,
+**Step-indexing is the anti-pattern, and it is what most codebases have.** A fuel counter,
+a maximum recursion depth, or an iteration cap makes any recursion trivially well-founded,
 which is exactly why it is both the standard workaround and the standard hardening
-recommendation. What it buys is that the process survives. What it costs is the evidence: a
-format that admits genuinely non-terminating parses and a format that merely nests deeply
-now fail identically, with the same generic error, and the structural defect stops being
-visible to anyone. When Step 3 finds a depth or iteration limit, ask what it stands in for —
-a bound documented in the specification, or a termination argument nobody could make. Only
-the first is the "bound that is a documented property of the format" that Step 7 asks for.
+recommendation. What it buys is that the process survives. What it costs is the evidence:
+a format that admits genuinely non-terminating parses and a format that merely nests
+deeply now fail identically, with the same generic error, and the structural defect stops
+being visible to anyone. When Step 3 finds a depth or iteration limit, ask what it stands
+in for — a bound documented in the specification, or a termination argument nobody could
+make. Only the first is the "bound that is a documented property of the format" that Step
+7 asks for.
 
-The method transfers without a theorem prover: **a proof obligation you cannot discharge is
-an attack you have not written yet.** Their cyclic-reference PDF (see
+The method transfers without a theorem prover: **a proof obligation you cannot discharge
+is an attack you have not written yet.** Their cyclic-reference PDF (see
 `context-sensitivity.md`) came out of failing to show that `many` terminated over indirect
-object references, and then asking what a counterexample would have to look like. Walk each
-recursive parse function on the input path, try to state the quantity that decreases at every
-step, and where you cannot state one, construct the input that exploits it.
+object references, and then asking what a counterexample would have to look like. Walk
+each recursive parse function on the input path, try to state the quantity that decreases
+at every step, and where you cannot state one, construct the input that exploits it.
 
 ## Complexity shifting: where the grammar leaks
 
@@ -199,28 +203,11 @@ re-parsing on the other side — is a second parser and a differential (`differe
 and re-validating the tree by hand is a shotgun parser operating on structures instead of
 bytes.
 
-**"Verified" is a scoped claim; find the scope.** The pattern in this literature is two
-artifacts, one proved and one deployed, with an argument connecting them: a Haskell
-specification of PDF's pre-DOM staging beside a production parser informed by it; an ACL2
-parser and semantic validator beside the operational C, both generated from the same
-metalanguage expressions so that a reviewer checks single-expression translations rather
-than whole functions. This is a good pattern and the audit question is not whether to
-believe it but where its edges are.
-
-- **Which artifact is deployed?** The proved one usually is not.
-- **What does the equivalence rest on?** Review of the generated translations,
-  differential testing on a corpus, or an intention stated in a paper. Only the first two
-  are evidence, and neither is a proof.
-- **What did the specification exclude?** Consistently: the primitive parsers, error
-  handling and recovery, and whatever was tedious. The published PDF pre-DOM specification
-  omits its own primitives and says so; the ACL2 parser skips the header check and never
-  parses objects the cross-reference table does not mention. Anything excluded is
-  unverified, and exclusions cluster in error paths, which is where `weird-machines.md`
-  says the entrances are.
-- **Syntax proofs say nothing about the object graph.** Where a format's meaning is a
-  graph, the rules over it — required fields, referent types, prohibited cycles — are a
-  separate validator that has to exist somewhere; `trust-chains.md` has the four shapes it
-  takes.
+**"Verified" is a scoped claim.** Where a combinator or generated parser comes with a
+proof, the audit questions — which artifact is deployed, what the equivalence between the
+proved one and the shipped one rests on, and what the specification excluded — are in
+`verified-parsers.md`, along with what a verification claim asserts and how its perimeter
+moves between releases.
 
 ## Recommending a rewrite
 
@@ -252,8 +239,9 @@ needs to see the malformed message in order to report it. The Rusticata TLS pars
 — so the structural parse succeeds, the invalid value is preserved, and validity is a
 separate, typed question that no consumer can skip by accident. That is not a violation of
 Rule 2; it is the recognizer boundary drawn one notch differently, and the test is whether
-an invalid value can ever be *mistaken* for a valid one. A `u16` with an `Option`-returning
-accessor passes. A `u16` that downstream code compares against constants does not.
+an invalid value can ever be *mistaken* for a valid one. A `u16` with an
+`Option`-returning accessor passes. A `u16` that downstream code compares against
+constants does not.
 
 **The boundary enforced by something other than convention.** ELFbac, in the DNP3 work,
 enforces the recognizer boundary with intra-process memory isolation keyed to ELF
