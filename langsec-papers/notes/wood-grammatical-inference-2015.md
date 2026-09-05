@@ -45,7 +45,7 @@ the citable object:
 | regular pattern L_R(π) | yes | yes | no | PTIME | NP-complete |
 | extended (erasing) L_ε(π) | no | — | — | — | — |
 | extended erasing regular L_Rε(π) | yes | no | no | — | — |
-| finite unions of patterns | yes | yes | no | NP-complete (single-pattern membership is) | NP-complete |
+| finite unions of patterns | yes | yes | no | no — single-pattern membership is NP-complete | NP-complete |
 
 Footnotes matter as much as the cells. Every regular pattern produces a regular language,
 "testable with deterministic finite automata," and membership for a regular pattern π and
@@ -91,11 +91,11 @@ Research Laboratory's network-defense operation, common log format — about 7.2
 entries, 4.3 × 10⁶ GET, 2.8 × 10⁶ POST, **34 unique source IP addresses** (possibly
 NAT'ed; not investigated), over roughly six days four hours. All entries are assumed
 normal user requests and the corpus is treated as a positive presentation; the authors are
-"not aware of any malicious 'attacks' in the corpus." Tooling: PATTERN_LEARNER (PL),
-equivalent to the Lange–Wiehagen algorithm, in Python over the PLY lexer, tokenizing URLs
-into words (`\w+`) then single characters rather than raw characters, which "reduces the
-number of symbols the algorithm must consider" and stops single-character differences from
-throwing off comparisons.
+"not aware of any malicious 'attacks' in the corpus." Tooling: PATTERN_LEARNER (PL), which
+the authors describe as largely identical to the Lange–Wiehagen algorithm, in Python over
+the PLY lexer, tokenizing URLs into words (`\w+`) then single characters rather than raw
+characters, which "reduces the number of symbols the algorithm must consider" and stops
+single-character differences from throwing off comparisons.
 
 The operational finding is the one worth citing: **PL cannot produce a pattern longer than
 the shortest string in its input set**, and "as defined, PL ignores all but the shortest
@@ -132,8 +132,8 @@ pattern length without collapsing to one string, and does combine consecutive va
 Table 6: group C.1, 15 variables over 25 files with mean case length 504 bytes (σ 117);
 C.2, 6 variables over 12 files, mean 260, σ 0; C.3, 6 variables over 12 files, mean 170, σ
 80. In C.2 and C.3 the inferred patterns contain **repeated** variables, so the languages
-are non-regular patterns — "substrings have intentionally or unintentionally been mirrored
-throughout the test set."
+    are non-regular patterns — "substrings have intentionally or unintentionally been
+    mirrored throughout the test set."
 
 **The sub-language hypothesis (Section V.B, Future Work).** Stated as a belief, not a
 result: "although many contemporary programs are thought to accept a single language (𝕃),
