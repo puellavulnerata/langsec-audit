@@ -14,9 +14,10 @@ Use-after-free is a session-language violation with better branding.
 ## The session language is usually regular
 
 This is the good news, and the audit should say so when it is true: a protocol state
-machine is a finite automaton, so unlike most message formats, the session language can
-be recognized exactly, its equivalence to a specification is decidable, and two
-implementations can be mechanically compared. When a codebase does not exploit that, it
+machine is a finite automaton, so unlike most message formats, the session language can be
+recognized exactly. Equivalence of finite automata is decidable — standard automata theory
+rather than anything the langsec literature had to establish — so two implementations can
+be mechanically compared. When a codebase does not exploit that, it
 is leaving the one tractable part of the problem on the table.
 
 ## Input-enabledness is where the bugs are
@@ -62,6 +63,9 @@ diffed against the picture produces false findings in both directions.
 
 Look for it in this order, and record which you found:
 
+Poll, de Ruiter and Schubert name the first, third and fifth of these; the second is from
+the companion talk, and boolean flags are this skill's own addition.
+
 1. **An explicit automaton**: an enum of states, a transition table, and a single place
    where the current state is consulted before dispatch. Rare, and the thing to
    recommend.
@@ -92,8 +96,9 @@ That same TCP session parser passed cleanly on IMAP and HTTP captures and failed
 through every SSH and SMB one. Nothing was malformed. Both endpoints had agreed the window
 scale option during the handshake, and the parser's in-window test compared against the
 unscaled window, so from the eighth packet on it rejected valid data as out of window. A
-value settled three messages earlier changed the meaning of a field in every message after
-it, and the parser's notion of state did not carry it.
+value settled back in the three-step handshake changed the meaning of a field in every
+message after it, and the parser's notion of state did not carry it — which is why the
+failure surfaced at the eighth packet rather than at the option exchange.
 
 Generalize the shape, because it appears wherever there is a handshake: negotiated versions,
 cipher and compression suites, TLS extensions, HTTP/2 settings and header table sizes,
@@ -128,9 +133,11 @@ the sessions where the option is in use, which is exactly why it survives testin
   `differentials.md` with sequences rather than byte strings as its inputs.
 
 Calibrate the consequence when writing these up. Across bank cards, e-passports, SSH, TLS
-and an internet-banking token, Poll and de Ruiter's finding is that session-machine flaws let
-an attacker *skip* a step, while the programmable weird machines came from the message-format
-side — they report never having encountered one arising from a protocol state machine. So
+and an internet-banking token, Poll, de Ruiter and Schubert *conjecture* — their word —
+that session-machine flaws let an attacker *skip* a step, while programmable weird machines
+come from the message-format side; they add that they have never encountered one arising
+from a protocol state machine. Treat it as the open question `weird-machines.md` also records it
+as, not as a settled result. So
 report a session finding as the step it skips and the guarantee that step was carrying, and
 reach for weird-machine language only if Step 6's three ingredients are genuinely present at
 session level.
@@ -206,19 +213,22 @@ teardown above a small change instead of an argument.
 
 Be honest in the report about the costs, because they are why this is rare: a complete
 input-enabled state machine is genuinely messy to write down, and state handling
-interleaves with the rest of the message processing in a way that resists generation
-from a specification. The recommendation is still the automaton, but an audit that
+interleaves with the rest of the message processing in a way that resists generation from
+a specification. That is this skill's assessment of the practice, not a result borrowed
+from either source below — Tse and Johnson argue the contrary case for their own
+framework. The recommendation is still the automaton, but an audit that
 pretends this is free will be ignored.
 
 ## Sources
 
 - E. Poll, J. de Ruiter, A. Schubert. Protocol State Machines and Session Languages:
   Specification, Implementation, and Security Flaws. LangSec / IEEE SPW 2015 — the session
-  language as a finite automaton whose equivalence to a specification is decidable,
-  input-enabledness, the five places a state machine lives in code, the flaw classes and
-  the e.dentifier2 skipped-button case, the finding that session flaws let an attacker
-  skip a step rather than program a machine, and L*/LearnLib protocol state fuzzing with
-  its Peach and SNOOZE model-based counterparts.
+  language as a finite automaton, input-enabledness, three of the five places a state
+  machine lives in code — an explicit state variable, the program point, and nothing at
+  all — the flaw classes and the e.dentifier2 skipped-button case, the *conjecture* that
+  session flaws let an attacker skip a step rather than program a machine, and L*/LearnLib
+  protocol state fuzzing with its Peach and SNOOZE model-based counterparts. The companion
+  talk supplies OpenSSH's `dispatch[255]` and MIDPSSH; boolean flags are this skill's own.
 - K. S. Tse, P. C. Johnson. A Framework for Validating Session Protocols. LangSec / IEEE
   SPW 2017 — the captures that exercised only the working transitions, RFC 793's diagram
   disagreeing with its own prose, the window-scale negotiation the parser's state did not
