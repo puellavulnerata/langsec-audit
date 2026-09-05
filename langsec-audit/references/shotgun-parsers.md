@@ -149,6 +149,45 @@ and inert in a plain-text one, and where the content type is computed rather tha
 no static answer exists. Ask for the sanitiser list alongside the report; auditing it is
 faster than auditing the code it exonerates.
 
+Two measurements from the other direction complete the picture, and both are cheap where a
+call graph already exists. **Coverage** is the fraction of paths from an entry point to a
+sensitive operation that pass through the guard — the shotgun-parser question asked about
+the *operation* rather than about the data. **Proximity** calibrates how far a claim like
+"this check guards that operation" survives: Lu and colleagues measured precision
+collapsing from about 75% at two call levels to about 52% at three. Beyond a couple of
+frames, co-occurrence of a check and a use is not evidence that one governs the other —
+they name the false-positive generator *shadow*, and it is worth naming in a report,
+because a reviewer's intuition that "the check is right there" degrades faster than the
+intuition expects.
+
+Their Java permission machinery is dead — `SecurityManager` has been removed from the
+platform — so take the graph properties and leave the mechanism.
+
+## What a grep-and-triage pass is worth
+
+Every "Grep starting points" section in this skill recommends a workflow whose error rate
+it never states. Menon, Hauser, Shoshitaishvili and Schwab measured it on binaries, and
+the numbers calibrate the whole method.
+
+A **syntactic pass** over dangerous string-handling calls — the grep — was wrong 43.8% of
+the time. Adding **data-flow triage** cut that to 6.6%, which is the result everyone
+expects. The number nobody expects is the other one: the data-flow pass introduced **40%
+false negatives**, and *every one of them* landed in code doing multi-level dereferencing.
+
+Two consequences, and the second is the one to carry:
+
+- A grep alone is roughly a coin-flip per hit, so the triage is the work and should be
+  budgeted as such.
+- **A data-flow pass that finds nothing has not established absence**, and its blind spot
+  coincides with the code an audit should be most worried about. Pointer-chasing input
+  handling is exactly where the interesting bugs are and exactly where the tool goes
+  quiet. Where a project cites a clean static-analysis run, ask what the analysis does
+  with nested dereferences before accepting it.
+
+The same paper supplies a calibration for retrofits: **a retrofit that terminates the
+process is not a recognizer.** It changes what happens after the bad input is accepted;
+the accepted language is unchanged, and so is every differential against another consumer.
+
 ## Three myths to refuse
 
 Auditors meet these as the claimed defense. Name them and reject them:
@@ -165,6 +204,37 @@ Auditors meet these as the claimed defense. Name them and reject them:
    to the halting problem. IE8 shipped regex rewriting of server responses to suppress
    XSS and made safe sites vulnerable; the recommended fix became a header switching it
    off.
+
+## Rejecting and rewriting are not the same recommendation
+
+The IE8 case above is often read as "a front end must never rewrite". That reading is too
+broad, and this skill now carries evidence on both sides, so the distinction has to be
+drawn rather than left to whichever file the reader opens first.
+
+What failed in IE8 was **rewriting the byte stream without parsing it**: a regular
+expression over a response, applied by a component with no model of the language it was
+editing, which therefore changed the meaning of documents it had not understood. That is
+not a front end at all — it is a second, weaker parser making edits, and it fails for the
+reasons in `differentials.md`.
+
+Rewriting **from a fully parsed and validated representation** is a different operation.
+The artifact is parsed, the parse is validated, and the bytes forwarded are the ones a
+writer regenerated from the validated structure — so what leaves is in the writer's
+language by construction, and the original bytes are discarded rather than edited.
+`filters-and-detectors.md` has that recipe measured, and its costs are substantial.
+
+The test to apply, and the sentence to put in a report:
+
+- **Does the rewriter have a parse?** If it is editing bytes it did not parse — a regex
+  over a response, a substitution in a header, a patched length field — it is the IE8
+  shape and the finding stands.
+- **Is the output regenerated or edited?** Regeneration from a validated structure is
+  defensible. An in-place edit preserves everything the rewriter did not understand,
+  including the parts an attacker chose.
+- **Which language does the output belong to?** If nobody can name it, the rewriter has
+  invented a dialect and the consumers will disagree about it.
+
+So: reject if you can, regenerate if you must, and never edit what you have not parsed.
 
 ## The format is usually implicated too
 
@@ -224,6 +294,20 @@ than a backlog.
      not this recommendation.
 
 ## Sources
+
+- J. Menon, C. Hauser, Y. Shoshitaishvili, S. Schwab. A Binary Analysis Approach to
+  Retrofit Security in Input Parsing Routines. IEEE SPW 2018 — the measured error rates
+  for grep and for data-flow triage, the 40% false negatives clustering in multi-level
+  dereferences, and a process-terminating retrofit leaving the accepted language
+  unchanged.
+- Y. Lu, S. Bae, P. Krishnan, K. R. Raghavendra. Inference of Security-Sensitive Entities
+  in Libraries. LangSec / IEEE SPW 2017 — coverage and proximity as graph properties, the
+  precision collapse from two call levels to three, and shadow as the false-positive
+  generator. Its Java permission machinery no longer exists.
+- P. Anantharaman, S. Cheung, N. Boorman, M. E. Locasto. A Format-Aware Reducer for
+  Scriptable Rewriting of PDF Files. LangSec / IEEE SPW 2022 — regeneration from a
+  validated parse as the defensible form of rewriting, against the response-editing form
+  this file rejects.
 
 - S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the
   definition and the "deadliest of patterns" framing, the special-case heuristic with its
