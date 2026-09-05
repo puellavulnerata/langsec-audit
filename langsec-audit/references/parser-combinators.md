@@ -266,18 +266,23 @@ restrictable at the syscall level — seccomp strict mode permits no allocation 
 
 ## Honest costs
 
-Report these when recommending the change, or the recommendation reads as advocacy:
+Report these when recommending the change, or the recommendation reads as advocacy. The
+first three are Hallberg, Crain, Patterson and Bratus's own list of what went wrong on a
+real ICS deployment, which is why they are worth more than a sceptic's guesses:
 
 - The EDSL has a learning curve, and stack traces through a combinator tree are close to
   unreadable. Debugging a failing parse is genuinely harder than stepping a switch
   statement.
 - Generic result representations blow up packed structures, so memory use can rise even
   where the parser itself allocates little.
-- Sequential alternatives are slower than a table dispatch. In practice nom benchmarks in
-  the same range as hand-written C, but that is a measurement, not a guarantee, and it
-  depends on the grammar.
+- Sequential alternatives are slower than a table dispatch. Chifflier and Couprie measured
+  nom out of the box in the same range as carefully written C parsers, and give a reason:
+  combinator code is contiguous and branch-predictable where a switch-based machine jumps
+  around. That is a measurement on their grammars, not a guarantee on yours.
 - A safe parser linked into an unsafe host still supplies gadgets to an attacker who has
-  a bug elsewhere; the process is only as isolated as its weakest component.
+  a bug elsewhere; the process is only as isolated as its weakest component. Chifflier and
+  Couprie make the same point about the surrounding build: changing the language is not
+  enough on its own, and the hardening flags on the host binary still have to be checked.
 
 ## Sources
 
@@ -285,15 +290,19 @@ Report these when recommending the change, or the recommendation reads as advoca
   ICS. LangSec / IEEE SPW 2016 — "start with a grammar, stay with a grammar"; the DNP3
   complexity-shifting finding and its four named obstacles; the per-block-size link-layer
   construction; the length-driven resource exhaustion and count-field overflow found by
-  fuzzing; and ELFbac enforcing the recognizer boundary.
+  fuzzing; the honest costs — EDSL learning curve, opaque stack traces, generic
+  representations blowing up packed structures, sequential alternatives against table
+  dispatch; and ELFbac enforcing the recognizer boundary.
 - G. Couprie. Nom, a Byte Oriented, Streaming, Zero Copy, Parser Combinators Library in
-  Rust. LangSec / IEEE SPW 2015 — parsers returning slices of the input, the three-state
-  `IResult` distinguishing incomplete from invalid, and the honest costs including the
-  benchmark comparison against hand-written C.
+  Rust. LangSec / IEEE SPW 2015 — parsers returning slices of the input, and the
+  three-state `IResult` distinguishing incomplete from invalid. Its benchmarks are against
+  Hammer and Attoparsec, not against hand-written C.
 - P. Chifflier, G. Couprie. Writing Parsers Like It Is 2017. LangSec / IEEE SPW 2017 —
   Rusticata: fuzzing individual parsing functions, the explicit per-connection parser
-  context for TLS, the preserved-but-typed invalid value, and the scope-the-fix-to-the-
-  parser argument from VLC and Suricata.
+  context for TLS, the preserved-but-typed invalid value, the scope-the-fix-to-the-parser
+  argument from VLC and Suricata, nom measured in the same range as carefully written C
+  with the cache and branch-prediction reason for it, and the host-binary hardening a
+  language change does not by itself buy.
 - A. Bogk, M. Schöpl. The Pitfalls of Protocol Design: Attempting to Write a Formally
   Verified PDF Parser. LangSec / IEEE SPW 2014 — termination as a type obligation: the
   dependent-pair result type, the inexpressibility of an empty-string parser, `many` as
