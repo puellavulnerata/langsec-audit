@@ -157,20 +157,26 @@ format with a written standard nobody has mechanized.
   claims about what the format requires cite it rather than someone's reading. Both are
   the same move as generating a parser from a grammar, one level up.
 
-The cost is honest and should be stated: this is months of expert time, it is only
-available where a specification exists in a machine-processable source, and the model
-needs an owner or it drifts out of step with the standard it was derived from.
+The cost is real and should be stated, with the caveat that these figures are this skill's
+estimate rather than the paper's, which gives no duration and makes no ownership claim:
+work of this kind runs to months of expert time, it is only available where a specification
+exists in a machine-processable source, and a model without an owner drifts out of step
+with the standard it was derived from.
 
 ## The sub-language hypothesis
 
-A program nominally accepting one language accepts a union of sub-languages, one per
-distinguishable path through its code, and that union is not the specification's language.
-Step 5 finds the same fact from the other end when it finds a fast path beside a general
-path. Stated this way it also suggests what to do: where sub-languages can be tied to code
-paths, input can be restricted to the paths known to be safe, which is a defensible use of
-an under-approximation drawn from real traffic. The recommendation is a whitelist in front
-of the existing parser, not a replacement for it, and the report should say plainly that
-the residual risk is everything the corpus did not contain.
+Wood and Harang's hypothesis — their word, stated in their future work and not implemented
+there — is that a program nominally accepting one language accepts a union of finitely many
+sub-languages, and that those sub-languages often correspond to specific code paths in the
+binary. That union is not the specification's language. Step 5 finds the same fact from the
+other end when it finds a fast path beside a general path.
+
+Stated this way it also suggests what to do, and it is what they propose to try: where
+sub-languages can be tied to code paths, input can be restricted to the paths known to be
+safe, which is a defensible use of an under-approximation drawn from real traffic. Treat it
+as a research direction rather than a technique with results behind it. The recommendation
+is a whitelist in front of the existing parser, not a replacement for it, and the report
+should say plainly that the residual risk is everything the corpus did not contain.
 
 ## A learned recognizer is a second parser
 
@@ -276,6 +282,10 @@ undocumented accept-set, now with a tool's name attached to it.
   and lifting bookkeeping out of the state space rather than instrumenting the machine.
 - K. N. Wood, R. E. Harang. Grammatical Inference and Language Frameworks for LangSec.
   LangSec / IEEE SPW 2015 — the pattern-language classes and their membership complexity,
-  and AFL recovering JPEG structure from libjpeg without being given the format.
-- RFC 3986 — bounding neither the length nor the structure of a URI's components, which
-  is what puts the class where Curley and Harang's argument needs it.
+  positive-data inferability for pattern languages and finite EFSs, the sub-language
+  hypothesis stated as future work, and the reading of AFL as language discovery using the
+  target as its own recognizer. The libjpeg-from-`hello` run is Zalewski's, which they
+  report; the framing is theirs.
+- RFC 3986 — giving a grammar for a URI's components while bounding neither their length
+  nor their nesting, which is what keeps the candidate class infinite and puts it where
+  Curley and Harang's argument needs it.
