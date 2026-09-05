@@ -6,11 +6,11 @@ Tse and Johnson (Middlebury College), LangSec / IEEE SPW 2017. A four-part frame
 writing *session* parsers — recognizers for the language of message sequences, assuming
 some other component has already recognized each individual message. The parts are a
 Haskell embedded DSL for describing a protocol state machine, a runner that pushes a
-sequence of messages through it, a micro/macro testing harness, and a generator that
-emits a Graphviz diagram plus an ASCII table of the implemented machine so it can be eyeballed
+sequence of messages through it, a micro/macro testing harness, and a generator that emits
+a Graphviz diagram plus an ASCII table of the implemented machine so it can be eyeballed
 against the diagram in the specification. The proof of concept is a TCP session parser
-built from RFC 793, evaluated against crafted packets and against eight real captures.
-The stated end goal — none of it done here — is to generate C from the Haskell model and
+built from RFC 793, evaluated against crafted packets and against eight real captures. The
+stated end goal — none of it done here — is to generate C from the Haskell model and
 verify it with the seL4 methodology, following Johnson's earlier USB work.
 
 ## Claims and figures
@@ -43,18 +43,18 @@ WaitingToClose, Closed. Seventeen transitions, 18 `Test`s, 15 `Effect`s. `HostIn
 twelve fields and is close to a one-to-one match for the TCB, with one addition:
 `finStatus`, tracking Sent / Confirmed / not-yet-sent.
 
-**The captures (Sec. III-C-2, Table III).** Eight sessions: SSH (51 packets, failure),
-SMB #1 (26, failure), SMB #2 (24, failure), IMAP (38, success), HTTP #1/#2/#3 (10, 45, 32,
-all success), SMTP (48, success). The three failures have one cause. Both endpoints
-negotiated the TCP window scale option during the handshake; the parser's `isInWindow`
-test compared against the *unscaled* window advertised in the handshake, so on the SSH
-capture "it transitions to Nothing after processing the 8th packet" because the packet's
-data length exceeds the unscaled window. Removing `isInWindow` from every transition made
-all three sequences parse to completion. Nothing in any of the three captures was
-malformed; the paper's own description is "a sequence of 51 valid packets." The stated fix
-is three coordinated changes: `Options` must encode all options defined across the
-TCP-related RFCs, `HostInfo` must record which options are in use, and `isInWindow` must
-scale.
+**The captures (Sec. III-C-2, Table III).** Eight sessions: SSH (51 packets, failure), two
+SMB connections (26 and 24, both failures), IMAP (38, success), three HTTP connections
+(10, 45 and 32, all success), SMTP (48, success). The three failures have one cause. Both
+endpoints negotiated the TCP window scale option during the handshake; the parser's
+`isInWindow` test compared against the *unscaled* window advertised in the handshake, so
+on the SSH capture "it transitions to Nothing after processing the 8th packet" because the
+packet's data length exceeds the unscaled window. Removing `isInWindow` from every
+transition made all three sequences parse to completion. Nothing in any of the three
+captures was malformed; the paper's own description is "a sequence of 51 valid packets."
+The stated fix is three coordinated changes: `Options` must encode all options defined
+across the TCP-related RFCs, `HostInfo` must record which options are in use, and
+`isInWindow` must scale.
 
 **The SMTP oddity (Sec. III-C-2e).** The SMTP session parsed successfully but did not end
 in a four-step teardown: one host sent FIN, it was acknowledged, and the other host
@@ -63,8 +63,8 @@ answered with RST rather than FIN.
 **Real data versus crafted data (Sec. III-C).** 43 micro-tests over individual transitions
 and three macro-tests over sequences, all passing, did not find the window-scale defect;
 the captures did. The paper's own conclusion in Sec. III-C-3 is the reverse-facing one:
-"both protocol specification and real data capture only the happy flow, which describes the
-valid sequences of messages. However, just handling the semantically valid sequence of
+"both protocol specification and real data capture only the happy flow, which describes
+the valid sequences of messages. However, just handling the semantically valid sequence of
 packets is insufficient; a secure parser must be able to handle all inputs, or else it can
 be exploited."
 
@@ -85,9 +85,9 @@ instead of a regular four-step teardown," and argues that adding a transition, o
 condition to an existing one, is a list edit rather than a control-flow edit.
 
 **Declared limitations (Sec. III-E).** Five, presented as prioritization rather than
-difficulty: retransmissions and duplicates are not handled correctly; out-of-order delivery
-is treated as invalid; URG and PSH are ignored; the parser assumes packets carry no
-options; sequence- and acknowledgment-number overflow is not handled.
+difficulty: retransmissions and duplicates are not handled correctly; out-of-order
+delivery is treated as invalid; URG and PSH are ignored; the parser assumes packets carry
+no options; sequence- and acknowledgment-number overflow is not handled.
 
 ## Generalizes
 
@@ -95,17 +95,17 @@ options; sequence- and acknowledgment-number overflow is not handled.
   over (state, message) and state updates that cannot run unless every predicate passed is
   Rule 2 at the session level expressed as structure. It is language- and
   protocol-independent, and it buys two things the paper demonstrates: the predicate list
-  can be diffed clause by clause against the specification's prose conditions, and adding a
-  transition is an append.
-- **Negation has a price in this shape**, paid in paired predicates. Any audit recommending
-  the shape should quote the price.
+  can be diffed clause by clause against the specification's prose conditions, and adding
+  a transition is an append.
+- **Negation has a price in this shape**, paid in paired predicates. Any audit
+  recommending the shape should quote the price.
 - **Determinism by list order.** Whenever transition selection is first-match rather than
   disjoint-guard, two overlapping transitions are silently resolved by declaration order.
   This is the same hazard `peg-packrat.md` records for ordered choice, arriving at the
   session level, and it generalizes to every dispatch loop that returns on first match.
-- **Captures measure completeness, not soundness.** A test suite built from pcaps exercises
-  the transitions that are supposed to work. This holds for any protocol and any corpus of
-  recorded traffic.
+- **Captures measure completeness, not soundness.** A test suite built from pcaps
+  exercises the transitions that are supposed to work. This holds for any protocol and any
+  corpus of recorded traffic.
 - **Negotiated parameters are session state.** A value settled during a handshake changes
   how every later message is read; if the state does not carry it, checks silently consult
   a default and are wrong only on the sessions that use the option — which is why the
@@ -136,8 +136,8 @@ options; sequence- and acknowledgment-number overflow is not handled.
 ## Audit actions
 
 - Where a session machine exists, check how the transition out of a state is selected. If
-  it is first-match over a list, the guards may overlap; ask whether any two transitions out
-  of the same state can both fire on one message, and if so whether the order is
+  it is first-match over a list, the guards may overlap; ask whether any two transitions
+  out of the same state can both fire on one message, and if so whether the order is
   deliberate. A generated-diagram diff will not show this, because both edges are drawn.
 - Ask what the handshake settled and, for each item, find the state field that records it
   and every later check that reads it. A check consulting a constant where it should
@@ -153,19 +153,19 @@ options; sequence- and acknowledgment-number overflow is not handled.
   states, its absent transitions and its extra ones, and report those as the sequences on
   which it and the endpoints disagree — not as bugs.
 - Check whether the reject case is a written transition or an implicit fall-through. An
-  implicit reject makes the machine total by construction, which is good, but it also means
-  no code exists to review for what rejection *does* — whether the session ends, the
+  implicit reject makes the machine total by construction, which is good, but it also
+  means no code exists to review for what rejection *does* — whether the session ends, the
   message is dropped, or the state advances anyway.
 
 ## Rules
 
 Rule 2, primarily and at the session level: a transition's effects cannot run unless the
 whole predicate list passed, which is full recognition before processing, with the message
-sequence as the input. Rule 3 secondarily: the collapse of an observer's automaton relative
-to an endpoint's is a composition disagreement whose disagreeing inputs are message
-sequences, and the window-scale failure is a disagreement between the parser and the
-endpoints about what the language even is. Rule 1 is engaged only implicitly — the paper
-calls its structure a DFA, but see Limits.
+sequence as the input. Rule 3 secondarily: the collapse of an observer's automaton
+relative to an endpoint's is a composition disagreement whose disagreeing inputs are
+message sequences, and the window-scale failure is a disagreement between the parser and
+the endpoints about what the language even is. Rule 1 is engaged only implicitly — the
+paper calls its structure a DFA, but see Limits.
 
 ## Limits
 
@@ -178,22 +178,22 @@ calls its structure a DFA, but see Limits.
 - **The parser is incomplete by declaration.** Retransmission, duplicates, out-of-order
   delivery, URG, PSH, options of any kind, and sequence-number wraparound are all outside
   it. It cannot support any claim about TCP session parsing in general.
-- **Nothing was verified.** There is no proof, no generated C, no seL4 anything — those are
-  future work. The only correctness evidence is 43 micro-tests, three macro-tests, eight
-  captures, and a diagram a human compared to RFC 793's by eye, which the paper describes
-  as "informally verify" and "persuade ourselves."
+- **Nothing was verified.** There is no proof, no generated C, no seL4 anything — those
+  are future work. The only correctness evidence is 43 micro-tests, three macro-tests,
+  eight captures, and a diagram a human compared to RFC 793's by eye, which the paper
+  describes as "informally verify" and "persuade ourselves."
 - **The captures are one machine's traffic, not a population.** Eight sessions from
   ordinary use of five applications; no adversarial input was tried at all. The paper says
   so.
-- **No performance, memory or scale claim.** The related-work section flags concurrency and
-  scale as issues the framework has not addressed.
+- **No performance, memory or scale claim.** The related-work section flags concurrency
+  and scale as issues the framework has not addressed.
 - **The framework's own ergonomics are self-assessed.** "This model of writing session
   parsers makes it easy to write and debug parsing logic" is the authors' report on their
   own tool, over one protocol, with no comparison and no second user.
-- **A figure/prose inconsistency inside the paper.** Fig. 3 defines
-  `type Transition = ([Test], [Effect])`, a pair, while the prose and the `canChangeState`
-  code in Fig. 4 both use a three-tuple with a leading name string. The three-tuple is
-  what the rest of the paper uses.
+- **A figure/prose inconsistency inside the paper.** Fig. 3 defines `type Transition =
+  ([Test], [Effect])`, a pair, while the prose and the `canChangeState` code in Fig. 4
+  both use a three-tuple with a leading name string. The three-tuple is what the rest of
+  the paper uses.
 - **`CLOSE-WAIT-1` (Sec. III-D) is not an RFC 793 state.** RFC 793 has CLOSE-WAIT and
   FIN-WAIT-1; the paper appears to mean one of those. Do not repeat the name.
 
@@ -210,8 +210,8 @@ the paper:
   exercised was the transitions that are supposed to work." **Supported** (Sec. III-C-2,
   Table III; Sec. III-C-3 states the happy-flow conclusion in the paper's own words).
 - **`session-languages.md:54–59`** — two clauses, and they need separating.
-  - "RFC 793's ASCII state machine omits the transitions to CLOSED on an in-window RST that
-    the surrounding text requires": **supported**, Sec. III-D, near-verbatim.
+  - "RFC 793's ASCII state machine omits the transitions to CLOSED on an in-window RST
+    that the surrounding text requires": **supported**, Sec. III-D, near-verbatim.
   - "and it does not show the three-message FIN-ACK / FIN-ACK / ACK teardown that real
     stacks perform and that Tse and Johnson had to add a transition for": **overstated in
     attribution.** Sec. III-F says only that they had to add a transition "to accommodate
@@ -220,12 +220,13 @@ the paper:
     exhibited it — the one capture it describes as ending unusually is SMTP, which ended
     with RST rather than FIN. The direction of the claim is right; the source does not
     carry "does not show" or "real stacks perform." Proposed wording: "…and their TCP
-    parser needed a transition added for the three-message FIN-ACK / FIN-ACK / ACK teardown
-    that RFC 793's four-step diagram does not cover."
+    parser needed a transition added for the three-message FIN-ACK / FIN-ACK / ACK
+    teardown that RFC 793's four-step diagram does not cover."
 - **`session-languages.md:91–96`**, the negotiated-parameters section. Three sub-claims:
   - "passed cleanly on IMAP and HTTP captures and failed partway through every SSH and SMB
-    one": **supported** by Table III, though incomplete — SMTP also passed, and is the more
-    interesting pass because it ended with RST rather than a FIN teardown. Worth adding.
+    one": **supported** by Table III, though incomplete — SMTP also passed, and is the
+    more interesting pass because it ended with RST rather than a FIN teardown. Worth
+    adding.
   - "the parser's in-window test compared against the unscaled window, so from the eighth
     packet on it rejected valid data as out of window": **supported for SSH only.** The
     packet-8 figure is the SSH capture; the SMB failures are located only as "somewhere in
@@ -249,29 +250,30 @@ the paper:
   particular: the split, the flat conjunction, effects gated on all tests passing, the
   paired `hasSynFlag`/`hasNoSynFlag` cost with the paper's own reason, and adding a
   transition as an append. This is the file's best-evidenced Tse passage.
-- **`session-languages.md:207–211`** — "a complete input-enabled state machine is genuinely
-  messy to write down, and state handling interleaves with the rest of the message
-  processing in a way that resists generation from a specification." `resolutions.md` marks
-  this ambiguous between Poll et al. and this paper, on the grounds that "both state the
-  cost." **Not found in this source.** Tse and Johnson argue the opposite about their own
-  framework: the omissions in Sec. III-E "exist because we decided to prioritize other
-  features and functionalities of TCP, not because they are complicated to implement; in
-  fact, our framework makes it easy to include them," and Sec. III-F is a claim that the
-  shape makes writing and debugging easy. The passage should rest on Poll et al. alone.
-- **`SKILL.md:203–206`**, Step 4's fourth question — "What did the handshake settle? …
-  A check consulting a default where it should consult the negotiated value is wrong only
-  on sessions using that option, which is why it survives testing" — is this paper's
+- **`session-languages.md:207–211`** — "a complete input-enabled state machine is
+  genuinely messy to write down, and state handling interleaves with the rest of the
+  message processing in a way that resists generation from a specification."
+  `resolutions.md` marks this ambiguous between Poll et al. and this paper, on the grounds
+  that "both state the cost." **Not found in this source.** Tse and Johnson argue the
+  opposite about their own framework: the omissions in Sec. III-E "exist because we
+  decided to prioritize other features and functionalities of TCP, not because they are
+  complicated to implement; in fact, our framework makes it easy to include them," and
+  Sec. III-F is a claim that the shape makes writing and debugging easy. The passage
+  should rest on Poll et al. alone.
+- **`SKILL.md:203–206`**, Step 4's fourth question — "What did the handshake settle? … A
+  check consulting a default where it should consult the negotiated value is wrong only on
+  sessions using that option, which is why it survives testing" — is this paper's
   window-scale finding compressed into an audit question. **Supported**, and unattributed;
   `bibliography/mentions.md` has no row for it.
 
 ### What the skill does not draw from it, and could
 
-- **First-match transition selection.** `canChangeState` returns the first transition whose
-  tests all pass, so nothing forces the guards out of one state to be disjoint. Neither
-  `session-languages.md` nor `peg-packrat.md` connects ordered choice to session machines,
-  and it is a concrete thing to check in any dispatch loop that returns on first match —
-  including OpenSSH-style dispatch tables and every `if/else if` chain over message types.
-  This is the strongest unused item in the paper.
+- **First-match transition selection.** `canChangeState` returns the first transition
+  whose tests all pass, so nothing forces the guards out of one state to be disjoint.
+  Neither `session-languages.md` nor `peg-packrat.md` connects ordered choice to session
+  machines, and it is a concrete thing to check in any dispatch loop that returns on first
+  match — including OpenSSH-style dispatch tables and every `if/else if` chain over
+  message types. This is the strongest unused item in the paper.
 - **The implicit reject transition.** `runDFA` yields `Nothing` for anything no transition
   accepts, which the paper calls "an implicit outgoing transition for each
   ProtocolStatus." `session-languages.md:186–192` recommends rejection terminating the
@@ -281,14 +283,15 @@ the paper:
 - **The generated-diagram review artifact.** Sec. II-C emits a Graphviz diagram plus an
   ASCII table binding each edge to its `Test`s and `Effect`s, for comparison against the
   specification's diagram. `session-languages.md` recommends learning a machine with L\*
-  from a running implementation, but not the far cheaper move of generating one from source
-  where the machine is already explicit — and the per-edge test/effect table is what makes
-  the diff meaningful rather than decorative.
+  from a running implementation, but not the far cheaper move of generating one from
+  source where the machine is already explicit — and the per-edge test/effect table is
+  what makes the diff meaningful rather than decorative.
 - **Micro versus macro tests.** 43 single-transition tests plus three sequence tests, with
   the stated reason for both — micro-tests "pinpoint specific and isolated errors" while
   macro-tests reveal "that (independently working) transitions do not work together as
   expected." That is a testing recommendation the tree could make in one line, and the
-  paper is the evidence that neither level caught the window-scale defect the captures did.
+  paper is the evidence that neither level caught the window-scale defect the captures
+  did.
 - **`finStatus` as the one field the TCB does not have.** The paper's `HostInfo` is
   "almost … one-to-one correspondence to TCB" plus a field tracking whether a FIN was sent
   and acknowledged. An observer needs state an endpoint does not, which sharpens
