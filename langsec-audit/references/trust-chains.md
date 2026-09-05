@@ -41,8 +41,10 @@ across formats.
   plausible and jointly impossible.
 - **Do two entries point at the same bytes?** Aliasing is legal in some formats — ICC
   permits tag element data to be shared between tags — and where it is legal, one region
-  is parsed under two different types by design, which is a type confusion the format
-  authorized. Where it is not legal, nobody checks.
+  is parsed under two different types by design. Reading that as a type confusion the
+  format authorized is this skill's gloss, not Tullsen, Harris and Wyatt's, who report the
+  sharing and the unenforced alignment rules without naming it so. Where aliasing is not
+  legal, nobody checks.
 - **What is the offset relative to?** The physical file, the container's first byte, the
   header, a section, the current record. `context-sensitivity.md` has the general
   treatment; the point here is that the base is itself computed by an earlier stage, so an
@@ -97,12 +99,14 @@ parameters nobody standardizes:
 - **What follows the match.** A trailing comment field of arbitrary length, permitted by
   the format, means the marker is not the end of anything.
 
-Backwards parsing is also the construct that no grammar formalism expresses. A
-data-definition language has to add an explicit seek or scan primitive to describe it, and
-the langsec DDLs flag uses of that primitive as polyglot-enabling
-(`parser-combinators.md`). In hand-written code the same construct is a `memchr`,
-`strstr`, or reverse regex used to *locate structure* rather than to bound a delimited
-field; grep for it, and for each hit ask the three questions above.
+Backwards parsing is also the construct grammar formalisms do not express. A
+data-definition language has to add an explicit primitive to describe it: Parsley supplies
+`scan` and `scanR` — forward and reverse scanning, with no seek at all — and flags uses of
+them as polyglot-enabling (`parser-combinators.md`). That is one DDL's design rather than
+a survey of the field, so check what the tool in front of you actually offers. In
+hand-written code the same construct is a `memchr`, `strstr`, or reverse regex used to
+*locate structure* rather than to bound a delimited field; grep for it, and for each hit
+ask the three questions above.
 
 ## Coverage: the bytes nobody parses
 
@@ -117,7 +121,9 @@ ignorable by design, it is ignorable because nothing ever looks at it.
 The audit action is a measurement, and it is cheap. Have the parser record the byte
 intervals it actually consumed, union them, and difference against the file length. Report
 three numbers as properties of every artifact the system accepts: **covered fraction,
-cavity count, largest cavity.** Overlap between intervals is the second output of the same
+cavity count, largest cavity.** That triple is this skill's construction; what Tullsen,
+Harris and Wyatt establish is that the values their stage 4.2 already computes are enough
+to derive cavities at all. Overlap between intervals is the second output of the same
 instrumentation and answers the aliasing question above. Where the code cannot produce
 these numbers, that itself is the finding — a parser that cannot say what it read cannot
 support any claim about what an artifact contains.
@@ -191,10 +197,13 @@ the input, and deferring it to consumers means every consumer re-checks or none 
 
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
   Trust Chain. LangSec / IEEE SPW 2022 — the trust-chain framing, the
-  staged-versus-dynamic comparison, the observation that any format relying on file
-  offsets has one, the unstandardised parameters of a backward scan, cavity measurement,
-  ICC tag-data sharing as type confusion the format authorized, and recovery as a second
-  dialect entered on inputs an attacker chose.
+  staged-versus-dynamic comparison, the observation that *potentially* any format relying
+  on file offsets *may* have one, argued there over two formats, the unstandardised
+  parameters of a backward scan and the Adobe implementation note behind the 1024-byte
+  header window, the stage-4.2 values from which cavities can be computed, ICC tag-data
+  sharing with its unenforced alignment rules, and recovery as a second dialect entered on
+  inputs an attacker chose. The three-number cavity report and the type-confusion framing
+  are this skill's.
 - L. W. Li, G. Eakman, E. J. M. Garcia, S. Atman. Accessible Formal Methods for Verified
   Parser Development. LangSec / IEEE SPW 2021 — the four rule shapes for validating an
   object graph.
