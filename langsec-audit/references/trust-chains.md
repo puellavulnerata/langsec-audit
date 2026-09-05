@@ -27,8 +27,8 @@ malformed element for validation to catch; it produces a well-formed element the
 does not contain.** Per-element checks — every field type-checked, every length compared
 against the buffer, every required key present — are all satisfied by the bytes at the
 wrong offset, because "the bytes at the wrong offset" is just some other structure that
-happens to be there, or attacker-supplied data chosen to be there. No amount of validation
-downstream of a bad index recovers anything, and a report that recommends more per-element
+happens to be there, or attacker-supplied data chosen to be there. No validation
+downstream of a bad index recovers anything, and a report recommending more per-element
 validation against an unvalidated index has not understood the bug.
 
 Rule 2 therefore applies with an ordering: recognition of the index must complete before

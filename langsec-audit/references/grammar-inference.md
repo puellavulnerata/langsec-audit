@@ -99,86 +99,83 @@ the gap a restriction-to-a-defined-subset recommendation is proposing to make ex
 You get an under-approximation: a description every observed input satisfies, certainly
 excluding valid inputs nobody happened to send. Under-approximating is the safe direction,
 which makes the result usable as an enforcement whitelist and unusable as a specification.
-Say which one you are recommending. Two practical traps. A pattern learner cannot produce
-a pattern longer than the shortest string in its input, so a single short input collapses
-the result to one variable and the corpus has to be batched by message type or endpoint
-first. And the inferred description has a class of its own: regular patterns, where each
-variable occurs once, give regular languages with polynomial membership, while general
-patterns give an NP-complete membership test, which is not a thing to put on an input
-path. Rule 1 applies to the artifact you infer as much as to the format you inferred it
-from.
+Say which one you are recommending. Two traps. A pattern learner cannot produce a pattern
+longer than the shortest string in its input, so one short input collapses the result to a
+single variable and the corpus has to be batched by message type or endpoint first. And
+the inferred description has a class of its own: regular patterns, where each variable
+occurs once, give regular languages with polynomial membership; general patterns give an
+NP-complete membership test, which is not a thing to put on an input path. Rule 1 applies
+to the artifact you infer as much as to the format you inferred it from.
 
 **Automaton learning** — L\*, LearnLib, Tomte. Applies to the session language rather than
-the message format; `session-languages.md` is where it is routed from and has the
+the message format; `session-languages.md` is where it is routed from and holds the
 operational requirements. It inherits the limit of its oracle: the machine is bounded by
 the input alphabet, so messages the harness cannot send are transitions that cannot be
 discovered.
 
 **Sequence models.** An RNN, LSTM or transformer trained on captured inputs is corpus
 mining with a different hypothesis space, and inherits the caveats above plus one of its
-own: you cannot read the accept-set off the model. Two numbers are worth asking for
-anyway, because they say different things. Compression — bits per character against a
+own: you cannot read the accept-set off the model. Two numbers are still worth asking for,
+because they say different things. Compression — bits per character against a
 character-frequency baseline — measures how much structure was found, and a large gap is
 evidence the format is far simpler than its class. Classification accuracy measures
 whether the model can stand in for a recognizer, and belongs beside a ceiling (below).
-Finite-state machines can be extracted from a trained network, and that is the artifact
-worth asking for if the goal is a filter, since a DFA can be inspected, diffed against a
-specification and deployed cheaply where the network cannot.
+Finite-state machines can be extracted from a trained network, and that is the artifact to
+ask for if the goal is a filter: a DFA can be inspected, diffed against a specification
+and deployed cheaply where the network cannot.
 
 **Fuzzing.** A coverage-guided fuzzer is a language learner nobody labels as one. It
 searches for inputs that reach new code, and reaching code is what being in the accepted
 language means. Started from the string `hello` against libjpeg, AFL produces recognizable
 JPEG structure — the format recovered from its recognizer, with no knowledge of the format
-anywhere in the loop. The corpus a fuzzing run leaves behind is therefore a sample of the
-implementation's accepted language and a reasonable seed for the corpus-mining case above,
-with the same caveats.
+anywhere in the loop. The corpus a run leaves behind is therefore a sample of the
+implementation's accepted language, and a reasonable seed for corpus mining with the same
+caveats.
 
-**Lifting the grammar out of the parser's source.** A sixth method, and the only one whose
-artifact describes the implementation *by construction* rather than by sampling it.
-Zhang's work extracts a format description from parser code by symbolic reasoning over the
-byte indices the code reads and the conditions it branches on.
+**Lifting the grammar out of the parser's source.** The only method whose artifact
+describes the implementation *by construction* rather than by sampling it. Zhang's work
+extracts a format description from parser code by symbolic reasoning over the byte indices
+the code reads and the conditions it branches on.
 
-The by-hand version is the useful part, because an auditor can run it without any tooling:
+The by-hand version is the useful part, because an auditor can run it without tooling:
 **byte-index expressions give field boundaries and endianness** — which bytes are combined
 and in what order — and the branch conditions, put in disjunctive normal form, give the
 shape: **disjuncts count the alternatives at that point, conjuncts count the
 context-sensitivity**, since each conjunct is one more thing that must simultaneously
 hold. Reading a parser this way produces the format description the project never wrote,
-in the form Step 2 needs.
-
-One caution against over-claiming what the automated version gives you: a bare equivalence
-query between two lifted descriptions is not a bug list. A solver reporting a difference
-has reported a difference, and mapping it back to an input a human can act on is the work.
+in the form Step 2 needs. One caution against over-claiming the automated version: a bare
+equivalence query between two lifted descriptions is not a bug list. A solver reporting a
+difference has reported a difference; mapping it back to an input a human can act on is
+the work.
 
 **Transcribing the specification.** The method nobody counts as inference, and the only
 one that produces the *specification's* language rather than some implementation's. Where
-a prose standard exists, it can be turned into a machine-readable model directly: the
+a prose standard exists it can be turned into a machine-readable model directly: the
 Arlington PDF model (`github.com/pdf-association/arlington-pdf-model`) was extracted
 semi-automatically from the tables in the ISO source document and then manually checked,
-and covers roughly 514 objects and 3,551 keys with about 40 predicates for the
-relationships the tables cannot hold. Four things about it are worth carrying to any
-format with a written standard nobody has mechanized.
+covering roughly 514 objects and 3,551 keys with about 40 predicates for the relationships
+the tables cannot hold. Four things carry to any format with a written standard nobody has
+mechanized.
 
 - It is not an approximation in either direction; it is the yardstick both directions are
-  measured against, and it is what makes "this parser accepts more than the format" a
-  statement with a truth value.
-- Validating it against a corpus finds three different things at once — errors in the
-  model, errors in the standard, and places where extant data has settled on something
-  else — and every difference has to be assigned to one of the three. In the PDF case a
-  requirement that essentially no writer honoured was resolved by changing the standard.
+  measured against, and what makes "this parser accepts more than the format" a statement
+  with a truth value.
+- Validating it against a corpus finds three things at once — errors in the model, errors
+  in the standard, and places where extant data has settled on something else — and every
+  difference has to be assigned to one of the three. In the PDF case a requirement that
+  essentially no writer honoured was resolved by changing the standard.
 - Keep it in a format that survives ordinary tooling. The PDF work evaluated a
   purpose-built DSL with editor support and rejected it for tab-separated text, because
-  `grep`, `cut` and a ten-line script were how researchers actually queried the model, and
-  the heavier toolchain would have taken that away from every team not already using it.
+  `grep`, `cut` and a ten-line script were how researchers actually queried the model.
 - Once it exists, per-object checks are generated from it rather than hand-written, and
   claims about what the format requires cite it rather than someone's reading. Both are
   the same move as generating a parser from a grammar, one level up.
 
-The cost is real and should be stated, with the caveat that these figures are this skill's
-estimate rather than the paper's, which gives no duration and makes no ownership claim:
-work of this kind runs to months of expert time, it is only available where a
-specification exists in a machine-processable source, and a model without an owner drifts
-out of step with the standard it was derived from.
+The cost is real, with the caveat that these figures are this skill's estimate rather than
+the paper's, which gives no duration and makes no ownership claim: work of this kind runs
+to months of expert time, it is only available where a specification exists in a
+machine-processable source, and a model without an owner drifts out of step with the
+standard it was derived from.
 
 ## The sub-language hypothesis
 

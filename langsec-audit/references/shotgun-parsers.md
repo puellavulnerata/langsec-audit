@@ -120,45 +120,45 @@ path length up to the point where recognition completes. Short paths mean a reco
 exists and the rest of the program works on validated objects; long paths mean checking
 has been smeared across the call graph.
 
-This was operationalized on Android applications by Underwood and Locasto, who recorded
-tainted path lengths per application and normalized them against an upper bound on the
-interprocedural control-flow graph's diameter — the sum of per-method diameters, not the
-application's size, which was only their sampling cutoff. Even a rough version — count of
-functions between entry point and deepest input-derived read — turns a stylistic objection
-into a number.
+Underwood and Locasto operationalized this on Android applications, recording tainted path
+lengths per application and normalizing them against an upper bound on the interprocedural
+control-flow graph's diameter — the sum of per-method diameters, not the application's
+size, which was only their sampling cutoff. Even a rough version — count of functions
+between entry point and deepest input-derived read — turns a stylistic objection into a
+number.
 
 Carry their scope with the number, because it bounds what the number can settle. Spread
 relative to size is explicitly a *necessary but not sufficient* condition for a shotgun
-parser, so a long path is a candidate to examine rather than a finding. The correlation
+parser, so a long path is a candidate to examine rather than a finding; the correlation
 between long paths and the pattern is named in the paper as work still to be done. And
-their own headline result runs the reassuring way: every application's average path was
-under 30% of its graph diameter and most were under 5%, which is both the base rate that
-makes "long" mean anything and a reason to expect the measurement to exonerate more code
-than it implicates. Report the distribution, not one path.
+their headline result runs the reassuring way: every application's average path was under
+30% of its graph diameter and most were under 5% — both the base rate that makes "long"
+mean anything and a reason to expect the measurement to exonerate more code than it
+implicates. Report the distribution, not one path.
 
 Read a taint tool's output for what it is, though. Every such tool needs a list of
 functions it will treat as sanitising, because establishing whether a given function
 actually sanitises is, in Costin's phrasing, non-trivial by pure static approaches — and
 that list arrives by configuration rather than by analysis. The verdict is therefore "no
-flow reaches a sink except through something on the list" — the list is the tool's
+flow reaches a sink except through something on the list": the list is the tool's
 accept-set, and one function on it that does not do its job turns every finding it
 suppresses into a false negative. The silent `gsub` escaper in `lua-idioms.md` is the
-worked example. Whether a flow is exploitable at all depends further on the sink's
-language at runtime, since the same reflected string is an injection in an HTML context
-and inert in a plain-text one, and where the content type is computed rather than literal
-no static answer exists. Ask for the sanitiser list alongside the report; auditing it is
-faster than auditing the code it exonerates.
+worked example. Exploitability depends further on the sink's language at runtime, since
+the same reflected string is an injection in an HTML context and inert in a plain-text
+one, and where the content type is computed rather than literal no static answer exists.
+Ask for the sanitiser list alongside the report; auditing it is faster than auditing the
+code it exonerates.
 
-Two measurements from the other direction complete the picture, and both are cheap where a
-call graph already exists. **Coverage** is the fraction of paths from an entry point to a
-sensitive operation that pass through the guard — the shotgun-parser question asked about
-the *operation* rather than about the data. **Proximity** calibrates how far a claim like
+Two measurements from the other direction complete the picture, both cheap where a call
+graph exists. **Coverage** is the fraction of paths from an entry point to a sensitive
+operation that pass through the guard — the shotgun-parser question asked about the
+*operation* rather than about the data. **Proximity** calibrates how far a claim like
 "this check guards that operation" survives: Lu and colleagues measured precision
 collapsing from about 75% at two call levels to about 52% at three. Beyond a couple of
 frames, co-occurrence of a check and a use is not evidence that one governs the other —
-they name the false-positive generator *shadow*, and it is worth naming in a report,
-because a reviewer's intuition that "the check is right there" degrades faster than the
-intuition expects.
+they name the false-positive generator *shadow*, worth naming in a report because a
+reviewer's intuition that "the check is right there" degrades faster than the intuition
+expects.
 
 Their Java permission machinery is dead — `SecurityManager` has been removed from the
 platform — so take the graph properties and leave the mechanism.

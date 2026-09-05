@@ -179,48 +179,47 @@ parsers. See the trust-chain section of `differentials.md`.
 
 ## Extension mechanisms that cannot raise the class
 
-The advice above — turn the extension point into a registry of fixed-length enumerated
-values — is the safe answer and it forbids runtime extension entirely. O'Connor's CBCL is
-the corpus's first worked case of a *runtime* extension mechanism with a machine-checked
-argument that it cannot raise the format's class, and the recipe is four parts:
+Turning an extension point into a registry of fixed-length enumerated values is the safe
+answer, and it forbids runtime extension entirely. O'Connor's CBCL is the corpus's first
+worked case of a *runtime* extension mechanism with a machine-checked argument that it
+cannot raise the format's class. Four parts:
 
-1. **Extension definitions ride the same grammar as ordinary messages.** No second
-   meta-language, therefore no second parser to disagree with the first. This is the part
-   that makes the rest possible.
+1. **Extension definitions ride the same grammar as ordinary messages** — no second
+   meta-language, therefore no second parser to disagree with the first.
 2. **Every invocation is wrapped in a fixed keyword plus a unique name**, so the union of
    the base language and every dialect stays prefix-free and deterministic.
 3. **Expansion is non-recursive and single-pass**, so no dialect can define a dialect.
-4. **Resource limits are declared by the extension and validated at admission**, which is
-   the contract in the next section arriving from the extension side.
+4. **Resource limits are declared by the extension and validated at admission** — the
+   contract in the next section, arriving from the extension side.
 
 Point 2 is where an imitation will go wrong, and it is worth stating in a report because
 nothing else in this tree does: **deterministic context-free languages are not closed
 under union.** Two dialects each individually fine can compose into something no
-deterministic parser recognizes. The keyword-plus-unique-name wrapper is what buys the
-closure back, and a design that omits it has an unbounded class regardless of how careful
-each dialect is.
+deterministic parser recognizes. The keyword-plus-unique-name wrapper buys the closure
+back; a design that omits it has an unbounded class regardless of how careful each dialect
+is.
 
-Audit actions where such a mechanism exists: check name uniqueness is enforced rather than
-assumed, that dialect identity is a content hash rather than a name, that install detects
-cycles, and that install is atomic.
+Where such a mechanism exists, check that name uniqueness is enforced rather than assumed,
+that dialect identity is a content hash rather than a name, and that install detects
+cycles and is atomic.
 
-The limits matter here. The machine-checked guarantee covers the parser and template
-expander only, the class-preservation result assumes unique dialect names, **the shipping
-implementation is not the verified one**, and there is no third-party implementation.
+Limits: the machine-checked guarantee covers the parser and template expander only,
+class-preservation assumes unique dialect names, **the shipping implementation is not the
+verified one**, and there is no third-party implementation.
 
 ## Declared resource contracts, and why terminating is not enough
 
-Where a format embeds a computation, the useful design move is to make the artifact
-**declare** what it needs — temporary storage, stack depth, operation count — so a
-consumer can refuse it before parsing rather than discovering the cost while running it.
-Kothari and colleagues proposed this for iccMAX and the ICC adopted it.
+Where a format embeds a computation, make the artifact **declare** what it needs —
+temporary storage, stack depth, operation count — so a consumer can refuse it before
+parsing rather than discovering the cost while running it. Kothari and colleagues proposed
+this for iccMAX and the ICC adopted it.
 
 The calibration that makes it necessary is the sharpest thing in that work. **Terminating
 is not bounded.** The iccMAX calculator element has no loops and no recursion, so every
 program in it halts — and nested sub-element calls give 2ⁿ executed operations from a
-program of length linear in n. Halting was never the property anyone needed. What makes
-the contract workable is that the bound is computable in linear time, so the consumer can
-check the declaration cheaply.
+program of length linear in n. Halting was never the property anyone needed. The contract
+is workable because the bound is computable in linear time, so the consumer can check the
+declaration cheaply.
 
 Three checks for any embedded computation:
 
@@ -229,45 +228,43 @@ Three checks for any embedded computation:
 - **Does a count-of-following-items field count immediate or transitive items?** Where
   items nest, the two readings differ and the specification often does not say.
 - **Does the reference implementation's output match the specification's field widths?**
-  DemoIccMAX writes a four-byte index as two bytes plus two zero bytes, which leaves the
-  working group choosing between breaking extant files and standardising the disjunction.
+  DemoIccMAX writes a four-byte index as two bytes plus two zero bytes, leaving the
+  working group to choose between breaking extant files and standardising the disjunction.
 
 ## Four prohibitions from a deployed design
 
-SSP-21, a SCADA protocol designed under these rules and deployed, is worth having as an
-existence proof that the advice is followable rather than aspirational. Its four
-prohibitions:
+SSP-21, a SCADA protocol designed under these rules and deployed, is the existence proof
+that the advice is followable rather than aspirational:
 
-- **No optional fields.** Optionality multiplies the reachable state count and is the
-  thing the session-level advice in `session-languages.md` also asks to remove.
+- **No optional fields.** Optionality multiplies the reachable state count, and removing
+  it is what the session-level advice in `session-languages.md` also asks for.
 - **No recursive types**, so depth is a property of the grammar rather than of the input.
 - **No unbounded strings.**
 - **Size limits written as grammar annotations** — `U8(max = 6)`, `SeqOf[...](max = 5)` —
   so the bound is in the artifact a generator reads, not in a comment.
 
-With a fixed algorithm suite instead of negotiation, which removes the handshake-settles-
-something class from `session-languages.md` outright. Their fuzzing evidence is weak and
-should not be quoted: AFL found no new paths after about twenty minutes, with no baseline
-to compare against.
+A fixed algorithm suite instead of negotiation removes the handshake-settles-something
+class from `session-languages.md` outright. Their fuzzing evidence is weak and should not
+be quoted: AFL found no new paths after about twenty minutes, with no baseline.
 
 ## Make the check load-bearing
 
-Irwin's design move is worth an auditor's attention even though the paper has no
+Irwin's design move deserves an auditor's attention even though the paper has no
 implementation: arrange the protocol so that **an implementation skipping the compliance
 check fails on well-formed input**. Where the check's result is required to compute
 something the peer needs, omitting it is not a silent risk taken by a hurried developer —
 it is a bug that testing finds on the first honest message.
 
 The contrapositive is the audit question, and it works on any codebase today: **a check
-whose result nothing downstream consumes is untested by construction.** Nobody will notice
-if it stops working, including the people who wrote it. Grep for validation whose return
+whose result nothing downstream consumes is untested by construction.** Nobody notices
+when it stops working, including the people who wrote it. Grep for validation whose return
 value is discarded, and for validators returning `void`.
 
 Two smaller items from the same work. A formalism weaker than the format's class **must**
-over-accept — which is the mismatch argument in `grammar-classification.md` stated as a
-design constraint rather than an audit finding. And in-band failure sentinels such as `-1`
-or `npos` are predictable-failure values: an attacker who can force the failure gets to
-choose the value the caller then uses.
+over-accept — the mismatch argument in `grammar-classification.md`, stated as a design
+constraint rather than an audit finding. And in-band failure sentinels such as `-1` or
+`npos` are predictable-failure values: an attacker who can force the failure chooses the
+value the caller then uses.
 
 ## What to recommend
 

@@ -41,24 +41,22 @@ base, any digit ordering, and to count prefixes as well as byte lengths. Length 
 is not a decoration on a context-free format. It leaves the class.
 
 The proof needs the length to be unbounded, and the authors say so: bound the field and
-the language is finite, hence trivially context-free and possibly regular. That is not the
-escape it looks like — `grammar-classification.md` sets out why a bound rarely lowers the
-class *usefully* — and the same paper's own answer is that a bounded length-prefix format
-is still better parsed as though the bound were not there, for the same reason nobody
-builds a finite automaton for arithmetic expressions with at most N bracket pairs.
+the language is finite, hence trivially context-free. That is not the escape it looks like
+— `grammar-classification.md` sets out why a bound rarely lowers the class *usefully* —
+and the same paper's answer is that a bounded length-prefix format is still better parsed
+as though the bound were not there.
 
 The useful part is what follows. The same paper shows these languages are recognized by a
 finite automaton with a few **accumulators**: registers loaded with a value read from the
 input, decremented once per byte consumed, and required to be zero at acceptance. Such a
 recognizer makes one pass and carries only its counters, so the cost is the input length
-plus the width of the accumulators — the paper proves no complexity bound itself, and note
-that an unbounded accumulator makes the state space infinite, so "finite automaton" is
-doing work only once the field width is fixed. So "context-sensitive" is not by itself a
-verdict of intractability, and an audit that reports one should not go on to report that
-the format is beyond recognition. The class these formats occupy is orthogonal to the
-Chomsky ladder rather than above it: netstrings are counter-recognizable and not
-context-free, matched mixed brackets are deterministic context-free and not
-counter-recognizable, and aⁿbⁿ is both.
+plus the width of the accumulators. (The paper proves no complexity bound itself, and an
+unbounded accumulator makes the state space infinite — "finite automaton" is doing work
+only once the field width is fixed.) So "context-sensitive" is not by itself a verdict of
+intractability, and an audit reporting one should not go on to report that the format is
+beyond recognition. The class is orthogonal to the Chomsky ladder rather than above it:
+netstrings are counter-recognizable and not context-free, matched mixed brackets are
+deterministic context-free and not counter-recognizable, and aⁿbⁿ is both.
 
 What this buys the audit is a shape to compare the code against. The correct recognizer
 for a length-prefixed format is a counting automaton — one live counter per open
@@ -71,7 +69,7 @@ anything checks it at the close rather than only at the open.
 Three conditions the cheap recognizer depends on, each a concrete check:
 
 - **The length field must be self-delimiting.** Fixed width, or terminated by a symbol
-  outside the alphabet the length itself is written in. Otherwise the recognizer cannot
+  outside the alphabet the length itself is written in; otherwise the recognizer cannot
   know the length has ended without reading past it and backing up, and
   lookahead-with-backtrack is not the machine it was supposed to be. Netstrings fold the
   colon into the number for exactly this reason. The failure case is sharp: two adjacent
@@ -80,16 +78,15 @@ Three conditions the cheap recognizer depends on, each a concrete check:
 - **Alternatives must be tagged.** These languages are closed under concatenation but
   **not under union**, so the union of two formats that are each easy to recognize is not
   necessarily easy. A choice between two length-prefixed constructs that the reader
-  resolves by trying one and backtracking has left the cheap class. The property to look
-  for is that the alternation is decided before any length is read: MessagePack gives
-  `str16`, `str32` and `array16` distinct leading type bytes, so one byte settles the
-  branch. Grosch, Koenig and Lucks use exactly that construction to mark the edge of their
-  own formalism — an array of either string type falls outside their calc-regular
-  definition, which forbids union in a restricted production, and they name it as a case a
-  relaxed definition ought to admit rather than as a defect in the format. So a tagged
-  alternation is the shape to want even where the class result does not yet reach it. An
-  alternation resolved by trial parsing, or by reading ahead past a length field to see
-  which branch fits, is the finding.
+  resolves by trying one and backtracking has left the cheap class. Look for alternation
+  decided before any length is read: MessagePack gives `str16`, `str32` and `array16`
+  distinct leading type bytes, so one byte settles the branch. Grosch, Koenig and Lucks
+  use that construction to mark the edge of their own formalism — an array of either
+  string type falls outside their calc-regular definition, which forbids union in a
+  restricted production, and they name it as a case a relaxed definition ought to admit
+  rather than as a defect in the format. A tagged alternation is the shape to want even
+  where the class result does not yet reach it; an alternation resolved by trial parsing,
+  or by reading ahead past a length field to see which branch fits, is the finding.
 - **Nesting is a separate power.** Unbounded nesting is not in the class — mixed brackets
   are the counterexample — so a format with both length prefixes and unbounded nesting
   needs a *stack* of counters, not a fixed set of them. Check that the implementation has
