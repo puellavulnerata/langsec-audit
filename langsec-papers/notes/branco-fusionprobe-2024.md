@@ -79,8 +79,9 @@ exploit proofs-of-concept as one of its two classes.
 - `grammar-inference.md` covers what can and cannot be claimed from learned models, and
   warns that everything in `differentials.md` applies worse to a neural recognizer.
 - `shotgun-parsers.md` uses call-graph language for the tainted-path-length measurement,
-  which is a different use of a call graph and already has a measured population behind it.
+  which is a different use of a call graph and already has a measured population behind
+  it.
 
 **Verdict: does not clear the bar.** A proof-of-concept poster with a seven-sample
-experiment supports no audit action, and its perfect scores would be actively misleading if
-cited. Cite nowhere.
+experiment supports no audit action, and its perfect scores would be actively misleading
+if cited. Cite nowhere.

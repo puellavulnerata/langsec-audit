@@ -4,8 +4,8 @@
 
 A DARPA V-SPELLS research report from Trusted Science & Technology on two loosely joined
 pieces of in-progress work. The first is a prototype eBPF verifier that runs sound
-abstract interpretation first and precise symbolic execution second. PREVAIL converts
-eBPF bytecode to its own instructions, instruments assertion checks into the control-flow
+abstract interpretation first and precise symbolic execution second. PREVAIL converts eBPF
+bytecode to its own instructions, instruments assertion checks into the control-flow
 graph, and analyses the result over the zone domain in the Crab framework; a new mediator
 tool, `prevail2radius`, replays those assertions into Radare2's ESIL as extra conditional
 branches to designated failure addresses; Radius2 with the Boolector SMT solver then
@@ -36,11 +36,11 @@ paper reports two worked examples and a screenshot.
   64-bit registers (9 general, a read-only stack pointer, an implicit PC), about 100
   instructions in 8 classes, no heap, single-threaded, and no direct access to kernel
   memory or APIs — helper functions only.
-- Figure 3 is the false-positive mechanism in five instructions: `r1 = r2; if r1 >= 8
-  goto out; r0 += r2; *(u8 *)(r0) = 0`. A non-relational interval domain does not carry
-  the relation `r1 = r2`, so after the branch `r1` narrows to [0,7] while `r2` stays
-  [0, U64_MAX], and the store is falsely reported out of bounds. Relational domains such
-  as zone reduce this class but over-approximation still produces false positives. The
+- Figure 3 is the false-positive mechanism in five instructions: `r1 = r2; if r1 >= 8 goto
+  out; r0 += r2; *(u8 *)(r0) = 0`. A non-relational interval domain does not carry the
+  relation `r1 = r2`, so after the branch `r1` narrows to [0,7] while `r2` stays [0,
+  U64_MAX], and the store is falsely reported out of bounds. Relational domains such as
+  zone reduce this class but over-approximation still produces false positives. The
   symbolic stage recovers the path condition `r1 = r2 ∈ [0,7]` and discharges it.
 - The deck's Example #2 (absent from the paper) is the loop case: `r1 += 0x1; if r1 !=
   0x28 goto LBB0_1`. PREVAIL falsely reports an infinite loop because its invariants are
@@ -52,11 +52,11 @@ paper reports two worked examples and a screenshot.
   becomes several instructions — a stack-access assertion becomes four, two `mov`s to
   temporaries and two conditional branches for the lower and upper bound.
 - The failure encoding is an address range (Figure 5, Section III-B): the prototype
-  reserves a low region for assertion-failure program counters, so "PC reached the
-  failure range" is the machine-checkable statement of "a security violation is
-  reachable." The paper says the initial 1K is reserved; the deck's memory map says
-  0–511 is the symbolic-valued stack and 512–1535 the assertion failures. The two do not
-  agree and neither is presented as authoritative.
+  reserves a low region for assertion-failure program counters, so "PC reached the failure
+  range" is the machine-checkable statement of "a security violation is reachable." The
+  paper says the initial 1K is reserved; the deck's memory map says 0–511 is the
+  symbolic-valued stack and 512–1535 the assertion failures. The two do not agree and
+  neither is presented as authoritative.
 - Input modelling comes from the type metadata (Section III-B): the prototype parses BPF
   Type Format to build virtual memory in the data range and assigns symbolic values to
   addresses with primitive types; a register in `r1`–`r5` that is not a BTF pointer gets a
@@ -105,8 +105,8 @@ in front of a consumer, and everything in `filters-and-detectors.md` applies to 
 unchanged. The cited unsoundness result is the filter/consumer accept-set gap in one of
 the most widely deployed gates in existence: the verifier accepts programs whose execution
 is not safe. When a codebase submits input to a checker before handing it to an executor —
-bytecode, a policy, a query plan, a shader, a WASM module — the pair is the thing to audit,
-not the checker alone.
+bytecode, a policy, a query plan, a shader, a WASM module — the pair is the thing to
+audit, not the checker alone.
 
 **A constrained execution language is a Rule 1 decision, and every feature added to it is
 a Rule 1 regression that has to be paid for in the checker.** eBPF is the rare case where
@@ -118,32 +118,33 @@ the current checker decide, and can it still decide it after the extension? A ca
 added to a sandboxed language is not free even when the sandbox holds.
 
 **Which direction an analysis approximates decides what its verdict means, and the two
-directions compose.** Abstract interpretation over-approximates: no false negatives, so its
-silence is a sound absence claim and its complaints are not a bug list. Symbolic execution
-is exact but may not terminate. The composition in this paper is worth carrying as a
-recommendation — use the over-approximating analysis to discharge most paths and to bound
-the residue, then spend the precise, non-terminating method only on the residue. The size
-of the residue is then the cost estimate, and the report can say what each half supports.
+directions compose.** Abstract interpretation over-approximates: no false negatives, so
+its silence is a sound absence claim and its complaints are not a bug list. Symbolic
+execution is exact but may not terminate. The composition in this paper is worth carrying
+as a recommendation — use the over-approximating analysis to discharge most paths and to
+bound the residue, then spend the precise, non-terminating method only on the residue. The
+size of the residue is then the cost estimate, and the report can say what each half
+supports.
 
 **An analyzer complaint without a witness input is not a finding.** The paper's stated
-payoff for the symbolic stage is that it returns the concrete value reaching the violation.
-The same standard belongs in the other direction: where a project's static analysis output
-is cited as evidence of a defect, ask which entries carry a reproducing input and which are
-possibilities the abstraction could not rule out.
+payoff for the symbolic stage is that it returns the concrete value reaching the
+violation. The same standard belongs in the other direction: where a project's static
+analysis output is cited as evidence of a defect, ask which entries carry a reproducing
+input and which are possibilities the abstraction could not rule out.
 
-**Instrumenting a program to check it means the checked object is not the deployed object.**
-`prevail2radius` rewrites fixed-width instructions into variable-length ones and expands
-one assertion into several. Whatever is proved is proved about that expansion, and nothing
-in the paper connects the expansion's semantics to the bytecode's. This is the
+**Instrumenting a program to check it means the checked object is not the deployed
+object.** `prevail2radius` rewrites fixed-width instructions into variable-length ones and
+expands one assertion into several. Whatever is proved is proved about that expansion, and
+nothing in the paper connects the expansion's semantics to the bytecode's. This is the
 "which artifact is deployed?" question in a new place.
 
 **Enforcement placed at a library boundary is not a chokepoint.** The access-control
-example hooks libc `open` and `socket` and overrides their return values. A direct syscall,
-a statically linked binary, a different libc, or an inlined call all miss the hook — and the
-deck concedes that probes cannot attach to inlines or function-like macros at all. A policy
-gate is only a gate if every path crosses it; the audit action is to enumerate the paths to
-the resource and check that the hook set covers them, rather than to check that the hook
-set covers the API.
+example hooks libc `open` and `socket` and overrides their return values. A direct
+syscall, a statically linked binary, a different libc, or an inlined call all miss the
+hook — and the deck concedes that probes cannot attach to inlines or function-like macros
+at all. A policy gate is only a gate if every path crosses it; the audit action is to
+enumerate the paths to the resource and check that the hook set covers them, rather than
+to check that the hook set covers the API.
 
 **A monitor whose assurance rests on the checker it is meant to compensate for has a
 circular argument.** The paper's first half establishes that the eBPF verifier is unsound;
@@ -155,39 +156,40 @@ document elsewhere qualifies that property.
 **A monitor that changes what it observes is a modification, not an observation.** Adding
 headers and canary tails to heap regions and delaying `free()` into a FIFO changes the
 allocator's layout, timing and memory footprint. It may be the right trade, but it is a
-change to the program under protection and the report should say so rather than counting it
-as passive monitoring.
+change to the program under protection and the report should say so rather than counting
+it as passive monitoring.
 
 ## Specific
 
 The eBPF VM's parameters — 4,096 instructions, 512-byte stack, 11 registers, no floats, no
 heap, helper-function-only kernel access — are what make total analysis feasible here and
-transfer to nothing else. So do the toolchain names and their couplings: PREVAIL, Crab, the
-zone domain, Radius2, Radare2, ESIL, r2Pipe, Boolector, Z3, BTF, and the specific memory
-map. `ctxoffset.o` is one example from one test suite. The CWE list, the libc hook tables,
-the wait-for-graph deadlock construction and `bpf_override_return()` are eBPF plumbing.
-The kernel-versus-user-space eBPF performance argument is an eBPF deployment question.
+transfer to nothing else. So do the toolchain names and their couplings: PREVAIL, Crab,
+the zone domain, Radius2, Radare2, ESIL, r2Pipe, Boolector, Z3, BTF, and the specific
+memory map. `ctxoffset.o` is one example from one test suite. The CWE list, the libc hook
+tables, the wait-for-graph deadlock construction and `bpf_override_return()` are eBPF
+plumbing. The kernel-versus-user-space eBPF performance argument is an eBPF deployment
+question.
 
 ## Audit actions
 
 - Where untrusted code or data passes a checker before an executor consumes it, audit the
-  pair. Ask what the checker's accepted language is, what the executor's is, and where they
-  differ; a soundness gap in the checker is a bypass, a completeness gap is an availability
-  cost that gets the checker weakened.
+  pair. Ask what the checker's accepted language is, what the executor's is, and where
+  they differ; a soundness gap in the checker is a bypass, a completeness gap is an
+  availability cost that gets the checker weakened.
 - Ask whether the checker's false-positive rate is known and who pays it. A gate that
   developers experience as a barrier is a gate under pressure to be loosened, and that
   pressure is a security fact about the system.
-- For each static-analysis result offered as evidence, ask whether it carries a reproducing
-  input. Separate "proved reachable, here is the value" from "the abstraction could not rule
-  it out."
+- For each static-analysis result offered as evidence, ask whether it carries a
+  reproducing input. Separate "proved reachable, here is the value" from "the abstraction
+  could not rule it out."
 - For each clean result offered as assurance, ask which direction the analysis
   approximates. Only an over-approximating analysis supports an absence claim, and only
   over the property it actually models.
 - Where a restricted language is being extended — a new opcode, loops, indirect calls,
   dynamic allocation — ask what the existing checker decides today and whether it still
   decides it afterwards. Report the extension against the checker, not on its own.
-- Where analysis is performed on an instrumented or translated form, ask what connects that
-  form to the deployed one.
+- Where analysis is performed on an instrumented or translated form, ask what connects
+  that form to the deployed one.
 - Where a policy is enforced by hooking an API, enumerate the other paths to the resource:
   direct syscalls, static linking, alternate libraries, inlined or macro-expanded calls.
   Report the enforcement point as bypassable unless every path crosses it.
@@ -200,12 +202,12 @@ The kernel-versus-user-space eBPF performance argument is an eBPF deployment que
 
 **Rule 1** is the paper's real subject even though it never says so: eBPF is an input
 language deliberately weakened until a recognizer for its safety property could exist, and
-the verifier's difficulties track the language's climb back up the ladder. **Rule 2** — the
-verifier is a full-recognition gate: the whole program is accepted or rejected before any
-of it is JIT-compiled or run, which is the design done right. **Rule 3** — the verifier and
-the VM must agree about which programs are safe, and the cited unsoundness is exactly that
-disagreement; a second instance is the in-kernel verifier beside PREVAIL in bpftime, two
-recognizers for one language with no argument that they accept the same set.
+the verifier's difficulties track the language's climb back up the ladder. **Rule 2** —
+the verifier is a full-recognition gate: the whole program is accepted or rejected before
+any of it is JIT-compiled or run, which is the design done right. **Rule 3** — the
+verifier and the VM must agree about which programs are safe, and the cited unsoundness is
+exactly that disagreement; a second instance is the in-kernel verifier beside PREVAIL in
+bpftime, two recognizers for one language with no argument that they accept the same set.
 
 ## Limits
 

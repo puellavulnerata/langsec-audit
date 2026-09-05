@@ -12,8 +12,8 @@ C++ with Frama-C, CBMC, VST and their relatives, which the talk calls clunky, br
 often not expressive enough. C++ is the target because it is what Bloomberg's engineers
 write and because its zero-overhead abstractions — `std::variant`, `std::unique_ptr`, move
 semantics, concepts, `constexpr` — make it a usable compilation target for verified
-functional code. Only the opening two slides and one late slide are about parsing or trust;
-the rest is compiler work.
+functional code. Only the opening two slides and one late slide are about parsing or
+trust; the rest is compiler work.
 
 ## Claims and figures
 
@@ -32,9 +32,9 @@ the rest is compiler work.
   agents attempting to exploit Crane-generated code for safety issues, and says it has
   "already found and fixed some." A differential testing framework comparing Crane against
   other extractors, CertiRocq named, is under development.
-- **Loopification.** Recursion is eliminated by a composition of continuation-passing style
-  at recursive call sites only, defunctionalization into an explicit frame stack, tail-call
-  optimization and tail-modulo-cons. The general case materializes as a
+- **Loopification.** Recursion is eliminated by a composition of continuation-passing
+  style at recursive call sites only, defunctionalization into an explicit frame stack,
+  tail-call optimization and tail-modulo-cons. The general case materializes as a
   `std::vector<_Frame>` with `_stack.reserve(8)` and a push/pop loop — recursion depth
   becomes heap growth rather than call-stack growth.
 - **Type erasure at one boundary.** "Dependent types become `std::any` with casts at
@@ -44,31 +44,32 @@ the rest is compiler work.
 
 ## Generalizes
 
-**An extraction or code-generation toolchain is part of the trusted computing base of every
-"verified parser" claim, and it is frequently unverified.** This is the one thing in the
-deck that changes an audit, and Korkut states it about his own tool rather than someone
-else's. The proof is about the Rocq term; the thing that runs is C++ that an unverified
-program emitted. The corpus already asks which artifact is deployed and what the
-equivalence between proved and deployed artifacts rests on; this adds a specific answer to
-look for and a specific place where the answer is often "nothing." The team's own remedy is
-the corpus's remedy: differential testing between two extractors from the same source, one
-of them CertiRocq. Two translators for one input language disagreeing is a parser
-differential with the Rocq term as the input.
+**An extraction or code-generation toolchain is part of the trusted computing base of
+every "verified parser" claim, and it is frequently unverified.** This is the one thing in
+the deck that changes an audit, and Korkut states it about his own tool rather than
+someone else's. The proof is about the Rocq term; the thing that runs is C++ that an
+unverified program emitted. The corpus already asks which artifact is deployed and what
+the equivalence between proved and deployed artifacts rests on; this adds a specific
+answer to look for and a specific place where the answer is often "nothing." The team's
+own remedy is the corpus's remedy: differential testing between two extractors from the
+same source, one of them CertiRocq. Two translators for one input language disagreeing is
+a parser differential with the Rocq term as the input.
 
 **An escape-decoding `switch` whose `default` emits the character is an accepted-superset
 finding, and it greps.** RFC 8259 defines exactly nine escape sequences; a decoder falling
 through to `out += c` accepts every other backslash pair as a literal. The bytes the
 producer wrote and the bytes the consumer holds then differ for inputs no specification
-permits, which is where two implementations diverge without either author writing a line of
-policy. The same shape appears in every format with an escape alphabet — URL percent
+permits, which is where two implementations diverge without either author writing a line
+of policy. The same shape appears in every format with an escape alphabet — URL percent
 decoding, shell and SQL escaping, C string literals.
 
 **Converting recursion to an explicit heap frame stack moves a resource bound, it does not
 create one.** A generated parser whose recursion has been defunctionalized will not
 overflow the call stack on deep nesting; it will grow a `std::vector` instead. The failure
 mode changes from a crash to memory exhaustion, and a depth limit expressed as "we tested
-that the stack holds" is no longer the limit that binds. The deck does not discuss resource
-bounds at all — this is the consequence of a transformation it shows, not a claim it makes.
+that the stack holds" is no longer the limit that binds. The deck does not discuss
+resource bounds at all — this is the consequence of a transformation it shows, not a claim
+it makes.
 
 ## Specific
 
@@ -87,9 +88,11 @@ engineering context and C++ house style.
 - Where the answer is "the extractor is not verified," the available evidence is
   differential: two extractors from the same source, or the generated code put through the
   same review, testing and static analysis as hand-written code. Ask which was done.
-- Grep escape decoders for a permissive default:
-  `grep -rnE 'case .\\\\.|default:.*out \+=|default:.*append'` in string-unescaping
-  functions. The finding is the accepted superset, not a memory bug.
+- Find the escape decoders — `grep -rniE 'unescape|unquote|parse_string|decode_string'`
+  — and read each one's `default` branch. A default that appends the character rather
+  than rejecting accepts every escape the format does not define, so two implementations
+  hold different bytes for an input no specification permits. The finding is the accepted
+  superset, not a memory bug.
 - In generated or defunctionalized parsers, find where recursion depth went. An explicit
   frame stack in a heap container needs a bound as much as a call stack did, and the bound
   that used to be enforced by the platform now has to be written down.
@@ -114,7 +117,8 @@ recognition and processing.
 - The duplicate-key observation is a single slide with no new content beyond what
   `json-format.md` already says.
 - "We attack it with AI agents and have found and fixed some safety issues" is the only
-  evidence offered for the generated code's safety; no count, no class of issue, no method.
+  evidence offered for the generated code's safety; no count, no class of issue, no
+  method.
 - The differential framework against CertiRocq is stated as in development, with no
   results.
 - The talk offers nothing about parser *design* — no grammar, no format, no recognizer
@@ -132,8 +136,8 @@ recognition and processing.
   proof does not pin down a program.
 - `reporting.md` already requires recording which property a verification claim covers and
   over what abstraction.
-- `json-format.md`, "Where implementations legitimately diverge," covers duplicate names in
-  full and covers encoding divergence including lone surrogates, but not invalid escape
+- `json-format.md`, "Where implementations legitimately diverge," covers duplicate names
+  in full and covers encoding divergence including lone surrogates, but not invalid escape
   sequences accepted as literals; "Bounds to set at the boundary" and the depth bullet
   cover recursion depth for recursive-descent parsers, not for a defunctionalized frame
   stack.

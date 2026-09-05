@@ -43,8 +43,9 @@ bypass Goodspeed had already published in PoC||GTFO 3:5.
   eighth of a symbol, i.e. at most 4 chips. The opposite rotation (`7` repeated) costs the
   same. The SFD `A7` can be sent as `B0` or as `96`, and the worked example gives Hamming
   distance 2 for the `B0` substitution ("only off by the last four chips, with a Hamming
-  distance of merely 2"). Through the frame body the distance stays at or below 4, "obviously
-  less than that of the intended error correction distance of the 802.15.4 code."
+  distance of merely 2"). Through the frame body the distance stays at or below 4,
+  "obviously less than that of the intended error correction distance of the 802.15.4
+  code."
 - **A frame sharing no symbols with the transmitted one** (Section II, and the abstract).
   Whole frames, preamble and SFD included, can be crafted whose received symbol sequence
   has nothing in common with the transmitted one.
@@ -57,8 +58,8 @@ bypass Goodspeed had already published in PoC||GTFO 3:5.
   matters. Failing that, the sender can fall back on the packet-in-packet technique and
   rely on ambient collisions.
 - **The mitigation this breaks.** Biswas, Alkhalid, Kunz and Lung's lightweight
-  transmitter-side defence against packet-in-packet in ZigBee (Wireless Days 2012) is cited
-  as taking for granted that the nybbles the PHY passes to the link layer are as
+  transmitter-side defence against packet-in-packet in ZigBee (Wireless Days 2012) is
+  cited as taking for granted that the nybbles the PHY passes to the link layer are as
   transmitted. That assumption is what the paper falsifies.
 - **The named remedy.** Ossmann and Spill's Isolated Complementary Binary Linear Block
   Codes (Great Scott Gadgets TR 2014-03-1; ShmooCon 2014) use two distinct, separated
@@ -71,17 +72,17 @@ bypass Goodspeed had already published in PoC||GTFO 3:5.
 - **Element boundaries are constructed by the receiver, not carried by the stream.** The
   paper's central move is that boundaries "are merely an abstraction, a product of
   interpretation by the receiver." Wherever a design document begins at some layer and
-  treats the units below it as given, the automaton that makes those units is unaudited and
-  the boundaries every higher layer reasons about have no owner.
+  treats the units below it as given, the automaton that makes those units is unaudited
+  and the boundaries every higher layer reasons about have no owner.
 - **A stage with no reject output is not a recognizer, and its accepted language is
   everything.** Error correction is the pure case here, but the argument is about total
   functions on the input path generally: they hand the next layer well-formed objects
   because they cannot do otherwise, not because a sender sent them.
-- **A mitigation expressed as a constraint on what senders emit is void if the receiver can
-  construct symbols the sender did not send.** This is the specific shape of the Biswas
-  bypass and it transfers directly: sender-side sanitisation, canonicalising proxies, and
-  "we only emit safe values" arguments all state a property of the producer where the
-  finding is a property of the consumer's accepted language.
+- **A mitigation expressed as a constraint on what senders emit is void if the receiver
+  can construct symbols the sender did not send.** This is the specific shape of the
+  Biswas bypass and it transfers directly: sender-side sanitisation, canonicalising
+  proxies, and "we only emit safe values" arguments all state a property of the producer
+  where the finding is a property of the consumer's accepted language.
 - **Optimality against nature is steerability by an adversary.** A code, a heuristic or a
   recovery rule tuned to be maximally robust against random corruption is tuned to map a
   large neighbourhood onto each valid output — which is exactly the property an attacker
@@ -90,8 +91,8 @@ bypass Goodspeed had already published in PoC||GTFO 3:5.
   check is missed, no code path is unexpected, and a frame that was never transmitted is
   delivered.
 - **Packet-in-packet and SQL injection are one shape at different layers** (Section III):
-  both are "mismatches between the downstream code's expectations of input-processing logic
-  and the algorithmic reality of this logic."
+  both are "mismatches between the downstream code's expectations of input-processing
+  logic and the algorithmic reality of this logic."
 
 ## Specific
 
@@ -102,8 +103,8 @@ bypass Goodspeed had already published in PoC||GTFO 3:5.
 - The distance figures (at most 4 chips; 2 for the SFD case) are properties of this code.
 - CC2420 register access, the 2.4 GHz band's collision rate as the noise source for the
   packet-in-packet fallback, and the ZigBee mitigation being bypassed.
-- ICBLBC as the remedy is a PHY-layer construction; the transferable part is
-  "signalling and data must not share a codebook," not the code itself.
+- ICBLBC as the remedy is a PHY-layer construction; the transferable part is "signalling
+  and data must not share a codebook," not the code itself.
 
 ## Audit actions
 
@@ -125,10 +126,10 @@ Material here that would change an audit action and is currently nowhere in the 
   decomposition gives a Step 1 sub-question the skill does not ask: for each layer, which
   function decides accept/reject, and which function builds the object the next layer
   consumes? Where those are the same code, there is no boundary.
-- **A calibration for `reporting.md`.** A finding with no crash, no memory-safety error and
-  no deviation from intended control flow is still a finding, and the report should say so
-  explicitly rather than reaching for an impact story. The current calibration list warns
-  against overreaching but does not license the opposite case.
+- **A calibration for `reporting.md`.** A finding with no crash, no memory-safety error
+  and no deviation from intended control flow is still a finding, and the report should
+  say so explicitly rather than reaching for an impact story. The current calibration list
+  warns against overreaching but does not license the opposite case.
 - Radio-specific, and worth recommending only when a radio or line code is in scope: ask
   whether the symbol codebook is closed under shift or rotation, and whether the
   synchronisation automaton's own pattern is drawn from the same codebook as data.
@@ -181,8 +182,8 @@ Material here that would change an audit action and is currently nowhere in the 
 
 The paper is cited in two files, and both `## Sources` entries name it.
 
-**`references/differentials.md`, "A stage that cannot reject is not a recognizer"
-(lines 123–155).** This is where the paper's substance lives in the tree.
+**`references/differentials.md`, "A stage that cannot reject is not a recognizer" (lines
+123–155).** This is where the paper's substance lives in the tree.
 
 - L123–131, "Some stages on an input path are total functions… A block decoder matches the
   received window against the code points and emits the nearest one; it has no
@@ -203,12 +204,12 @@ The paper is cited in two files, and both `## Sources` entries name it.
   the sixteen fall into two orbits under repeated rotation" — **supported** exactly
   (Section II; the paper calls them "rings" and then the two orbits of a Z8 action).
 - L137–142, "Chips arrive as a stream with no enforced word boundaries, so an attacker who
-  shifts the transmission by an eighth of a symbol produces a sequence the receiver decodes
-  — correctly, with no error indication, at Hamming distance 4 or less throughout, well
-  inside the margin the code was chosen for — as a *different* frame, preamble and Start of
-  Frame Delimiter included" — **supported**. Section II gives "at most 4 chips," "at or
-  below 4," and "obviously less than… the intended error correction distance." The worked
-  SFD example is tighter still, at distance 2.
+  shifts the transmission by an eighth of a symbol produces a sequence the receiver
+  decodes — correctly, with no error indication, at Hamming distance 4 or less throughout,
+  well inside the margin the code was chosen for — as a *different* frame, preamble and
+  Start of Frame Delimiter included" — **supported**. Section II gives "at most 4 chips,"
+  "at or below 4," and "obviously less than… the intended error correction distance." The
+  worked SFD example is tighter still, at distance 2.
 - L142–143, "The received frame can share no symbols at all with the transmitted one" —
   **supported**, abstract and Section II.
 - L143–144, "The property that makes the code optimal against nature is the property that
@@ -223,11 +224,11 @@ The paper is cited in two files, and both `## Sources` entries name it.
   corpus's inference and is not in the paper at all. Suggested fix: "so basic that it is
   hardly ever stated as a security requirement."
 - L151–161, the two generalisations — element boundaries constructed by the receiver, and
-  every coercing transform as a candidate. The first is **supported** ("all such boundaries
-  are imaginary… merely an abstraction, a product of interpretation by the receiver"). The
-  second (Unicode normalisation, case folding, tag-soup recovery, unknown-field skipping)
-  is the corpus's own extension; nothing in the paper mentions any of those, and the
-  Sources entry correctly does not claim it.
+  every coercing transform as a candidate. The first is **supported** ("all such
+  boundaries are imaginary… merely an abstraction, a product of interpretation by the
+  receiver"). The second (Unicode normalisation, case folding, tag-soup recovery,
+  unknown-field skipping) is the corpus's own extension; nothing in the paper mentions any
+  of those, and the Sources entry correctly does not claim it.
 - Sources entry, L309–312: "a total decoder as a stage that cannot reject, the chip-code
   rotation that steers the receiver into decoding a different frame, and the unstated
   assumption that received objects are the transmitted ones" — accurate.
@@ -240,13 +241,13 @@ The paper is cited in two files, and both `## Sources` entries name it.
   *interior* bytes of a frame and read them as a new frame… Ambient noise supplies the
   damage for free" — this is **packet-in-packet, which is not this paper's result**. It is
   described here in Section I as prior work from WOOT 2011 (reference [3]). Two problems
-  follow. First, if the citation is to this paper it is a secondary citation and should say
-  so. Second, **"Bluetooth, older 802.11" is not found in this source**: the paper names
-  only 802.15.4, says generalisation is likely without naming a standard, and cites
+  follow. First, if the citation is to this paper it is a secondary citation and should
+  say so. Second, **"Bluetooth, older 802.11" is not found in this source**: the paper
+  names only 802.15.4, says generalisation is likely without naming a standard, and cites
   Barisani and Bianco for 802.3. Third, "Ambient noise supplies the damage for free" is
-  **narrower in the paper than in the prose**: Section I says collisions destroy the header
-  and that "on a busy band like 2.4GHz, this happens often enough that it can be used
-  reliably" — a specific band and a collision mechanism, not noise generally.
+  **narrower in the paper than in the prose**: Section I says collisions destroy the
+  header and that "on a busy band like 2.4GHz, this happens often enough that it can be
+  used reliably" — a specific band and a collision mechanism, not noise generally.
 - L79–80, "Layer 2 engineers do not expect this of the PHY, which is the boundary-of-
   competence problem in its purest form" — **supported in substance** by Section III's "no
   part of the stack that transforms inputs can be left to 'mere engineering'"; the

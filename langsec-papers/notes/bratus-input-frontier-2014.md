@@ -29,8 +29,8 @@ page.
 
 - **Latent functionality is a composition effect, not only a bug effect** ("The Message Is
   the Machine"). Programs have more computational privilege than they need, and attackers
-  find it. Two named sources: emergent properties of composed components, and
-  compiler- or runtime-inserted artifacts that supply an execution environment.
+  find it. Two named sources: emergent properties of composed components, and compiler- or
+  runtime-inserted artifacts that supply an execution environment.
 
 - **A state-of-the-art exploit might chain up to six different bugs** — the Pwn2Own record
   at the time, cited to the Chromium blog's "A Tale of Two Pwnies" (same section). Offered
@@ -52,23 +52,24 @@ page.
   fails against sophisticated attackers.
 
 - **Validation and verification are duals** ("Verification versus Validation"). Validation
-  decides whether input is as expected; verification proves that, granted the expectations,
-  the code has correct properties. Validation looks easy, but specifying the expectations
-  and picking the properties is where the difficulty moved, because general properties of
-  code are not decidable (Rice's theorem is named). The way out is to keep the input
-  language simple enough — "say, regular expression strength, or deterministic context-free
-  (equivalently, deterministic pushdown automaton) strength if recursive nesting of data
-  structures in the input is necessary" — and write the validating code to match.
+  decides whether input is as expected; verification proves that, granted the
+  expectations, the code has correct properties. Validation looks easy, but specifying the
+  expectations and picking the properties is where the difficulty moved, because general
+  properties of code are not decidable (Rice's theorem is named). The way out is to keep
+  the input language simple enough — "say, regular expression strength, or deterministic
+  context-free (equivalently, deterministic pushdown automaton) strength if recursive
+  nesting of data structures in the input is necessary" — and write the validating code to
+  match.
 
 - **The equivalence bar is strictly below the halting bar** ("Destructive Disagreements").
-  "The kinds of messages (programs) that can be algorithmically decided to cause equivalent
-  computation must be even simpler than the programs for which we can decide whether they
-  halt." Therefore message formats that must be parsed identically by two parsers "must be
-  simple enough as a language, and the respective parsing code must match that simplicity
-  exactly."
+  "The kinds of messages (programs) that can be algorithmically decided to cause
+  equivalent computation must be even simpler than the programs for which we can decide
+  whether they halt." Therefore message formats that must be parsed identically by two
+  parsers "must be simple enough as a language, and the respective parsing code must match
+  that simplicity exactly."
 
-- **Two disagreement cases, named.** X.509: the CA's parser read an innocent domain name in
-  the CSR and signed it, while the browser's SSL client read the same data as a
+- **Two disagreement cases, named.** X.509: the CA's parser read an innocent domain name
+  in the CSR and signed it, while the browser's SSL client read the same data as a
   high-value domain belonging to someone else. Android Master Key: a Java library
   cryptographic signature verifier and a C++ installer both interpreted a compressed
   archive and disagreed about its contents, so unsigned content installed.
@@ -82,12 +83,12 @@ page.
   problem. Its line for the report: "What good is a signature, Mr. Anderson, if you can't
   really see the document?"
 
-- **Signing does not freeze code** ("Metadata Malicious, Mutable"). Signed code is rewritten
-  and recombined at load time by relocation, linking and mapping logic driven by metadata;
-  unless that metadata is itself watched, the transformed image is not what was signed. The
-  design requirement stated: metadata that composes code must stick to the simplest possible
-  formats, *or* be treated as code — immutability assured by strong cryptography, with
-  unambiguous ways of locating both the metadata and its signatures.
+- **Signing does not freeze code** ("Metadata Malicious, Mutable"). Signed code is
+  rewritten and recombined at load time by relocation, linking and mapping logic driven by
+  metadata; unless that metadata is itself watched, the transformed image is not what was
+  signed. The design requirement stated: metadata that composes code must stick to the
+  simplest possible formats, *or* be treated as code — immutability assured by strong
+  cryptography, with unambiguous ways of locating both the metadata and its signatures.
 
 - **The sidebar's language-class argument.** Regular languages need only bounded state
   regardless of input length, so their automata "can be implemented without resorting to
@@ -102,8 +103,8 @@ page.
 
 - **Design attitudes named as targets** (closing section): document viewers that "fix"
   erroneous input rather than discard it out of hand; extending document formats until
-  documents require Turing-complete interpreters to render; designs that require scripts in
-  general-purpose programming languages to execute *before a user can begin to judge a
+  documents require Turing-complete interpreters to render; designs that require scripts
+  in general-purpose programming languages to execute *before a user can begin to judge a
   document's provenance*. The effective trust model of designs that ignore computing
   limitations is called a "leap of faith," ending in subscription heuristics or in blaming
   victims.
@@ -113,9 +114,9 @@ page.
 The whole column generalizes; nothing in it is format-specific. Four items carry beyond
 their examples:
 
-- **Input-as-program as the framing for Step 6.** The regex calibration is the useful part:
-  the difference between a safe input language and a dangerous one is not complexity in the
-  abstract but whether the set of reachable states was written down by someone.
+- **Input-as-program as the framing for Step 6.** The regex calibration is the useful
+  part: the difference between a safe input language and a dangerous one is not complexity
+  in the abstract but whether the set of reachable states was written down by someone.
 - **Metadata is where the machines are**, and the reason given is structural — metadata is
   interpreted by logic whose job is to transform something else, so its interpreter is
   general by construction and nobody audits it as an interpreter. This holds for any
@@ -151,11 +152,12 @@ their examples:
   from the metadata coincide. One disagreement anywhere voids the signature for the whole
   chain.
 - Ask whether metadata that composes or transforms code is covered by whatever signs the
-  code, and whether the *location* of the signature is itself computed from unauthenticated
-  metadata.
-- For any format with active content, ask whether provenance can be judged before execution.
-  A format that requires running a general-purpose script to display enough for a user to
-  decide whether to trust it has inverted the order of Rule 2 at the human level.
+  code, and whether the *location* of the signature is itself computed from
+  unauthenticated metadata.
+- For any format with active content, ask whether provenance can be judged before
+  execution. A format that requires running a general-purpose script to display enough for
+  a user to decide whether to trust it has inverted the order of Rule 2 at the human
+  level.
 - Treat "the detector looks for patterns of known malfeasance" as a finding whenever the
   thing being detected is metadata for a general interpreter: the paper's claim is that
   heuristics is the *best available* result there, so the recommendation is to weaken the
@@ -163,13 +165,13 @@ their examples:
 
 ## Rules
 
-Rule 1 above all: the sidebar is a compact statement of "as weak as the job allows," and the
-"input's power to induce computation is closely related to its power to exploit the handling
-code" line is Rule 1's justification in one sentence. Rule 3 through "Destructive
-Disagreements" and "There Can Be No Chain of Trust in Babel," with the sharper ordering that
-decidable equivalence needs a strictly simpler language than decidable halting. Rule 2 only
-indirectly, through the validation/verification duality and the closing objection to viewers
-that repair rather than reject.
+Rule 1 above all: the sidebar is a compact statement of "as weak as the job allows," and
+the "input's power to induce computation is closely related to its power to exploit the
+handling code" line is Rule 1's justification in one sentence. Rule 3 through "Destructive
+Disagreements" and "There Can Be No Chain of Trust in Babel," with the sharper ordering
+that decidable equivalence needs a strictly simpler language than decidable halting. Rule
+2 only indirectly, through the validation/verification duality and the closing objection
+to viewers that repair rather than reject.
 
 ## Limits
 
@@ -186,8 +188,8 @@ that repair rather than reject.
 - The recommendation to keep input at "regular or deterministic context-free" is asserted
   from the decidability argument, not from any study of whether real formats can be
   written that way.
-- The closing rhetoric ("The only winning move is not to play") changes no audit action and
-  should not be quoted into a report.
+- The closing rhetoric ("The only winning move is not to play") changes no audit action
+  and should not be quoted into a report.
 
 ## Existing coverage
 
@@ -200,21 +202,22 @@ that repair rather than reject.
   under "genuinely outside the corpus." **It is not outside the corpus**: this column
   states it in "Metadata Malicious, Mutable" and cites Bangert et al. A later pass can
   resolve that mention here (as a secondary citation) instead of leaving it unresolved.
-- `references/weird-machines.md:86` — "Relocation and symbol tables, and the dynamic linker
-  that walks them." Unattributed in the tree; this column supplies both the ELF result and
-  the Mach-O bytecode observation.
+- `references/weird-machines.md:86` — "Relocation and symbol tables, and the dynamic
+  linker that walks them." Unattributed in the tree; this column supplies both the ELF
+  result and the Mach-O bytecode observation.
 - `references/differentials.md:189–198` — "Trust chains are chains of parsers," the
   package-metadata argument, and the Android Master Key instance with the Java-verifier /
   C++-installer detail. `mentions.md:79` records the passage; `resolutions.md` files
-  Android Master Key under "genuinely outside the corpus." **Also not outside the corpus**:
-  this column's "There Can Be No Chain of Trust in Babel" is the direct antecedent of that
-  whole passage, argument and example together. This is the largest available citation the
-  backfill missed.
-- `references/trust-chains.md:8` — "part of the input is a program for the parser." Framing
-  from this column, attributed in that file's Sources to Tullsen, Harris and Wyatt.
-- `references/differentials.md:65–69` — "network intrusion detection has the evasion history
-  it does." Unattributed; this column's references 8 and 9 (Handley/Paxson/Kriebich,
-  Ptacek/Newsham) are the canonical pair.
+  Android Master Key under "genuinely outside the corpus." **Also not outside the
+  corpus**: this column's "There Can Be No Chain of Trust in Babel" is the direct
+  antecedent of that whole passage, argument and example together. This is the largest
+  available citation the backfill missed.
+- `references/trust-chains.md:8` — "part of the input is a program for the parser."
+  Framing from this column, attributed in that file's Sources to Tullsen, Harris and
+  Wyatt.
+- `references/differentials.md:65–69` — "network intrusion detection has the evasion
+  history it does." Unattributed; this column's references 8 and 9
+  (Handley/Paxson/Kriebich, Ptacek/Newsham) are the canonical pair.
 - `references/grammar-classification.md:116–119` "Duplicated authority" and
   `context-sensitivity.md` generally — the sidebar's "multiple object length fields that
   must agree across the whole message" is the same finding, unattributed.
@@ -229,22 +232,22 @@ that repair rather than reject.
   by the runtime on the error path" is supported (exception handling). Suggested wording:
   "DWARF's unwinding format carries a bytecode executed by a virtual machine mapped into
   every process, which Oakley and Bratus showed is Turing-complete for all practical
-  purposes, and it runs on the error path." Note also that the primary source is Oakley and
-  Bratus (WOOT 2011), which is not in the corpus; this column is a secondary citation for
-  it and the note should say so.
+  purposes, and it runs on the error path." Note also that the primary source is Oakley
+  and Bratus (WOOT 2011), which is not in the corpus; this column is a secondary citation
+  for it and the note should say so.
 - `weird-machines.md:96–98`, page and descriptor tables computing "without executing any
   instructions" — **supported.** The column's list is page tables, interrupt descriptors,
   memory segment descriptors and 32-bit hardware task-switching descriptors, feeding the
   x86 address-translation mechanism. Primary source is Bangert et al.
-- `differentials.md:193–198`, the Android Master Key description — **supported, verbatim in
-  substance.** "A Java library cryptographic signature verifier and a C++ installer, both
-  of which interpreted the compressed archive — but disagreed regarding its contents. As a
-  result, unsigned content could be installed."
+- `differentials.md:193–198`, the Android Master Key description — **supported, verbatim
+  in substance.** "A Java library cryptographic signature verifier and a C++ installer,
+  both of which interpreted the compressed archive — but disagreed regarding its contents.
+  As a result, unsigned content could be installed."
 - `differentials.md:189–192`, "wherever a signature and the object it signs both live
   inside a package with a nontrivial container format, their locations are computed *from
   the package metadata*" — **supported**, close paraphrase of the column.
-- `trust-chains.md:8`, "part of the input is a program for the parser" — **supported** as a
-  restatement of this column's central claim, though the file attributes the framing
+- `trust-chains.md:8`, "part of the input is a program for the parser" — **supported** as
+  a restatement of this column's central claim, though the file attributes the framing
   elsewhere.
 - Nothing in the tree that rests on this paper is **misattributed** or **not found in this
   source**. The failure mode here is the opposite one: three passages that this column
@@ -257,8 +260,9 @@ that repair rather than reject.
 - The equivalence-below-halting ordering, as a sharpening of Rule 3 in `SKILL.md` or
   `differentials.md`: deciding that two parsers compute equivalently needs a strictly
   simpler language than deciding whether one halts.
-- "Bounded state means no dynamic allocation" as the concrete payoff of classifying a format
-  as regular — currently `grammar-classification.md` gives the decidability payoff only.
+- "Bounded state means no dynamic allocation" as the concrete payoff of classifying a
+  format as regular — currently `grammar-classification.md` gives the decidability payoff
+  only.
 - The provenance-before-execution question for formats with active content.
 - The metadata-immutability requirement (simplest possible format, *or* signed with an
   unambiguous way to locate both it and its signature) as a `format-design.md` rule.

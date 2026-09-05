@@ -31,9 +31,9 @@ Evaluated on exactly one protocol: BFD (RFC 5880) as implemented in FRRouting st
   ground truth built from the isolated module.
 - **Stage 3, RFC to spec (Section 4.2.3, Table 2).** DocSpec contains 37 field names
   (100%/100%), 37 field types (97.3% precision, 97.7% recall) and 15 field constraints —
-  **100% precision but 58.3% recall.** The stated reason is that many constraints in an RFC
-  are implied rather than written. The authors draw the asymmetry themselves: because the
-  extracted constraints are precise, an implementation failing to enforce one is very
+  **100% precision but 58.3% recall.** The stated reason is that many constraints in an
+  RFC are implied rather than written. The authors draw the asymmetry themselves: because
+  the extracted constraints are precise, an implementation failing to enforce one is very
   likely a real bug.
 - **The 37-versus-11 gap.** The RFC's format has 37 fields; the implementation's has 11.
   Bugs 2 through 7 say what the difference is: the whole optional Authentication Section.
@@ -41,17 +41,18 @@ Evaluated on exactly one protocol: BFD (RFC 5880) as implemented in FRRouting st
   constraint. 34 confirmed true, 2 LLM extraction errors, a 5.6% false positive rate.
 - **Root causes (Section 4.4, Table 5).** Of the 34, 32 are implementation bugs and 2 are
   RFC defects. Grouped by root cause they are 7 unique bugs (Table 6), 5 previously
-  unknown: flag M should always be 0; the Authentication Present (A) flag is never checked,
-  so the optional Authentication Section is never handled; and five separate missing
-  validations, one for each of the Simple Password, Keyed MD5, Meticulous Keyed MD5, Keyed
-  SHA1 and Meticulous Keyed SHA1 authentication section formats.
+  unknown: flag M should always be 0; the Authentication Present (A) flag is never
+  checked, so the optional Authentication Section is never handled; and five separate
+  missing validations, one for each of the Simple Password, Keyed MD5, Meticulous Keyed
+  MD5, Keyed SHA1 and Meticulous Keyed SHA1 authentication section formats.
 - **The two RFC defects (Table 7),** both previously undocumented: RFC 5880 nowhere states
   explicitly that Detect Mult must not be 0, nor that Length must be at least 24.
 - **End-to-end check (Section 4.3, Table 4).** CodeSpec compared against a ground truth
   built from the *full* BFD implementation rather than the isolated module: 100% precision
   and recall on all three counts.
-- **Manual effort (Section 4.5).** About 10 minutes to identify the entry parsing function;
-  Stages 2 and 3 fully automated; about 20 minutes to triage the 36 discrepancies.
+- **Manual effort (Section 4.5).** About 10 minutes to identify the entry parsing
+  function; Stages 2 and 3 fully automated; about 20 minutes to triage the 36
+  discrepancies.
 - **Section 5 is explicit** that PARVAL offers no soundness or completeness guarantee and
   that both specifications are LLM output requiring inspection.
 
@@ -60,17 +61,17 @@ Evaluated on exactly one protocol: BFD (RFC 5880) as implemented in FRRouting st
 **The specification and the implementation are two grammars, and the diff between them is
 an audit.** The corpus already tells an auditor to separate what the specification permits
 from what the implementation accepts. What Zheng et al. add is the operational form: put
-both into one formalism and diff mechanically. The move that matters is that the *document*
-side can be mechanized too. `grammar-inference.md` currently has one instance of that — the
-Arlington PDF model, months of expert time — and treats it as the yardstick both
-approximations are measured against. PARVAL is the same move at a different cost point, and
-with a measured quality: near-perfect on structure, 58.3% on constraints.
+both into one formalism and diff mechanically. The move that matters is that the
+*document* side can be mechanized too. `grammar-inference.md` currently has one instance
+of that — the Arlington PDF model, months of expert time — and treats it as the yardstick
+both approximations are measured against. PARVAL is the same move at a different cost
+point, and with a measured quality: near-perfect on structure, 58.3% on constraints.
 
 **The two sides fail in opposite directions, and that gives the report a direction to
 argue in.** A doc-derived spec systematically *under*-constrains, because RFC constraints
-are often implied. So a discrepancy of the shape "the document states a constraint the code
-does not enforce" is high-confidence — the extracted constraints were 100% precise — while
-the *absence* of discrepancies proves nothing at all, since 41.7% of the document's
+are often implied. So a discrepancy of the shape "the document states a constraint the
+code does not enforce" is high-confidence — the extracted constraints were 100% precise —
+while the *absence* of discrepancies proves nothing at all, since 41.7% of the document's
 constraints never reached the diff. Any recommendation built on this method has to state
 that asymmetry or it overclaims.
 
@@ -79,17 +80,17 @@ diagnostic question, and both answers are informative.** This is `shotgun-parser
 extract-the-recognizer test asked as a question rather than as a refactor, and the paper
 reports it succeeding by machine on a real codebase. The interesting half is the stated
 failure condition: it works only where parsing does not consult runtime state. Where you
-cannot write that signature — because the parser reads a negotiated option, a configuration
-value, or a connection's history — the message language is not a function of the message,
-and that is a Step 4 finding about the session language, arriving from an unexpected
-direction.
+cannot write that signature — because the parser reads a negotiated option, a
+configuration value, or a connection's history — the message language is not a function of
+the message, and that is a Step 4 finding about the session language, arriving from an
+unexpected direction.
 
 **An optional, flag-gated sub-structure that the implementation silently omits is a whole
 sub-language nobody recognizes.** Six of the seven bugs are this one shape: the A flag
 gates an Authentication Section with five alternative formats, the implementation neither
-validates the flag nor recognizes any of the five, and the bytes go unexamined. The general
-check is two-part and applies to every optional section in every format — is the gating
-flag validated, and does the gated structure have a recognizer at all.
+validates the flag nor recognizes any of the five, and the bytes go unexamined. The
+general check is two-part and applies to every optional section in every format — is the
+gating flag validated, and does the gated structure have a recognizer at all.
 
 **A constraint the code enforces and the document does not state is a defect in the
 document.** Detect Mult ≠ 0 and Length ≥ 24 are real requirements of BFD that RFC 5880
@@ -109,26 +110,26 @@ nothing about the standard.
 
 BFD and RFC 5880; FRRouting stable/8.4; C. The 3D language and EverParse as the target DSL
 and syntax checker. AutoGen, Tree-sitter, Claude 3.5 Sonnet at temperature 0. The specific
-bug list and the two RFC defects. The 10-minute and 20-minute effort figures, which are for
-a protocol with an 11-field implemented format. The claim that a parser's accepted language
-survives isolation, which the paper ties to BFD's lack of runtime dependence.
+bug list and the two RFC defects. The 10-minute and 20-minute effort figures, which are
+for a protocol with an 11-field implemented format. The claim that a parser's accepted
+language survives isolation, which the paper ties to BFD's lack of runtime dependence.
 
 ## Audit actions
 
 - Ask whether the format's written standard has ever been mechanized and whether the
-  implementation's accepted language has. Recommend both, in one formalism, and a diff. The
-  honest cost: the document side is cheap and lossy, the code side needs the parser to be
-  isolable, and a human still triages every difference.
+  implementation's accepted language has. Recommend both, in one formalism, and a diff.
+  The honest cost: the document side is cheap and lossy, the code side needs the parser to
+  be isolable, and a human still triages every difference.
 - Apply the isolation test by hand before recommending any refactor. Try to state the
   parsing logic as a function of buffer and length alone. Where it consults a socket, a
-  negotiated option, or a configuration value, name what it consults — the message language
-  depends on session state, and `session-languages.md` is where that goes.
-- Enumerate the fields the specification defines against the fields the code reads. A large
-  gap is not automatically a bug, but each unread field is either a sub-language the
+  negotiated option, or a configuration value, name what it consults — the message
+  language depends on session state, and `session-languages.md` is where that goes.
+- Enumerate the fields the specification defines against the fields the code reads. A
+  large gap is not automatically a bug, but each unread field is either a sub-language the
   implementation drops silently or a constraint nobody enforces; say which, per field.
 - For every optional or flag-gated section: is the gating flag validated before dispatch,
-  and does the gated structure have a recognizer? Six of this paper's seven bugs are one or
-  the other.
+  and does the gated structure have a recognizer? Six of this paper's seven bugs are one
+  or the other.
 - Weight the two directions of a spec/code diff differently. Doc-says-code-doesn't is a
   high-confidence implementation finding. Code-says-doc-doesn't is a specification defect
   and should be reported against the format. An empty diff supports nothing.
@@ -137,12 +138,13 @@ survives isolation, which the paper ties to BFD's lack of runtime dependence.
 
 ## Rules
 
-Rule 2 carries most of the findings: an unchecked A flag is dispatch on an unvalidated tag,
-and five unrecognized authentication formats are input that reaches the rest of the system
-without any recognizer having decided about it. Rule 3 is the frame of the whole method — a
-differential in which one side is the specification rather than a second implementation.
-Rule 1 only weakly: the implemented language here is narrower than the format, which is the
-safe direction, but it is narrower by accident and written down nowhere.
+Rule 2 carries most of the findings: an unchecked A flag is dispatch on an unvalidated
+tag, and five unrecognized authentication formats are input that reaches the rest of the
+system without any recognizer having decided about it. Rule 3 is the frame of the whole
+method — a differential in which one side is the specification rather than a second
+implementation. Rule 1 only weakly: the implemented language here is narrower than the
+format, which is the safe direction, but it is narrower by accident and written down
+nowhere.
 
 ## Limits
 
@@ -155,9 +157,9 @@ safe direction, but it is narrower by accident and written down nowhere.
   on a parser the paper says does not depend on runtime context. Section 4.2.1 states that
   isolation can broaden or restrict the accepted language where it does — so the method's
   central step is unvalidated for exactly the protocols where Step 4 matters most.
-- 58.3% constraint recall on the document side is a hard floor on what the method can find:
-  two fifths of the RFC's constraints never entered the comparison. The method cannot
-  support an absence claim.
+- 58.3% constraint recall on the document side is a hard floor on what the method can
+  find: two fifths of the RFC's constraints never entered the comparison. The method
+  cannot support an absence claim.
 - Stage 4 is manual. The 20-minute figure is a human sorting 36 differences for one small
   protocol; nothing says how that scales.
 - Stage 1's ground truth was established with NetLifter's help, so "100% recall" is recall
@@ -177,10 +179,10 @@ safe direction, but it is narrower by accident and written down nowhere.
   drifts. PARVAL is that move at a radically different cost and quality point, and the
   measured 58.3% constraint recall is the number that file currently lacks for the cheap
   version.
-- `grammar-inference.md`, "What an inferred artifact is good for," already lists comparison
-  against the specification as the first use, and "Which direction the approximation runs"
-  already frames every such artifact as erring in one direction. The doc-side
-  under-constraint result is a new instance of that column.
+- `grammar-inference.md`, "What an inferred artifact is good for," already lists
+  comparison against the specification as the first use, and "Which direction the
+  approximation runs" already frames every such artifact as erring in one direction. The
+  doc-side under-constraint result is a new instance of that column.
 - `shotgun-parsers.md`, "Refactoring recipes" step 1 and the delete-the-downstream-checks
   test, is the extract-the-recognizer move. Not present: that the extraction can be
   automated, or that failing to extract is itself a diagnostic pointing at Step 4.

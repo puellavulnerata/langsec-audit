@@ -68,16 +68,16 @@ codebase, not a study.
   machine-checkable proof to find the variables that do *not* participate in it.
 - Move's global state is `G : (T, address) → Optional<T>`, reachable only through five
   primitives — `exists<T>`, `move_from<T>`, `move_to<T>`, `borrow_global<T>`,
-  `borrow_global_mut<T>` (§2). That closed, typed, enumerable state is what makes the
-  next item possible.
+  `borrow_global_mut<T>` (§2). That closed, typed, enumerable state is what makes the next
+  item possible.
 - State invariants (`invariant [state] p`) and transition invariants (`invariant [update]
-  p`) range directly over `G` and are "completely oblivious of the actual
-  implementation" (§5.1). Abstractly, they define an infinite family of communicating
-  finite-state machines, one per address, over a common `G` (§5.2): **SI defines the nodes
-  — the legal and illegal states — and TI defines the edges.** The paper says of a
-  specification with SI and no TI that it gives "only half of the finite-state machine
-  spec — the nodes — and what is missing are the spec for edges, i.e., under what
-  condition a state transition is allowed" (§2).
+  p`) range directly over `G` and are "completely oblivious of the actual implementation"
+  (§5.1). Abstractly, they define an infinite family of communicating finite-state
+  machines, one per address, over a common `G` (§5.2): **SI defines the nodes — the legal
+  and illegal states — and TI defines the edges.** The paper says of a specification with
+  SI and no TI that it gives "only half of the finite-state machine spec — the nodes — and
+  what is missing are the spec for edges, i.e., under what condition a state transition is
+  allowed" (§2).
 - SI and TI arrived late in MSL and changed the character of the spec suite (§1): early
   DPN specs were "almost entirely denotational in nature and are strongly coupled with the
   implementation (e.g., spec and code change almost in lock-step)"; global invariants are
@@ -130,15 +130,15 @@ of freedom left for a backdoor or a bug.
 **Spec coverage is unmeasured, and the absence of a denominator is itself a finding.** For
 a test suite everyone asks for coverage; for a specification nobody can, because the
 tooling does not exist. An audit meeting a verification claim should ask which lines of
-the implementation any spec clause constrains, expect no answer, and record that the
-claim has no denominator.
+the implementation any spec clause constrains, expect no answer, and record that the claim
+has no denominator.
 
 **State invariants and transition invariants are the vocabulary for what Step 4 asks
 for.** Most specifications give a message grammar and no state machine; SI/TI names the
 two halves that are missing and makes the omission visible — a list of legal states with
 no statement of legal transitions is half a specification, and it is the half that
-survives review because it looks complete. The nodes-versus-edges split is worth
-importing directly into how a session-language finding is written.
+survives review because it looks complete. The nodes-versus-edges split is worth importing
+directly into how a session-language finding is written.
 
 **Before asking for a state invariant, name the state.** SI/TI work in Move because the
 persistent store is closed, typed, and reachable through five operations. The transferable
@@ -222,15 +222,16 @@ narrows a type's admissible values, which is weakening an internal language.
 - The ≈800 and ≈500 LoC figures come with no stated method for arriving at them, and the
   paper says outright that unit specs on internal functions cannot be classified "without
   interviewing the developers."
-- The two ratio statements in the paper disagree, and neither is defended as a measurement.
-- No vulnerability was found, no exploit constructed, and there is no comparison against an
-  unverified baseline. This is a reflection on practice, not a study of outcomes.
+- The two ratio statements in the paper disagree, and neither is defended as a
+  measurement.
+- No vulnerability was found, no exploit constructed, and there is no comparison against
+  an unverified baseline. This is a reflection on practice, not a study of outcomes.
 - The three developer "views" are the author's colleagues on one team, not a survey.
 - The claim that no spec-coverage tooling exists is scoped to the author's knowledge as of
   2024.
-- Nothing in the paper concerns parsing, input languages or untrusted bytes. Every transfer
-  to input handling in this note is by analogy, and the analogy is between a specification
-  and a recognizer, not between a smart contract and a parser.
+- Nothing in the paper concerns parsing, input languages or untrusted bytes. Every
+  transfer to input handling in this note is by analogy, and the analogy is between a
+  specification and a recognizer, not between a smart contract and a parser.
 
 ## Existing coverage
 

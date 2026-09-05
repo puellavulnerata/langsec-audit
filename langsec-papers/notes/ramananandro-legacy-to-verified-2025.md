@@ -13,20 +13,20 @@ compiled to C. Layer 2 is 3DGen (Fakhoury et al., ICSE 2025): AI agents write th
 specification instead, from documentation and legacy code, constrained by compiler,
 test-generator and proof-checker feedback. Layer 3 is AutoParse, work in progress: AI
 agents refactor the codebase to isolate the parsing function, infer and test a
-specification for it, and swap the verified parser in. The closing argument generalizes the
-pattern — point AI at a restrictively typed DSL that symbolic tools can check, so the
+specification for it, and swap the verified parser in. The closing argument generalizes
+the pattern — point AI at a restrictively typed DSL that symbolic tools can check, so the
 guarantee comes from the DSL rather than from trusting the model.
 
 ## Claims and figures
 
-- **EverParse's theorem list.** The generated C parser is memory safe, arithmetically safe,
-  functionally correct, and **double-fetch free**. Citations given are Ramananandro et al.,
-  *EverParse: Verified Secure Zero-Copy Parsers for Authenticated Message Formats*, USENIX
-  Security 2019, and Swamy et al., *Hardening Attack Surfaces with Formally Proven Binary
-  Format Parsers*, PLDI 2022.
+- **EverParse's theorem list.** The generated C parser is memory safe, arithmetically
+  safe, functionally correct, and **double-fetch free**. Citations given are Ramananandro
+  et al., *EverParse: Verified Secure Zero-Copy Parsers for Authenticated Message
+  Formats*, USENIX Security 2019, and Swamy et al., *Hardening Attack Surfaces with
+  Formally Proven Binary Format Parsers*, PLDI 2022.
 - **Deployment.** EverParse has been in Windows and Azure since 2019. Every network packet
-  passing through Hyper-V is validated by EverParse-generated verified code, in Windows 10,
-  Windows 11 and Azure Cloud.
+  passing through Hyper-V is validated by EverParse-generated verified code, in Windows
+  10, Windows 11 and Azure Cloud.
 - **Size.** 6K lines of 3D specification produce 30K lines of C.
 - **The cost of the specification, stated plainly.** Approximately **one person-year** for
   the Hyper-V network virtualization format specification. The slide enumerates why:
@@ -38,10 +38,10 @@ guarantee comes from the DSL rather than from trusting the model.
   are generated from the candidate specification and the labels the two parsers assign are
   compared. Evaluated on 20 network protocol RFCs.
 - **AutoParse's three steps** are the same three as PARVAL's front half: refactor the
-  dispersed parsing logic into an isolated parsing function; infer a specification for that
-  function and test it; replace the isolated parser with verified code. Step 1's agent is
-  driven by syntax feedback and test feedback with end-to-end testing as the check that the
-  refactored codebase still behaves.
+  dispersed parsing logic into an isolated parsing function; infer a specification for
+  that function and test it; replace the isolated parser with verified code. Step 1's
+  agent is driven by syntax feedback and test feedback with end-to-end testing as the
+  check that the refactored codebase still behaves.
 - **What the approach does not buy, on the authors' own slide.** Plus: an abstraction that
   is easier to analyze, additional guarantees, augmented test suites. Minus: "Still
   reviewing specifications" and "Loss of trust assumed in the writing process." And the
@@ -59,10 +59,10 @@ guarantee comes from the DSL rather than from trusting the model.
 
 **The cost of writing the grammar down has a number now.** The corpus recommends
 generating a recognizer from a grammar in several places and requires that every
-recommendation carry its honest cost, but has no figure for the largest part of that cost —
-producing the specification. One person-year for one network virtualization format, by the
-team that built the tooling, is that figure, and it is a defensible thing to quote when a
-maintainer asks what the recommendation costs.
+recommendation carry its honest cost, but has no figure for the largest part of that cost
+— producing the specification. One person-year for one network virtualization format, by
+the team that built the tooling, is that figure, and it is a defensible thing to quote
+when a maintainer asks what the recommendation costs.
 
 **Verified parsers are deployed, at scale, on a hostile path.** Every Hyper-V packet in
 Windows 10, 11 and Azure since 2019. When a report recommends a generated or verified
@@ -98,13 +98,13 @@ say.
 
 ## Audit actions
 
-- When a project proposes replacing a hand-written parser with a generated or verified one,
-  quote the cost honestly: the specification is the work, and one person-year for one
+- When a project proposes replacing a hand-written parser with a generated or verified
+  one, quote the cost honestly: the specification is the work, and one person-year for one
   binary network format is the published figure from the team with the best tooling.
 - When a verified or rewritten parser is validated by differential testing against the
-  parser it replaces, ask how each difference was resolved. A difference resolved by making
-  the new parser accept more is the legacy accept-set surviving the rewrite, and it is a
-  finding.
+  parser it replaces, ask how each difference was resolved. A difference resolved by
+  making the new parser accept more is the legacy accept-set surviving the rewrite, and it
+  is a finding.
 - Ask what the verification claim's theorem list actually contains. Memory safety,
   arithmetic safety, functional correctness against the specification, and double-fetch
   freedom are four distinct claims; a project asserting "verified" has some subset.
@@ -126,8 +126,8 @@ recognizer can be.
 
 - Slides for an invited talk. No new results; the results belong to the cited USENIX, PLDI
   and ICSE papers, and AutoParse has none yet.
-- The one-person-year figure is a single data point, for one format, produced by the tool's
-  own authors, and includes their learning curve for 3D. It is not a rate.
+- The one-person-year figure is a single data point, for one format, produced by the
+  tool's own authors, and includes their learning curve for 3D. It is not a rate.
 - "Test equivalent to the legacy parser" is testing, not proof, and the talk gives no
   coverage measure for the symbolic test generation behind it.
 - The 3DGen evaluation on 20 RFCs is referenced by a slide whose contents the extracted
@@ -141,10 +141,10 @@ recognizer can be.
 
 - `parser-combinators.md`, "'Verified' is a scoped claim; find the scope," already has the
   audit questions — which artifact is deployed, what the equivalence rests on, what the
-  specification excluded — and "Recommending a rewrite" already argues for scoping a rewrite
-  to the parser and stating what it does not fix. The theorem list and the person-year
-  figure are the increment; the tension in accepting a rewrite on test-equivalence with the
-  incumbent is not stated anywhere.
+  specification excluded — and "Recommending a rewrite" already argues for scoping a
+  rewrite to the parser and stating what it does not fix. The theorem list and the
+  person-year figure are the increment; the tension in accepting a rewrite on
+  test-equivalence with the incumbent is not stated anywhere.
 - `c-idioms.md`, "Parse-twice hazards," is the hand-audited form of double-fetch freedom.
 - `shotgun-parsers.md` "Refactoring recipes" step 5 recommends generating the recognizer
   from a grammar and step 1 is the extract-the-recognizer move that AutoParse automates.
@@ -153,6 +153,6 @@ recognizer can be.
   person-year figure sits naturally.
 - `reporting.md` already requires recording which property a verification claim covers and
   over what abstraction.
-- Nothing in the tree names EverParse, 3D, F\*, or any of the RiSE verified format parsers,
-  and `asn1-format.md` and `cbor-format.md` do not mention that verified reference parsers
-  for those formats exist.
+- Nothing in the tree names EverParse, 3D, F\*, or any of the RiSE verified format
+  parsers, and `asn1-format.md` and `cbor-format.md` do not mention that verified
+  reference parsers for those formats exist.
