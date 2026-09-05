@@ -133,6 +133,23 @@ anywhere in the loop. The corpus a fuzzing run leaves behind is therefore a samp
 implementation's accepted language and a reasonable seed for the corpus-mining case above,
 with the same caveats.
 
+**Lifting the grammar out of the parser's source.** A sixth method, and the only one whose
+artifact describes the implementation *by construction* rather than by sampling it.
+Zhang's work extracts a format description from parser code by symbolic reasoning over the
+byte indices the code reads and the conditions it branches on.
+
+The by-hand version is the useful part, because an auditor can run it without any tooling:
+**byte-index expressions give field boundaries and endianness** — which bytes are combined
+and in what order — and the branch conditions, put in disjunctive normal form, give the
+shape: **disjuncts count the alternatives at that point, conjuncts count the
+context-sensitivity**, since each conjunct is one more thing that must simultaneously
+hold. Reading a parser this way produces the format description the project never wrote,
+in the form Step 2 needs.
+
+One caution against over-claiming what the automated version gives you: a bare equivalence
+query between two lifted descriptions is not a bug list. A solver reporting a difference
+has reported a difference, and mapping it back to an input a human can act on is the work.
+
 **Transcribing the specification.** The method nobody counts as inference, and the only
 one that produces the *specification's* language rather than some implementation's. Where
 a prose standard exists, it can be turned into a machine-readable model directly: the
@@ -159,24 +176,25 @@ format with a written standard nobody has mechanized.
 
 The cost is real and should be stated, with the caveat that these figures are this skill's
 estimate rather than the paper's, which gives no duration and makes no ownership claim:
-work of this kind runs to months of expert time, it is only available where a specification
-exists in a machine-processable source, and a model without an owner drifts out of step
-with the standard it was derived from.
+work of this kind runs to months of expert time, it is only available where a
+specification exists in a machine-processable source, and a model without an owner drifts
+out of step with the standard it was derived from.
 
 ## The sub-language hypothesis
 
 Wood and Harang's hypothesis — their word, stated in their future work and not implemented
-there — is that a program nominally accepting one language accepts a union of finitely many
-sub-languages, and that those sub-languages often correspond to specific code paths in the
-binary. That union is not the specification's language. Step 5 finds the same fact from the
-other end when it finds a fast path beside a general path.
+there — is that a program nominally accepting one language accepts a union of finitely
+many sub-languages, and that those sub-languages often correspond to specific code paths
+in the binary. That union is not the specification's language. Step 5 finds the same fact
+from the other end when it finds a fast path beside a general path.
 
 Stated this way it also suggests what to do, and it is what they propose to try: where
 sub-languages can be tied to code paths, input can be restricted to the paths known to be
-safe, which is a defensible use of an under-approximation drawn from real traffic. Treat it
-as a research direction rather than a technique with results behind it. The recommendation
-is a whitelist in front of the existing parser, not a replacement for it, and the report
-should say plainly that the residual risk is everything the corpus did not contain.
+safe, which is a defensible use of an under-approximation drawn from real traffic. Treat
+it as a research direction rather than a technique with results behind it. The
+recommendation is a whitelist in front of the existing parser, not a replacement for it,
+and the report should say plainly that the residual risk is everything the corpus did not
+contain.
 
 ## A learned recognizer is a second parser
 
@@ -253,6 +271,37 @@ find deliberately hidden behaviour. A trigger outside the alphabet you searched 
 invisible to every method here. "We learned the grammar" is otherwise heard as "we
 enumerated the behaviour."
 
+## Sort the description into what is settled and what is merely unrefuted
+
+Chandler's protobuf work supplies a discipline for reading any observation-derived
+description, and it costs nothing to apply.
+
+Some facts a corpus establishes **permanently, from a single observation**: this field can
+be absent, this field can repeat. One message showing it settles the question, and no
+future message can overturn it. Other facts are only ever **unrefuted**: this field is
+always present, this field never repeats, this value is always in range. A thousand
+messages agreeing raises confidence and settles nothing, because the counterexample is
+exactly what an attacker supplies.
+
+So split every derived description in two. The monotone half is sound and can carry a
+recommendation. The unrefuted half is a hypothesis about the corpus, and any check built
+on it is a check an attacker can arrange to fail. That split is more useful than a
+confidence number because it is a property of the *kind* of claim rather than of the
+sample size.
+
+The corresponding sampling rule follows: what a derived description needs is **coverage of
+variation, not corpus size**. Chandler recovers field arity perfectly from about ten
+messages — but only because his generator made omission likely by construction. Where a
+field is optional in the specification and present in every observed message, no corpus
+establishes that it is optional, however large. Ask what varies in the sample, not how big
+it is.
+
+One consequence for `protobuf-format.md`'s territory that generalizes past it: validation
+is complete only relative to the fields a component's schema names. Skip-tolerant formats
+surface a divergence only when someone deserializes the field in question, so two
+components with different schemas over the same bytes disagree silently until one of them
+looks.
+
 ## The deliverable
 
 Where there is no specification, the strongest thing an audit can recommend is that the
@@ -262,7 +311,45 @@ the code is all there is. It is not a substitute for that draft becoming a speci
 someone owns, and an inferred description nobody promotes decays into one more
 undocumented accept-set, now with a tool's name attached to it.
 
+## A number for the bound you keep recommending
+
+Six recommendations across this tree tell an auditor to bound nesting depth and none of
+them says to what. The corpus holds one measurement and it is old: Knuth's 1971 census of
+Fortran programs found nesting depth of 3 or less covering 91.5% of them and depth of 5 or
+less covering 98.5%. Ackerman and Cybenko, who cite it, note that no modern equivalent
+exists.
+
+Use it the way its age allows. A bound of 5 is not "the right answer for JSON in 2026"; it
+is evidence that in the one population anybody measured, real documents are shallow and
+the tail is thin. That is enough to make the argument an auditor actually needs — that a
+depth bound costs almost nothing in compatibility — and not enough to name a number
+without measuring the project's own corpus. Recommend measuring; cite Knuth for the shape
+and say how old it is.
+
+The same work supplies a calibration against a mistake this file's methods invite: **any
+finite collection of strings is regular.** A corpus therefore never tells you a format's
+class. It bounds what you have seen, and every method in this file inherits that limit no
+matter how sophisticated the learner.
+
 ## Sources
+
+- X. Zhang. ParDiff: Practical Static Differential Analysis of Network Protocol Parsers.
+  LangSec / IEEE SPW 2024 (slides) — lifting a format description out of parser source,
+  with byte-index expressions giving boundaries and endianness and DNF structure giving
+  alternatives and context-sensitivity; and why an equivalence query is not a bug list.
+- J. Chandler. Automatic Schema Inference from Unknown Protobuf Messages. LangSec / IEEE
+  SPW 2025 — the monotone/refutable split, and coverage of variation rather than corpus
+  size as what a derived description needs. His arity recovery is perfect at ten messages
+  because omission was likely by construction.
+- J. Ackerman, G. Cybenko. Formal Languages, Deep Learning, Topology and Algebraic Word
+  Problems. LangSec / IEEE SPW 2021 — Knuth's 1971 Fortran nesting census with the note
+  that no modern equivalent exists, and any finite collection of strings being regular.
+  Read their Dyck-2 discussion as context-free; the paper twice calls it context-sensitive
+  while citing a theorem about context-free word problems.
+- J. Vanegue. Large Language Models for Software Autospecification. LangSec / IEEE SPW
+  2026 (slides) — contract synthesis as a recovery method, with the authors' own
+  "functionally tested, not verified", the triviality rate that decides whether a result
+  means anything, and retries improving coverage rather than confident wrongness.
 
 - S. S. Curley, R. E. Harang. Grammatical Inference and Machine Learning Approaches to
   Post-Hoc LangSec. LangSec / IEEE SPW 2016 — Angluin's approximate-fingerprints result,
