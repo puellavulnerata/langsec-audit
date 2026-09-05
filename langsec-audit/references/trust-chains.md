@@ -108,6 +108,24 @@ hand-written code the same construct is a `memchr`, `strstr`, or reverse regex u
 *locate structure* rather than to bound a delimited field; grep for it, and for each hit
 ask the three questions above.
 
+## Random access commits effects early
+
+There is a Rule 2 argument against `seek` that the rest of this file's machinery does not
+make, and it is worth having because it explains why the staged preference is not merely
+tidiness.
+
+Petullo, Fei, Solworth and Gavlin removed `seek` from their operating system's interface
+deliberately. The reasoning: a parse that jumps to offsets processes earlier well-formed
+objects, and commits whatever effects that processing has, *before* reaching the later
+object that turns out to be invalid. Full recognition before processing is unavailable by
+construction, not by oversight. Their alternative is whole-object read and write as an
+interface property, so a partial object is not a thing the interface can produce.
+
+The audit question is narrow: for each offset-driven parse, what has already happened by
+the time a later offset fails — allocation, object construction, a cache write, a log
+line, a downstream notification? That list is the cost of random access, and SKILL.md Step
+3's streaming caveat is the same argument for sequential data.
+
 ## Coverage: the bytes nobody parses
 
 A format whose elements are found through an index has no requirement that the index cover
@@ -178,6 +196,59 @@ still open and still render, so nothing else finds them. Report a missing graph-
 stage as a Rule 2 finding at artifact level: a type-correct graph is part of recognizing
 the input, and deferring it to consumers means every consumer re-checks or none does.
 
+## When on-demand parsing is the requirement
+
+The preference for staged passes above is the right default and it is not always
+available. Tullsen, Cowger, Dodds and Wyatt make the counter-case: for a random-access
+format an application often *needs* to answer a question about one object without parsing
+the whole artifact — rendering page 400 of a thousand-page document, or reading one
+profile out of a container — and a design that forbids it is a design nobody ships.
+
+What makes on-demand parsing defensible, and what to check for:
+
+- **Explicit regions rather than a seek cursor.** The unit of parsing is a named byte
+  range with a declared extent, not a position a parser moves to. A seek says where to
+  start and nothing about where to stop; a region says both, which is what lets overlap
+  and coverage be computed at all.
+- **Order-independence stated as a property.** If the result of parsing depends on the
+  order demands arrive in, the parser has state the format did not describe. Ask whether
+  the demands commute, and treat the answer as a proof obligation rather than a habit.
+- **A lax and a checked accessor, with the equivalence condition written down.** Real
+  systems have both; the defensible version names the condition under which the fast one
+  is allowed to stand in for the slow one, so the condition can be checked rather than
+  assumed.
+
+The sharp consequence, and the one to carry into a report: **a demand function is a
+differential by construction.** It answers a question about an artifact that the full
+parse would answer too, by a different route, and nothing makes the two agree. Every
+on-demand accessor is a second parser in the sense of `differentials.md`, and belongs in
+Step 5's inventory alongside the ones that look like parsers.
+
+## The graph validator has a cost, and a fifth rule shape
+
+The recommendation to add an explicit graph-validation stage has, until now, carried no
+bound. Kumar, Harris and Tan supply one: `O(s + nD + n^q + e^q)` over specification size,
+node and edge counts and the quantifier depth of the property, with graph construction
+dominating in practice and the `n^q` term near-optimal. That is what makes the
+recommendation costable — the expensive properties are the deeply quantified ones, and the
+audit can ask which ones a project actually needs.
+
+Their fifth rule shape is one this file's four do not cover, and both obvious
+implementations of it are wrong. A **required-and-inheritable** field is required on an
+object *or* on one of its ancestors. Checking it locally rejects legal documents; checking
+it as merely optional accepts illegal ones. The correct check propagates down the ancestor
+chain, which means it cannot be done at all until the graph exists — the same argument
+this file makes for the validation stage, arriving from the rule side.
+
+One further generalization worth taking: they reframe a PDF certification defence as an
+**ordering property over incremental updates** rather than a property of any single
+object. That shape applies to any append-only update log — which update may follow which,
+and what a later entry is permitted to change — and it is a session language over the
+artifact's history rather than over a connection (`session-languages.md`).
+
+Their evidence is thin and the note should travel: nine hand-written properties, no corpus
+run, and no detection rate.
+
 ## What to recommend
 
 - **Validate the index as a unit before using any entry from it** — extents in bounds and
@@ -194,6 +265,25 @@ the input, and deferring it to consumers means every consumer re-checks or none 
   where one exists.
 
 ## Sources
+
+- M. Tullsen, S. Cowger, M. Dodds, P. Wyatt. Research Report: An Optim(l) Approach to
+  Parsing Random-Access Formats. LangSec / IEEE SPW 2024 — on-demand parsing as an
+  application requirement, explicit regions against a seek cursor, order-independence via
+  commutativity, the lax/checked accessor pair, and a demand function as a differential by
+  construction.
+- A. Kumar, B. Harris, G. Tan. DISV: Domain Independent Semantic Validation of Data Files.
+  LangSec / IEEE SPW 2023 — the cost model for a graph-validation stage, the
+  required-and-inheritable rule shape that both obvious implementations get wrong, and
+  certification reframed as an ordering property over incremental updates. Nine
+  hand-written properties, no corpus run, no detection rate.
+- W. M. Petullo, W. Fei, J. A. Solworth, P. Gavlin. Ethos' Deeply Integrated Distributed
+  Types. LangSec / IEEE SPW 2014 — `seek` removed on purpose, because random access
+  commits effects on earlier objects before a later one is found invalid, and whole-object
+  read and write as the interface property that replaces it.
+- T. Ramananandro. EverParse: Secure Binary Data Parsers for Everyone. LangSec / IEEE SPW
+  2023 (keynote) — offsets within data named among the constructs generated verified
+  recognizers do not currently support, which is what makes "the state of the art does not
+  reach this format" citable here. See `verified-parsers.md`.
 
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
   Trust Chain. LangSec / IEEE SPW 2022 — the trust-chain framing, the
