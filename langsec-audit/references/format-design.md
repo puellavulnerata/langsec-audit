@@ -105,7 +105,8 @@ but at the point of emission is wrong however carefully it is written.
 At the PHY the rule sharpens to: signalling and data should not share a codebook. Relying
 on a single distance metric to keep them apart fails against an adversary, because the
 symmetries that make an error-correcting code optimal are usable to steer the decoder —
-see "A stage that cannot reject" in `differentials.md` for the 802.15.4 case. Ossmann and
+see "A stage that cannot reject is not a recognizer" in `second-parsers.md` for the
+802.15.4 case. Ossmann and
 Spill's Isolated Complementary Binary Linear Block Codes are the worked remedy: two
 separated codes, one for data and one for signalling, spaced so that error cannot carry a
 symbol from one into the other. That defeats classical packet-in-packet and the

@@ -121,15 +121,19 @@ Load-bearing claims worth full-text verification, in priority order. Not acted o
    pattern matching for lexical analysis — two variants of one parser over 60 Cryptix
    files. A wording slip, not a wrong number, and now corrected in the file along with
    Ford's own note that both grew fairly linearly in practice.
-5. **`format-design.md:100–108`** — whether `goodspeed-phantom-boundaries-2014` actually
+5. ~~**`format-design.md:100–108`**~~ **Closed by the ingest.** Ossmann and Spill's own slides are now in the corpus, so the claim rests on the primary source rather than on Goodspeed's endorsement of it. Original question — whether `goodspeed-phantom-boundaries-2014` actually
    endorses ICBLBC as defeating "classical packet-in-packet and the misalignment variant
    together." (An earlier reading of the paper's footnote as contradicting this was wrong:
    the "protection technique in [1]" it bypasses is Biswas et al.'s lightweight defence,
    while Ossmann and Spill are its separate reference [6].)
-6. **`differentials.md:112–121`** — "a QR symbol at its 30% correction level hosts a
-   complete second symbol", against `dabrowski-ecc-ambiguity-2015`.
-7. **`asn1-format.md:27–30`** — "over twenty distinct ways that SSL/TLS implementations
-   could interpret the same certificate." Two corpus papers cite PKI Layer Cake; neither
-   states the count on any page reached.
-8. **`shotgun-parsers.md:8–10`** — "the follow-on work with Hirsch". No corpus source
-   names Hirsch.
+6. ~~**`differentials.md:112–121`**, the QR 30% claim.~~ **Closed by the ingest.** The
+   passage moved to `second-parsers.md` and now states 30% as what QR's highest correction
+   level provides, which is a property of the format rather than a claim about which level
+   any demonstration used.
+7. ~~**`asn1-format.md:27–30`**, the "over twenty distinct ways" count.~~ **Closed by the
+   ingest.** The phrase is verbatim in `bratus-bugs-to-kill-2015`, which reports Kaminsky,
+   Patterson and Sassaman's PKI Layer Cake; the Sources entry now points there, and records
+   that the PKI Layer Cake paper itself gives examples rather than a count.
+8. ~~**`shotgun-parsers.md:8–10`**, "the follow-on work with Hirsch".~~ **Closed by
+   removal.** No corpus source names Hirsch and the definition rests fully on the BruCON
+   deck, so the clause was dropped rather than left as an uncitable attribution.

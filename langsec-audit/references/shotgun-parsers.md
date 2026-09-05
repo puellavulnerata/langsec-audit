@@ -5,9 +5,8 @@ than the input's: full recognition before processing says *when* the accept/reje
 decision must complete; shotgun parsing describes what a codebase looks like when it
 doesn't. Same finding, two framings — use whichever the reader will act on.
 
-The definition, from Bratus and Patterson's BruCON 2012 talk and the follow-on work with
-Hirsch: input data checking and handling interspersed with processing logic. They call it
-the deadliest of the patterns.
+The definition, from Bratus and Patterson's BruCON 2012 talk: input data checking and
+handling interspersed with processing logic. They call it the deadliest of the patterns.
 
 ## The metaphor is load-bearing
 

@@ -286,7 +286,7 @@ unresolved**, pending a decision on whether that category joins the index too.
 
 | line | outcome | id | justification |
 |---|---|---|---|
-| 8–10 | resolved | `bratus-shotgun-parsers-2012` | Slide 2 of the deck: "'Shotgun parser', the deadliest of patterns / Input data checking, handling interspersed with processing logic". The "follow-on work with Hirsch" has no corpus source. |
+| 8–10 | resolved | `bratus-shotgun-parsers-2012` | Slide 2 of the deck: "'Shotgun parser', the deadliest of patterns / Input data checking, handling interspersed with processing logic". The "follow-on work with Hirsch" had no corpus source and the clause has been dropped; the definition rests on the deck alone. |
 | 14–17 | resolved | `highfill-taken-out-of-context-2013` | Corrected: the metaphor is on the ICS deck — "Have a dense-enough collection of checks, and you are likely to hit most things (although the attacker only has to find one miss!)" — and the words *pellet*, *spread* and *white space* do not occur in the BruCON deck's text layer at all. That deck is heavily image-based (102 embedded images), so absence from its text layer is weaker evidence than usual; rendered pages were checked as well. The earlier justification, "on both decks", was wrong. |
 | 19–28 | resolved | `highfill-taken-out-of-context-2013` | Same correction; the ICS deck has "Fuzzing tends to find the white space between the individual pellet marks / is the (semi-random) inverse of defining valid input", and the BruCON deck does not. |
 | 32–36 | ambiguous | `bratus-shotgun-parsers-2012`, `highfill-taken-out-of-context-2013` | The recognizer/processor decomposition is on both. |

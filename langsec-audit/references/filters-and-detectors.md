@@ -33,7 +33,7 @@ audit in the file. Ask for both accept-sets and difference them:
   trigger.
 - **Format dispatch.** The component deciding which format the bytes are is part of the
   filter, and the filter and the consumer must dispatch identically, in the same order,
-  over the same bytes — `differentials.md`, "Deciding which language it is." Polyglots
+  over the same bytes — `second-parsers.md`, "Deciding which language it is." Polyglots
   live here, as do artifacts that are not the format at all: a whole malware family has
   been observed consisting of a document header followed by a Windows executable, where
   nothing about the file is a parsing question and everything depends on what dispatch
