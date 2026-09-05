@@ -82,8 +82,16 @@ Produce a written placement plan and get it reviewed. The rules:
   existing reference file will route to it. A file nothing routes to is never read.
 - **Say it once.** Where a passage would duplicate another file, the general treatment stays
   in the topic file and the specific file gets a one-line pointer.
-- **Watch the size bands.** Format files run roughly 6–9KB, topic files 10–16KB. A format file
-  above the band usually means generic material is trapped in it.
+- **Watch the size bands.** Format and idiom files run roughly 6–9KB; the three files for
+  formats that are themselves large — `asn1-format.md`, `lua-idioms.md`, `pdf-format.md` —
+  run 11–16KB. Topic files run 16–25KB. A format file above its band usually means generic
+  material is trapped in it; a topic file above its band usually means it holds two theses
+  and wants splitting, which is how `second-parsers.md` came out of `differentials.md`.
+  These bands were widened after the September 2025 ingest took the corpus from 31 papers to
+  233: the earlier 10–16KB topic band described a tree carrying an eighth of the material,
+  and a compression pass over the five largest files recovered 820 bytes, which established
+  that the overage is material rather than loose prose. Do not treat the band as a budget to
+  trim toward by rewording.
 - **New format file** → add the format to the list in `SKILL.md` Step 2, and consider whether
   the frontmatter `description` should name it so the skill triggers on that format at all.
 
