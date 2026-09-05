@@ -94,12 +94,12 @@ The same shape, one layer at a time:
 - Any TLV where a tag value can occur unescaped inside a value, and any framing layer that
   resynchronizes by scanning for a magic value.
 
-The structural fixes are the standard ones for this class, in order of preference: put
-the length out of band or make the framing layer's language disjoint from the payload's;
-carry control and data on separate channels or in separate typed fields; and where an
-escaping rule is unavoidable, make it part of the grammar and generate its recognizer,
-never a hand-written escape function called by convention at each site. `unparsing.md` has
-the general treatment of the writer's side, including why an escaping rule applied anywhere
+The structural fixes are the standard ones for this class, in order of preference: put the
+length out of band or make the framing layer's language disjoint from the payload's; carry
+control and data on separate channels or in separate typed fields; and where an escaping
+rule is unavoidable, make it part of the grammar and generate its recognizer, never a
+hand-written escape function called by convention at each site. `unparsing.md` has the
+general treatment of the writer's side, including why an escaping rule applied anywhere
 but at the point of emission is wrong however carefully it is written.
 
 At the PHY the rule sharpens to: signalling and data should not share a codebook. Relying
@@ -177,6 +177,98 @@ finding as Step 1's "assumptions inherited from a caller."
 Signature verification is the sharpest instance, because a trust chain is a chain of
 parsers. See the trust-chain section of `differentials.md`.
 
+## Extension mechanisms that cannot raise the class
+
+The advice above — turn the extension point into a registry of fixed-length enumerated
+values — is the safe answer and it forbids runtime extension entirely. O'Connor's CBCL is
+the corpus's first worked case of a *runtime* extension mechanism with a machine-checked
+argument that it cannot raise the format's class, and the recipe is four parts:
+
+1. **Extension definitions ride the same grammar as ordinary messages.** No second
+   meta-language, therefore no second parser to disagree with the first. This is the part
+   that makes the rest possible.
+2. **Every invocation is wrapped in a fixed keyword plus a unique name**, so the union of
+   the base language and every dialect stays prefix-free and deterministic.
+3. **Expansion is non-recursive and single-pass**, so no dialect can define a dialect.
+4. **Resource limits are declared by the extension and validated at admission**, which is
+   the contract in the next section arriving from the extension side.
+
+Point 2 is where an imitation will go wrong, and it is worth stating in a report because
+nothing else in this tree does: **deterministic context-free languages are not closed
+under union.** Two dialects each individually fine can compose into something no
+deterministic parser recognizes. The keyword-plus-unique-name wrapper is what buys the
+closure back, and a design that omits it has an unbounded class regardless of how careful
+each dialect is.
+
+Audit actions where such a mechanism exists: check name uniqueness is enforced rather than
+assumed, that dialect identity is a content hash rather than a name, that install detects
+cycles, and that install is atomic.
+
+The limits matter here. The machine-checked guarantee covers the parser and template
+expander only, the class-preservation result assumes unique dialect names, **the shipping
+implementation is not the verified one**, and there is no third-party implementation.
+
+## Declared resource contracts, and why terminating is not enough
+
+Where a format embeds a computation, the useful design move is to make the artifact
+**declare** what it needs — temporary storage, stack depth, operation count — so a
+consumer can refuse it before parsing rather than discovering the cost while running it.
+Kothari and colleagues proposed this for iccMAX and the ICC adopted it.
+
+The calibration that makes it necessary is the sharpest thing in that work. **Terminating
+is not bounded.** The iccMAX calculator element has no loops and no recursion, so every
+program in it halts — and nested sub-element calls give 2ⁿ executed operations from a
+program of length linear in n. Halting was never the property anyone needed. What makes
+the contract workable is that the bound is computable in linear time, so the consumer can
+check the declaration cheaply.
+
+Three checks for any embedded computation:
+
+- **Do conditional arms agree on stack effect?** WebAssembly requires it; iccMAX does not,
+  so every validator has to track a minimum and a maximum separately.
+- **Does a count-of-following-items field count immediate or transitive items?** Where
+  items nest, the two readings differ and the specification often does not say.
+- **Does the reference implementation's output match the specification's field widths?**
+  DemoIccMAX writes a four-byte index as two bytes plus two zero bytes, which leaves the
+  working group choosing between breaking extant files and standardising the disjunction.
+
+## Four prohibitions from a deployed design
+
+SSP-21, a SCADA protocol designed under these rules and deployed, is worth having as an
+existence proof that the advice is followable rather than aspirational. Its four
+prohibitions:
+
+- **No optional fields.** Optionality multiplies the reachable state count and is the
+  thing the session-level advice in `session-languages.md` also asks to remove.
+- **No recursive types**, so depth is a property of the grammar rather than of the input.
+- **No unbounded strings.**
+- **Size limits written as grammar annotations** — `U8(max = 6)`, `SeqOf[...](max = 5)` —
+  so the bound is in the artifact a generator reads, not in a comment.
+
+With a fixed algorithm suite instead of negotiation, which removes the handshake-settles-
+something class from `session-languages.md` outright. Their fuzzing evidence is weak and
+should not be quoted: AFL found no new paths after about twenty minutes, with no baseline
+to compare against.
+
+## Make the check load-bearing
+
+Irwin's design move is worth an auditor's attention even though the paper has no
+implementation: arrange the protocol so that **an implementation skipping the compliance
+check fails on well-formed input**. Where the check's result is required to compute
+something the peer needs, omitting it is not a silent risk taken by a hurried developer —
+it is a bug that testing finds on the first honest message.
+
+The contrapositive is the audit question, and it works on any codebase today: **a check
+whose result nothing downstream consumes is untested by construction.** Nobody will notice
+if it stops working, including the people who wrote it. Grep for validation whose return
+value is discarded, and for validators returning `void`.
+
+Two smaller items from the same work. A formalism weaker than the format's class **must**
+over-accept — which is the mismatch argument in `grammar-classification.md` stated as a
+design constraint rather than an audit finding. And in-band failure sentinels such as `-1`
+or `npos` are predictable-failure values: an attacker who can force the failure gets to
+choose the value the caller then uses.
+
 ## What to recommend
 
 When the audit says a format is too strong, two moves come before the list.
@@ -210,6 +302,28 @@ format cheap to recognize, and what is lost without them.
 `grammar-classification.md` covers the classification these recommendations rest on.
 
 ## Sources
+
+- H. O'Connor. CBCL: Safe Self-Extending Agent Communication. LangSec / IEEE SPW 2026 — a
+  runtime extension mechanism with a machine-checked class-preservation argument, its
+  four-part recipe, and the non-closure of deterministic context-free languages under
+  union that the keyword-plus-unique-name wrapper exists to handle. The shipping
+  implementation is not the verified one.
+- V. H. Kothari, P. Anantharaman, S. W. Smith, B. Hitaj, P. Mundkur, N. Shankar. Capturing
+  the iccMAX calculatorElement: A Case Study on Format Design. LangSec / IEEE SPW 2022 —
+  declared resource contracts, adopted by the ICC; terminating is not bounded, with 2^n
+  operations from a loop-free program; and the conditional-arm, transitive-count and
+  reference-implementation checks.
+- A. Crain, P. Anantharaman. Secure SCADA Protocol for the 21st Century (SSP-21). LangSec
+  Workshop at IEEE S&P 2018 (slides) — four prohibitions from a deployed design, and size
+  limits as grammar annotations. Its fuzzing evidence has no baseline.
+- K. Irwin. Redesigning Secure Protocols to Compel Grammatical Compliance Checking. IEEE
+  SPW 2018 — making the check's result load-bearing, and the contrapositive that a check
+  nothing consumes is untested by construction. No implementation; the technique cannot be
+  retrofitted and has a designed denial-of-service mode.
+- M. Ossmann, D. Spill. Unambiguous Encapsulation: Separating Data and Signaling. LangSec
+  Workshop 2015 (slides) — the isolated-code construction behind the separate-codebooks
+  advice, and probability of encapsulation breakage as a fifth code-selection criterion
+  beside the four codes are actually chosen on.
 
 - L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
   IEEE Security & Privacy, March/April 2012 — the three patched design rules this file is
