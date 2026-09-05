@@ -20,6 +20,14 @@ tests. The X.509 collision work against the global PKI is the canonical demonstr
 implementations that all accepted a certificate while disagreeing about which bytes
 constituted the name.
 
+Woodruff, Carroll and Peters supply the vocabulary, from a differential fuzzer over x86-64
+instruction decoders. Sort every disagreement into **over-support** (one accepts what
+another rejects), **under-support** (one rejects what another accepts), and
+**mis-support** — both accept and they disagree about what it *means*. Mis-support is the
+parse-tree differential, and their results show why the distinction earns its keep: a
+split between the *length* a decoder assigned and the *status* it returned surfaces
+disagreements that verdict comparison cannot see at all.
+
 Two consequences for the audit:
 
 - When looking for a second parser, compare what each one *builds*, not whether each
@@ -28,6 +36,8 @@ Two consequences for the audit:
 - When recommending a test oracle, require structural comparison. Equality on a
   serialized form is weaker and will pass on inputs that differ in tree shape but
   re-serialize identically.
+- Name the kind in the finding. Over- and under-support are interoperability defects that
+  become security defects at a boundary; mis-support already is one.
 
 ## Differentials have an order
 
@@ -185,22 +195,38 @@ path separators and `..` segments, IDN and homoglyphs, overlong UTF-8. The check
 the use must operate on the same representation, and the safe direction is: decode
 once, canonically, reject anything non-canonical, then never re-decode.
 
+**Validation on one form, processing on another** — a decoded string checked while the raw
+bytes are used, or the reverse. Hardin and Slind turn this from a smell into an
+obligation: soundness needs `∀ recd. SPEC(recd) ⇔ encode(recd) ∈ L(r)`, so every record
+the specification accepts encodes into the language actually matched and nothing else
+does. Discharging it requires the encoding to be invertible and injective — the two things
+a codebase validating one representation and using another has never checked. Name the two
+representations, then ask what maps between them.
+
 **Signature or checksum coverage mismatch.** X.509 signed-versus-reencoded TBS
 structures. JWT algorithm confusion and unverified header fields. DER's canonical rules
 versus a BER-tolerant reader accepting non-minimal integers, indefinite lengths, or
 redundant leading zeros. ZIP central directory versus local headers. In each case the
 authenticated bytes and the interpreted bytes are not the same bytes.
 
-**Trust chains are chains of parsers.** Generalizing the previous case: wherever a
-signature and the object it signs both live inside a package with a nontrivial container
-format, their locations are computed *from the package metadata*, so the correctness of
-signature verification depends on every component in the chain interpreting that metadata
-identically. The Android Master Key bugs are the clean instance — a Java library verified
-the signature over an archive and a C++ installer extracted it, and the two disagreed
-about the archive's contents, so unsigned content installed. Enumerate the components
-that read the container: verifier, extractor, installer, indexer, scanner. Each is a
-parser, and one disagreement anywhere in the chain voids the signature for the whole
-chain. A signature only attests to what a parser said the bytes were.
+**Trust chains are chains of parsers.** Wherever a signature and the object it signs both
+sit inside a container, their locations are computed from the container's metadata, so
+verification depends on every component reading that metadata identically — verifier,
+extractor, installer, indexer, scanner. The Android Master Key bugs are the clean
+instance: a Java library verified a signature over an archive and a C++ installer
+extracted it, and they disagreed about the contents. A signature only attests to what a
+parser said the bytes were. `trust-chains.md` has the shape in full.
+
+**Two normalization rules with no stated precedence.** This one produces a differential
+with no malformed byte anywhere, which is why it survives every test built around invalid
+input. PDF states that a dictionary with a duplicate key is undefined, and separately that
+a key whose value is null is equivalent to an absent key. Given `<< /Size 14 /Version 5
+/Version null >>`, a reader applying the duplicate rule first sees something different
+from one applying the null rule first, and both readers are conforming. Cowger and
+colleagues at Galois found this class by looking for it. Wherever a specification gives
+two independent normalizations — duplicate handling, absent-versus-empty, case folding,
+whitespace collapsing, default substitution — ask which order the specification fixes.
+Where it fixes none, every ordering is a dialect and the finding is against the format.
 
 **Terminator versus length confusion.** A field carried with an explicit length by one
 layer and read as NUL-terminated by another. The classic instance is the X.509
@@ -273,7 +299,41 @@ Structural findings are stronger than tests, but tests are what convince people:
   reference — use it as the oracle.
 - **Accept-set diffing.** Generate inputs from the declared grammar and confirm the code
   accepts them; mutate them and confirm it rejects. The interesting bugs are in the
-  gap between the declared language and the implemented one, in both directions.
+  gap between the declared language and the implemented one, in both directions. Only the
+  first half is straightforward: Winwood and Dodds report that generating *near-miss*
+  negative inputs from a data-definition language is unsolved, so accept-set diffing
+  covers one direction well and the other by hand.
+
+Two calibrations before recommending a campaign, both from MISHEGOS. **Peer consensus is
+an oracle with a demonstrated failure mode**: where no ground truth exists the majority
+reading is the only oracle available, and in their run the single largest finding — 58,808
+results — was the consensus being wrong rather than the outlier. Treat a large uniform
+cluster as a hypothesis about the oracle first. And **triage yield is what decides whether
+the campaign is worth funding**: 100 candidate discrepancies yielded 3 confirmed bugs,
+where those 58,808 yielded none. Budget for the triage, not the fuzzing.
+
+## When one of the two components is a person
+
+Every technique above assumes two programs. One case matters and does not fit: a byte
+string that is both **rendered for a human** and **parsed by a machine** carries a
+differential in which the human is one of the two parsers. Code review, an approval
+screen, an alert, a certificate viewer, a diff in a pull request — in each the reviewer's
+reading is the security-relevant one and it is produced by a renderer nobody audits.
+
+Boucher and Anderson's Trojan Source work is the demonstration, and the perturbations need
+distinct checks rather than one filter: bidirectional overrides that reorder displayed
+text without reordering the token stream, homoglyphs, invisible characters a compiler
+consumes and a font does not draw, and deletion controls. A codebase can be reviewed,
+approved and merged on a reading no compiler shares.
+
+Where a human decision gates a machine action, ask what renders the artifact for that
+human and whether renderer and consumer agree on token boundaries; grep for the character
+classes rather than the attack — bidi controls, zero-width characters, confusable scripts
+in identifiers, comments and literals — and put the review tool in Step 5's inventory. The
+same argument extends the accept-set relation in `filters-and-detectors.md` to text
+classifiers, whose accepted language moves under encoding tricks alone. Their secondary
+finding is worth carrying too: a fix crossing an ownership boundary does not happen unless
+someone is named to make it.
 
 ## Disagreement is also identity
 
@@ -300,6 +360,28 @@ generated from a single grammar, or one must be treated as untrusted and its out
 re-validated by the other.
 
 ## Sources
+
+- W. Woodruff, N. Carroll, S. Peters. Differential Analysis of x86-64 Instruction
+  Decoders. LangSec / IEEE SPW 2021 — the over-/under-/mis-support taxonomy and the
+  length-versus-status split that exposes mis-support; peer consensus as an oracle with
+  its failure demonstrated; and the triage yields, 100 candidates to 3 confirmed bugs
+  against 58,808 to none.
+- S. Cowger, Y. Lee, N. Schimanski, M. Tullsen, W. Woods, R. Jones, EW Davis, W. Harris.
+  Research Report: ICARUS — Understanding De Facto Formats By Way of Feathers and Wax.
+  LangSec / IEEE SPW 2020 — two normalization rules with no stated precedence as a
+  differential with no malformed byte anywhere, worked on PDF's duplicate-key and
+  null-is-absent rules.
+- D. S. Hardin. Formal Synthesis of Filter Components for Use in Security-Enhancing
+  Architectural Transformations. LangSec / IEEE SPW 2021 — the bridging relation between a
+  record specification and the language a filter matches, with its invertibility and
+  injectivity obligations.
+- N. Boucher, R. Anderson. Trojan Source and Bad Characters: Invisible Hacks and Reluctant
+  Patching. LangSec / IEEE SPW 2022 (keynote) — the rendered-versus-parsed differential in
+  which a human is one of the two components, its perturbation classes, and unowned fixes
+  not happening.
+- S. Winwood, M. Dodds. Work-in-progress: Input Synthesis for Data-dependent Grammars.
+  LangSec / IEEE SPW 2022 — near-miss negative generation as unsolved, which is why
+  accept-set diffing covers one direction well and the other by hand.
 
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 (later IEEE Systems
