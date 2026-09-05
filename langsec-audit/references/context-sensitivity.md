@@ -36,12 +36,12 @@ means Step 5's differential hunt cannot be closed by argument.
 The reflex placement for a TLV or any length-prefixed format is "context-free, roughly."
 It is wrong in a way worth knowing. Grosch, Koenig and Lucks (SPW 2017) proved by pumping
 lemma that the language of well-formed netstrings — a decimal length, a separator, exactly
-that many bytes, a terminator — is not context-free, and the proof generalizes to any base,
-any digit ordering, and to count prefixes as well as byte lengths. Length prefixing is not
-a decoration on a context-free format. It leaves the class.
+that many bytes, a terminator — is not context-free, and the proof generalizes to any
+base, any digit ordering, and to count prefixes as well as byte lengths. Length prefixing
+is not a decoration on a context-free format. It leaves the class.
 
-The proof needs the length to be unbounded, and the authors say so: bound the field and the
-language is finite, hence trivially context-free and possibly regular. That is not the
+The proof needs the length to be unbounded, and the authors say so: bound the field and
+the language is finite, hence trivially context-free and possibly regular. That is not the
 escape it looks like — `grammar-classification.md` sets out why a bound rarely lowers the
 class *usefully* — and the same paper's own answer is that a bounded length-prefix format
 is still better parsed as though the bound were not there, for the same reason nobody
@@ -60,64 +60,120 @@ Chomsky ladder rather than above it: netstrings are counter-recognizable and not
 context-free, matched mixed brackets are deterministic context-free and not
 counter-recognizable, and aⁿbⁿ is both.
 
-What this buys the audit is a shape to compare the code against. The correct recognizer for
-a length-prefixed format is a counting automaton — one live counter per open container,
-decremented as bytes are consumed, checked to be exactly zero at the close. Code that
-computes `end = ptr + len` and compares pointers is implementing that automaton in pointer
-arithmetic, which is where every bug in the class lives. Ask whether the counter exists as
-a value or only as the difference between two pointers, and whether anything checks it at
-the close rather than only at the open.
+What this buys the audit is a shape to compare the code against. The correct recognizer
+for a length-prefixed format is a counting automaton — one live counter per open
+container, decremented as bytes are consumed, checked to be exactly zero at the close.
+Code that computes `end = ptr + len` and compares pointers is implementing that automaton
+in pointer arithmetic, which is where every bug in the class lives. Ask whether the
+counter exists as a value or only as the difference between two pointers, and whether
+anything checks it at the close rather than only at the open.
 
 Three conditions the cheap recognizer depends on, each a concrete check:
 
 - **The length field must be self-delimiting.** Fixed width, or terminated by a symbol
-  outside the alphabet the length itself is written in. Otherwise the recognizer cannot know
-  the length has ended without reading past it and backing up, and lookahead-with-backtrack
-  is not the machine it was supposed to be. Netstrings fold the colon into the number for
-  exactly this reason. The failure case is sharp: two adjacent variable-length numeric fields
-  with no delimiter are *ambiguous*, since `123` reads as (1, 23) or as (12, 3) and both
-  readings conform.
-- **Alternatives must be tagged.** These languages are closed under concatenation but **not
-  under union**, so the union of two formats that are each easy to recognize is not
-  necessarily easy. A choice between two length-prefixed constructs that the reader resolves
-  by trying one and backtracking has left the cheap class. The property to look for is that
-  the alternation is decided before any length is read: MessagePack gives `str16`, `str32`
-  and `array16` distinct leading type bytes, so one byte settles the branch. Grosch, Koenig
-  and Lucks use exactly that construction to mark the edge of their own formalism — an array
-  of either string type falls outside their calc-regular definition, which forbids union in
-  a restricted production, and they name it as a case a relaxed definition ought to admit
-  rather than as a defect in the format. So a tagged alternation is the shape to want even
-  where the class result does not yet reach it. An alternation resolved by trial parsing, or
-  by reading ahead past a length field to see which branch fits, is the finding.
-- **Nesting is a separate power.** Unbounded nesting is not in the class — mixed brackets are
-  the counterexample — so a format with both length prefixes and unbounded nesting needs a
-  *stack* of counters, not a fixed set of them. Check that the implementation has one, that
-  depth is bounded, and that the bound comes from the format rather than from whatever the C
-  stack happened to survive during testing.
+  outside the alphabet the length itself is written in. Otherwise the recognizer cannot
+  know the length has ended without reading past it and backing up, and
+  lookahead-with-backtrack is not the machine it was supposed to be. Netstrings fold the
+  colon into the number for exactly this reason. The failure case is sharp: two adjacent
+  variable-length numeric fields with no delimiter are *ambiguous*, since `123` reads as
+  (1, 23) or as (12, 3) and both readings conform.
+- **Alternatives must be tagged.** These languages are closed under concatenation but
+  **not under union**, so the union of two formats that are each easy to recognize is not
+  necessarily easy. A choice between two length-prefixed constructs that the reader
+  resolves by trying one and backtracking has left the cheap class. The property to look
+  for is that the alternation is decided before any length is read: MessagePack gives
+  `str16`, `str32` and `array16` distinct leading type bytes, so one byte settles the
+  branch. Grosch, Koenig and Lucks use exactly that construction to mark the edge of their
+  own formalism — an array of either string type falls outside their calc-regular
+  definition, which forbids union in a restricted production, and they name it as a case a
+  relaxed definition ought to admit rather than as a defect in the format. So a tagged
+  alternation is the shape to want even where the class result does not yet reach it. An
+  alternation resolved by trial parsing, or by reading ahead past a length field to see
+  which branch fits, is the finding.
+- **Nesting is a separate power.** Unbounded nesting is not in the class — mixed brackets
+  are the counterexample — so a format with both length prefixes and unbounded nesting
+  needs a *stack* of counters, not a fixed set of them. Check that the implementation has
+  one, that depth is bounded, and that the bound comes from the format rather than from
+  whatever the C stack happened to survive during testing.
+
+## The lineage, and what it sharpens
+
+Three papers extend the calc-regular result above, and they are worth reading as one line
+of work rather than three findings. Grosch, Koenig and Lucks proved netstrings
+non-context-free and gave the accumulator automaton. Jakoby, Leuther and Lucks extend the
+class to **calc-context-free**, which admits nesting the earlier definition could not.
+Lucas, Liu, Anantharaman and Smith carry the same idea into parsing expression grammars as
+**Calc-PEGs**, with a length primitive.
+
+Five things sharpen the checks already in this file.
+
+- **The nesting bound is checkable at the child's header**, before any of the child's
+  content is consumed: the child's declared length plus the current position must fit
+  inside the value the enclosing accumulator still holds. That converts the
+  chain-of-comparisons argument above into a single test at a single point, which is what
+  makes it greppable.
+- **Both nesting checks are equalities, not inequalities.** At the close of a
+  length-delimited region the remaining count must be *exactly* zero, and the child must
+  consume *exactly* its declared length. Code that checks `<=` at either point accepts
+  trailing bytes inside the region, and every layer above inherits a polyglot host. This
+  is the counting-automaton shape and `parser-combinators.md`'s `all_consuming` check
+  arriving at the same place from two directions.
+- **Prefix-freeness is forced by online parsing**, which gives a differential you can look
+  for: if a valid message is a proper prefix of another valid message, a reader that stops
+  at the first complete parse and a reader that consumes what is available disagree about
+  truncated input. That is a truncation differential and it needs no malformed byte.
+- **Count-prefix and length-prefix are different machines.** A count of elements and a
+  count of bytes are not interchangeable, and a format mixing them — protobuf does — needs
+  both, with the accumulator for one unable to bound the other. Ask which one each field
+  is.
+- **The string-free subset is a diagnostic.** Strip a format's opaque byte strings and ask
+  whether what remains is context-free. Bencode's is; ASN.1's and protobuf's are not, and
+  that difference predicts how much of the recognizer can come from a grammar tool.
+
+One caution, because it is easy to overstate and the papers do not: equivalence and
+unambiguity of two calc-context-free specifications are **open questions**, not
+established undecidable results. Say "not known to be decidable" rather than folding them
+into the undecidability argument in `grammar-classification.md`.
+
+Lucas and colleagues also name the two constructs their PEG extension does *not* reach —
+`seek` and `repeat`, that is, offsets and count-driven repetition. That is why
+offset-bearing formats stay hand-written even in codebases that generate everything else,
+and it is the same boundary `verified-parsers.md` reports from the verification side.
+
+## Contiguity: a two-item enumeration
+
+Hardin and Slind's format descriptions carry a useful reduction. A wire format's
+context-sensitivity, as far as a filter needs to model it, comes in exactly two shapes:
+**an array whose length is a field read earlier**, and **a union whose branch is a guard
+field read earlier**. Enumerating a format against those two is a fast first pass, and the
+union case carries an obligation worth stating in a report — exactly one guard must be
+true. A format permitting two true guards has an ambiguity no amount of care in the reader
+fixes.
 
 ## The nesting bound is a chain
 
-Where lengths nest, each length is bounded by the bytes remaining in its enclosing container,
-and the outermost by the number of bytes actually received. That is a chain of comparisons,
-one per level, all of which have to hold before any of them is used. `8:3:abc,YZ,` is a
-well-formed netstring containing a netstring; `5:9999:,` is the attack, an inner length
-exceeding its container. Heartbleed is the same shape one layer up: a length inside a record,
-larger than the record carrying it.
+Where lengths nest, each length is bounded by the bytes remaining in its enclosing
+container, and the outermost by the number of bytes actually received. That is a chain of
+comparisons, one per level, all of which have to hold before any of them is used.
+`8:3:abc,YZ,` is a well-formed netstring containing a netstring; `5:9999:,` is the attack,
+an inner length exceeding its container. Heartbleed is the same shape one layer up: a
+length inside a record, larger than the record carrying it.
 
-The audit action is mechanical. Grep every site that reads a length and ask what upper bound
-it was compared against. "The size of the buffer" is the common answer and the wrong one,
-because it is a fact about the reader's memory rather than about the input's structure. "The
-remaining count of the enclosing container" is right. A parser checking only against the
-buffer accepts a nested length overhanging its parent whenever the parent is not the
-outermost object, and everything downstream then reads one container's bytes as another's.
+The audit action is mechanical. Grep every site that reads a length and ask what upper
+bound it was compared against. "The size of the buffer" is the common answer and the wrong
+one, because it is a fact about the reader's memory rather than about the input's
+structure. "The remaining count of the enclosing container" is right. A parser checking
+only against the buffer accepts a nested length overhanging its parent whenever the parent
+is not the outermost object, and everything downstream then reads one container's bytes as
+another's.
 
-Two notes against trusting a format's reputation. Netstrings were designed and advertised as
-immune to this, and the claim holds for *unnested* netstrings only — the moment nesting is
-permitted, bounds checking is back and nobody re-read the advertisement. And the same paper
-observes that the sample implementation in Bernstein's own netstrings note fails to reject
-leading zeros in the length, so the format's canonical-encoding requirement is absent from
-the code most implementers copied. A security argument can be sound about a design and false
-about every implementation of it, including the designer's.
+Two notes against trusting a format's reputation. Netstrings were designed and advertised
+as immune to this, and the claim holds for *unnested* netstrings only — the moment nesting
+is permitted, bounds checking is back and nobody re-read the advertisement. And the same
+paper observes that the sample implementation in Bernstein's own netstrings note fails to
+reject leading zeros in the length, so the format's canonical-encoding requirement is
+absent from the code most implementers copied. A security argument can be sound about a
+design and false about every implementation of it, including the designer's.
 
 ## Non-local length-value fields
 
@@ -152,8 +208,8 @@ directed graph and the parse is a traversal of it. Ask the question nobody asks 
 specification: **does anything require that graph to be acyclic?** The answer is almost
 always no, because acyclicity was so obviously intended that nobody wrote it down.
 
-Bogk and Schöpl found the three cheapest cycles in PDF by trying and failing to prove their
-parser terminated. All three are legal under ISO 32000-1 (7.3.8.2, 7.3.10, 7.5.8):
+Bogk and Schöpl found the three cheapest cycles in PDF by trying and failing to prove
+their parser terminated. All three are legal under ISO 32000-1 (7.3.8.2, 7.3.10, 7.5.8):
 
 - an object whose `/Length` is an indirect reference to itself;
 - two objects whose `/Length` fields reference each other;
@@ -161,30 +217,30 @@ parser terminated. All three are legal under ISO 32000-1 (7.3.8.2, 7.3.10, 7.5.8
   exists so that incremental updates can chain back to older tables.
 
 One file containing all three hung every PDF reader they tested in 2014 — a footnote in
-their own report adds that some, Acrobat Reader among them, have since been fixed, so treat
-the result as a statement about what the format permits rather than as a current survey of
-readers. Note what that is not: not a memory-safety bug, not a violation of the
-specification, and not something a mutational
-fuzzer working from valid files is likely to reach, since the construct is structurally
-well-formed and semantically empty. The format admits a document with no meaning, and the
-only reason that is a hang rather than a misparse is that there is nothing to misparse it
-into.
+their own report adds that some, Acrobat Reader among them, have since been fixed, so
+treat the result as a statement about what the format permits rather than as a current
+survey of readers. Note what that is not: not a memory-safety bug, not a violation of the
+specification, and not something a mutational fuzzer working from valid files is likely to
+reach, since the construct is structurally well-formed and semantically empty. The format
+admits a document with no meaning, and the only reason that is a hang rather than a
+misparse is that there is nothing to misparse it into.
 
 Check for the same shape in any format with in-stream references: symlink loops in
 archives, XML external entities and `xsd:include`, JSON Schema `$ref`, ZIP entries whose
 extra fields point back into the central directory, DWARF DIE cross-references, ELF
 sections describing each other, protobuf `Any` nesting a message that contains it.
-`zip-format.md`, `xml-format.md` and `pdf-format.md` have the format-specific versions, and
-`trust-chains.md` has the general treatment of graphs built out of offsets and indexes.
+`zip-format.md`, `xml-format.md` and `pdf-format.md` have the format-specific versions,
+and `trust-chains.md` has the general treatment of graphs built out of offsets and
+indexes.
 
 The fix is memoising the traversal: hold the set of offsets or IDs with a parse in
 progress, and fail on re-entry. It is a dozen lines, and two things about it belong in a
 report. It changes the accepted language, so it is a specification change wearing an
 implementation patch's clothes and should be written down as one. And it is expensive to
-*justify* rather than to write — the correctness proof for that mechanism, over a subset of
-PDF, ran to 500 lines — which is why in practice it gets added per-structure by whoever hit
-a particular hang rather than once for the whole object graph. Grep for a visited-set in
-one traversal and its absence in the neighbouring ones.
+*justify* rather than to write — the correctness proof for that mechanism, over a subset
+of PDF, ran to 500 lines — which is why in practice it gets added per-structure by whoever
+hit a particular hang rather than once for the whole object graph. Grep for a visited-set
+in one traversal and its absence in the neighbouring ones.
 
 ## "Offset" is not one word
 
@@ -226,6 +282,21 @@ the more context you need, the worse your position. Format complexity is not a n
 design choice; it is a commitment to a class of bug that testing does not eliminate.
 
 ## Sources
+
+- A. Jakoby, J. Leuther, S. Lucks. Formal Language Theory for Practical Security —
+  Extended Abstract. LangSec / IEEE SPW 2021 — calc-context-free languages, the
+  header-time nesting check, both nesting conditions as equalities, prefix-freeness forced
+  by online parsing, the count-prefix versus length-prefix distinction, and the
+  string-free subset as a diagnostic. Equivalence and unambiguity there are open, not
+  decided.
+- Z. S. Lucas, J. Y. Liu, P. Anantharaman, S. W. Smith. Research Report: Parsing PEGs with
+  Length Fields in Software and Hardware. LangSec / IEEE SPW 2021 — Calc-PEGs, the
+  three-part decomposition of a length-prefixed field, and `seek` and `repeat` named as
+  the constructs the extension does not reach.
+- D. S. Hardin. Formal Synthesis of Filter Components for Use in Security-Enhancing
+  Architectural Transformations. LangSec / IEEE SPW 2021 — contiguity types as a two-item
+  enumeration of a wire format's context-sensitivity, and the exactly-one-guard-true
+  obligation on unions.
 
 - N. M. Grosch, J. Koenig, S. Lucks. Taming the Length Field in Binary Data: Calc-Regular
   Languages. LangSec / IEEE SPW 2017 — the pumping-lemma proof that netstrings are not
