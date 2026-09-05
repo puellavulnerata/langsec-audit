@@ -84,9 +84,10 @@ Payload data is inert. The structure describing the payload is what gets interpr
 and that is where the machines are. Historically productive places:
 
 - Relocation and symbol tables, and the dynamic linker that walks them.
-- Exception-handling and unwinding metadata. DWARF's unwinding format carries a
-  bytecode with its own stack machine, which is Turing-complete and is executed by the
-  runtime on the error path.
+- Exception-handling and unwinding metadata. DWARF's unwinding format carries a bytecode
+  run by a virtual machine mapped into the process, executed by the runtime on the error
+  path, and — in Bratus and colleagues' phrasing, reporting Oakley and Bratus's result —
+  for all practical purposes Turing-complete.
 - Cross-reference tables and object graphs: PDF's xref and object streams, where offsets
   make the document a graph rather than a tree, and where the tables can be rebuilt by an
   undefined recovery procedure entered on malformed input (`trust-chains.md`).
@@ -144,8 +145,9 @@ processing: the rule exists partly to keep the machine's step count at one.
 ## The output tape closes the loop
 
 Everything above treats the machine as driven by input. It is also *read* by the attacker,
-and that is what makes it programmable rather than merely triggerable. Vanegue's model makes
-the structure explicit: a weird machine is a pair of transducers playing a game, in which the
+and that is what makes it programmable rather than merely triggerable. Vanegue's sketch —
+he leaves its semantics out of scope — makes the structure explicit: a weird machine is a
+pair of transducers playing a game, in which the
 attacker's output tape is the program's input tape and the program's output tape is the
 attacker's input tape. The attacker moves first, and every move after that can depend on what
 came back.
@@ -199,8 +201,9 @@ Three places the gap opens, worth asking about by name:
   higher-order logic tracks how many times a hypothesis is used or in what order: a record's
   two components can be proved in either order, and hypotheses may go unused or be reused
   freely. A proof can therefore be satisfied by a program that computes more than the proof
-  accounts for. Linear and affine logics exist for exactly this and no complete resource-aware
-  verification system has been built. The auditable version of the question is small and
+  accounts for. Linear and affine logics exist for exactly this, and Vanegue records that
+  no complete theory or implementation of *linear proof-carrying code* had been
+  established when he wrote in 2014. The auditable version of the question is small and
   concrete — **a check performed once and its result reused is not the same claim as the check
   performed at each use** — so find where a validated result is cached and what can change
   underneath it.
@@ -227,9 +230,11 @@ symptoms:
 - **Observables**: what the machine returns to the attacker at each step, which decides
   whether it can be programmed adaptively or only blind.
 
-When the machine is real but its reach is unclear, name the state the attacker wants —
-control of a particular register, a read of a specific secret, an authentication check that
-returns true — and ask whether the available steps move monotonically toward it. A machine
+When the machine is real but its reach is unclear, use Vanegue's convergence test. Name
+the state the attacker wants — control of a particular register, a read of a specific secret,
+an authentication check that returns true are his three examples — and ask whether the
+available steps move monotonically toward it, in the sense of a distance to that state
+that keeps diminishing. A machine
 whose steps get closer to that state is one that works; one that wanders the weird state
 space without converging is a crash. That distinction separates "this is exploitable" from
 "this is a bug," and it is the honest place to stop when you cannot write the exploit.
@@ -268,7 +273,8 @@ thing to report, rather than assert.
 
 - J. Vanegue. The Weird Machines in Proof-Carrying Code. LangSec / IEEE SPW 2014 — the
   prefix / suffix / non-contiguous-subsequence checklist for interrupted blocks, the
-  transducer-game model that makes the attacker's output tape the program's input tape,
+  transducer-game sketch that makes the attacker's output tape the program's input tape,
+  the distance-to-a-chosen-final-state convergence test with its three example end states,
   the concrete-input-and-stack-symbolic-heap modelling choice, the program proof aliasing
   problem and its Curry-Howard consequence, the CompCert memory-model gap, the
   resource-blindness of first- and higher-order logic, and the definition admitting a
