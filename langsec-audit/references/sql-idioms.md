@@ -138,6 +138,33 @@ the database a least-privileged account per role, and delete any code path that 
 a statement from strings. A sanitizer that "handles" SQL is trying to recognize a
 Turing-complete language and should be replaced rather than improved.
 
+Where parameterization is genuinely unavailable — a reporting tool that must accept query
+shapes, a legacy layer nobody may rewrite — the fallback is the subgrammar construction in
+`format-design.md`, derived from the database's own grammar rather than from a model of
+SQL. Two SQL-specific results make that "rather than" load-bearing.
+
+**Approximating SQL with a finite-state model is unsound, and unsound exactly where
+attackers work.** Validators that widen the set of generated query strings to a regular
+language rest on the assumption, stated by Wassermann and colleagues, that real code does
+not build recursive structures like balanced parentheses. Examining PostgreSQL's bison
+grammar, the TR2011-709 authors found four productions that do. `select_with_parens` and
+`joined_table` carry the parenthesis balancing directly. `common_table_expr` — which can
+precede `SELECT`, `INSERT`, `UPDATE` or `DELETE` — contains `'(' PreparableStmt ')'`, and
+a `PreparableStmt` is itself one of those four statements. And `a_expr` and `c_expr`,
+which recognize unary, binary and arithmetic expressions, are mutually recursive. That
+last one is the finding: **user-supplied input typically lands on the right-hand side of
+an `a_expr`**, so the productions the approximation gets wrong are the ones nearly every
+category of injection targets. A validator built this way can pass an injection test suite
+and still miss attacks aimed at the gap between its model and the real grammar.
+
+**A validator that decodes differently from the database is a parser differential.**
+CVE-2006-2313 and CVE-2006-2314 are the worked case: an encoding-unaware validator —
+assuming ASCII or Latin-1 — accepts a string that a server running a multibyte encoding
+such as UTF-8 or Shift-JIS parses so as to **terminate a string literal early**. Nothing
+about the validator's SQL grammar is wrong; the lexer beneath it disagrees. Check what
+encoding the validation layer assumes, what the connection actually negotiates, and
+whether anything makes the two agree. `differentials.md` has the general treatment.
+
 ## Grep starting points
 
 ```
@@ -160,6 +187,13 @@ grep -rniE 'EMULATE_PREPARES|multiStatements|allowMultiQueries|SET NAMES'
 
 ## Sources
 
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — Section 5.1: the
+  four recursive productions found in PostgreSQL's bison grammar against Wassermann et
+  al.'s assumption that such functions do not occur in practice, `a_expr` as where user
+  input lands, and the CVE-2006-2313 / CVE-2006-2314 multibyte-encoding differential
+  between an encoding-unaware validator and the server. The construction those results
+  argue for is in `format-design.md`.
 - F. D. Momot. Work in Progress: Removing the Vulnerable Webapp — Combining JWT and Stored
   Procedures to Foil SQL Injection. LangSec / IEEE SPW 2025 — the grant diff as a finding
   before any injection, authorization completing before other logic, `SECURITY DEFINER`

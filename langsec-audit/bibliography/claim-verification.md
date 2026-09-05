@@ -433,6 +433,14 @@ wants one editing pass rather than four separate fixes.
     accepted subset out of the CONSUMER'S OWN grammar is the one route past the
     undecidability of containment. format-design.md, sql-idioms.md AND
     filters-and-detectors.md all recommend "recognize a subset you define" WITHOUT IT.
+    **DONE.** format-design.md now carries the construction as its own section, with the
+    footnote-8 alternative-distinguishing trap and the parser-revision coupling cost;
+    sql-idioms.md carries the SQL-specific evidence (the four recursive PostgreSQL
+    productions, the multibyte-encoding CVEs); grammar-classification.md routes to it from
+    the containment parenthesis in the class table; filters-and-detectors.md routes to it
+    with the direction of its own containment made explicit. Reading the construction as a
+    route past undecidable containment is recorded as this skill's framing, not the
+    paper's.
 
 ## From p08 -- independently CONFIRMS the pellet-metaphor misattribution
 

@@ -21,6 +21,13 @@ recursively enumerable: an unrestricted input grammar means malicious input can 
 parser fail to halt — a syntactic denial of service — or perform arbitrary computation
 outright.
 
+The parenthesis in the deterministic context-free row is the one that bites in practice.
+Two implementations at that rung can be shown equivalent, but you cannot decide whether
+one accepts a subset of the other — which is exactly the question a validator sitting in
+front of a consumer poses. There is one way around it, and it works by not asking the
+question: derive the validator's grammar from the consumer's by deleting rules, so
+containment holds by construction. `format-design.md` gives the construction.
+
 Every unambiguous context-free grammar is deterministic. The converse does not hold, so
 this is an implication and not an equivalence — but it is the direction that matters here,
 because its contrapositive is the one you use: a grammar you cannot show unambiguous may

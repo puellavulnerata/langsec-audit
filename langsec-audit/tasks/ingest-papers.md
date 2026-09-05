@@ -84,7 +84,7 @@ Produce a written placement plan and get it reviewed. The rules:
   in the topic file and the specific file gets a one-line pointer.
 - **Watch the size bands.** Format and idiom files run roughly 6–9KB; the three files for
   formats that are themselves large — `asn1-format.md`, `lua-idioms.md`, `pdf-format.md` —
-  run 11–16KB. Topic files run 16–25KB. A format file above its band usually means generic
+  run 11–16KB. Topic files run 16–26KB. A format file above its band usually means generic
   material is trapped in it; a topic file above its band usually means it holds two theses
   and wants splitting, which is how `second-parsers.md` came out of `differentials.md`.
   These bands were widened after the September 2025 ingest took the corpus from 31 papers to

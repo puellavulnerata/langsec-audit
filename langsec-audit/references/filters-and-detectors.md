@@ -245,7 +245,12 @@ well-formed message is dropped, which this file has been asserting only in its f
   cavities, unreferenced elements, and dialect quirks do not survive the round trip. It is
   the strongest recommendation in this file and the most expensive.
 - **Shrink the accepted format subset** so the difference between the filter's language
-  and the consumer's is small enough to enumerate (`format-design.md`).
+  and the consumer's is small enough to enumerate. Note the direction: this file needs the
+  filter to *cover* the consumer, and the cheapest way to get there is to reduce what the
+  consumer will act on rather than to grow the filter. Where the consumer's grammar can be
+  obtained, `format-design.md` gives a construction that derives an enforceable subset
+  from it by deleting rules, which bounds the set the filter has to cover by something you
+  can actually write down.
 - **Share one grammar, or one parser, between filter and consumer**, so divergence
   requires a code change rather than a version drift.
 - **Fail closed**, on parser error, timeout, resource limit, and ambiguous dispatch.

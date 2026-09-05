@@ -266,6 +266,60 @@ constraint rather than an audit finding. And in-band failure sentinels such as `
 `npos` are predictable-failure values: an attacker who can force the failure chooses the
 value the caller then uses.
 
+## Deriving the subset from the consumer's own grammar
+
+"Recognize a subset you define" leaves the hard part unsaid: how you know the subset you
+defined is actually a subset of what the consumer accepts. In general you cannot know.
+Containment is undecidable for the deterministic context-free languages
+(`grammar-classification.md`), so two grammars written independently — yours and the
+consumer's — admit no proof that one accepts a subset of the other.
+
+Dejector, described in Sassaman, Patterson, Bratus, Locasto and Shubina's TR2011-709,
+is the way past this, and it is a construction rather than an argument. Do not write a
+second grammar at all. Start from **the consumer's own grammar** and cut it down:
+
+1. Take the grammar the consumer actually parses with — for the paper's case, PostgreSQL's
+   own lexer and bison grammar, not a model of SQL.
+2. Parse a set of known-good inputs with it.
+3. Delete every production rule those parses never use, and every alternative never taken
+   from the rules that remain. Where `A ::= B | C` appears but the known-good set only
+   ever takes `A ⇒ C`, the subgrammar rule becomes `A ::= C`.
+4. Feed the result to a parser generator and use the recognizer it produces.
+
+Containment then holds by construction, because every rule in the subgrammar is a rule of
+the consumer's grammar. That framing is this skill's; the paper's own claim is the sharper
+and narrower one that the resulting automaton is **exact rather than heuristic or
+approximate**, and that strings it accepts are structurally identical to the known-good
+set. The construction also compares an input against every known-good structure at once,
+rather than one at a time.
+
+One step has a trap the paper puts in a footnote, and an implementation that misses it
+over-accepts. Where a nonterminal with more than one alternative is reachable from more
+than one parent in the known-good parses, its alternatives **must be distinguished per
+context** — split into separate nonterminals — or step 3 keeps an alternative for one
+parent's sake and thereby grants it to the other. This is the whole construction's
+soundness resting on one bookkeeping detail; ask about it directly.
+
+The cost is coupling, and it is real: the validator is tied not just to the consumer's
+product but to its **specific parser revision**. Read that as the price of the guarantee
+rather than as a defect. The alternative approaches the paper surveys all decoupled the
+validator's grammar from the consumer's and thereby gave up the containment they needed —
+SQLGuard used a different parser, CANDID used ANSI SQL plus MySQL extensions, others only
+said "context-free" — and none offered an equivalence proof between their grammar and the
+dialect they were guarding.
+
+Two limits on where this applies. The known-good set has to be genuinely representative,
+since anything absent from it is rejected in production. That is where the difficulty
+moved rather than disappeared: the paper notes that later work focused mostly on obtaining
+this set automatically and on wiring validation into an application, and that each of
+those efforts has flaws preventing it from guaranteeing either correct validation or
+correct application behaviour. Getting the set is the part to scrutinise, not the cutting.
+And the construction assumes the consumer has a grammar you can obtain and run — which is
+why it lands cleanly on SQL and not on a closed-source binary format. `sql-idioms.md`
+carries the SQL-specific evidence. The same technique extends above the context-free
+languages through attribute grammars: the paper does exactly this for PKCS#1, which
+`asn1-format.md` covers.
+
 ## What to recommend
 
 When the audit says a format is too strong, two moves come before the list.
@@ -281,20 +335,25 @@ fixed and too strong to recognize — SQL is the canonical case — the answer i
 validator for the whole language. It is to define the small language this application
 actually accepts, which is usually very simple, and generate a recognizer for *that*. The
 finding is then against any code trying to filter the full language, and the
-recommendation is to replace it rather than improve it.
+recommendation is to replace it rather than improve it. Derive that subset from the
+consumer's own grammar rather than writing a second one — the section above gives the
+construction and the reason.
 
 Then, to weaken a format you do control, in the order that usually pays:
 
 1. Remove the length-value dependency: fixed-width fields, or a framing layer that
-delimits before any interpretation begins. 2. Remove the offsets and cross-references, or
-make them opaque to the recognizer. 3. Fix one canonical encoding per value and reject the
-others — the DER-over-BER move. 4. Bound nesting depth and repetition counts in the
-grammar, not in the code. 5. Turn the extension mechanism into a registry of fixed-length
-enumerated values, so that tolerance stays in the RFC 1122 case. 6. Where a length field
-survives, make it self-delimiting, and tag alternatives with a fixed-width discriminator
-read *before* any length, so that no reader ever resolves a choice by trying a branch.
-`context-sensitivity.md` explains why those two properties are what keep a length-prefixed
-format cheap to recognize, and what is lost without them.
+   delimits before any interpretation begins.
+2. Remove the offsets and cross-references, or make them opaque to the recognizer.
+3. Fix one canonical encoding per value and reject the others — the DER-over-BER move.
+4. Bound nesting depth and repetition counts in the grammar, not in the code.
+5. Turn the extension mechanism into a registry of fixed-length enumerated values, so that
+   tolerance stays in the RFC 1122 case.
+6. Where a length field survives, make it self-delimiting, and tag alternatives with a
+   fixed-width discriminator read *before* any length, so that no reader ever resolves a
+   choice by trying a branch.
+
+`context-sensitivity.md` explains why those last two properties are what keep a
+length-prefixed format cheap to recognize, and what is lost without them.
 
 `grammar-classification.md` covers the classification these recommendations rest on.
 
@@ -322,14 +381,13 @@ format cheap to recognize, and what is lost without them.
   advice, and probability of encapsulation breakage as a fifth code-selection criterion
   beside the four codes are actually chosen on.
 
-- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
-  IEEE Security & Privacy, March/April 2012 — the three patched design rules this file is
-  built on, robust error handling as a recognition question with its "preferably derived
-  from an explicit grammar, or at least checked against one" qualification, recognition
-  rather than provenance as the basis of trust, the RFC 1122 fixed-length tolerance
-  analysis, ambiguity as a property of the protocol rather than of a message, and layer
-  boundaries becoming boundaries of competence — which that paper footnotes to Bratus and
-  Goodspeed.
+- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle. IEEE
+  Security & Privacy, March/April 2012 — the three patched design rules this file is built
+  on, robust error handling as a recognition question with its "preferably derived from an
+  explicit grammar, or at least checked against one" qualification, recognition rather
+  than provenance as the basis of trust, the RFC 1122 fixed-length tolerance analysis,
+  ambiguity as a property of the protocol rather than of a message, and layer boundaries
+  becoming boundaries of competence — which that paper footnotes to Bratus and Goodspeed.
 - T. Goodspeed. Phantom Boundaries and Cross-Layer Illusions in 802.15.4 Digital Radio.
   LangSec / IEEE SPW 2014 — in-band signaling at the PHY, where a damaged preamble or SFD
   lets a receiver latch onto a frame's interior, on 802.15.4 specifically and citing
@@ -340,6 +398,15 @@ format cheap to recognize, and what is lost without them.
 - A. Dabrowski, I. Echizen, E. R. Weippl. Error-Correcting Codes as Source for Decoding
   Ambiguity. LangSec / IEEE SPW 2015 — error-correction parity as ignorable space a second
   message can travel in.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — Section 5.1's
+  Dejector subgrammar construction: cutting unused rules and unused alternatives out of
+  the consumer's own grammar, the per-context alternative-distinguishing requirement in
+  its footnote 8, the exact-rather-than-approximate claim, the coupling to a specific
+  parser revision, and the survey of approaches that decoupled the validator's grammar and
+  lost the guarantee. Reading the construction as a route past undecidable containment is
+  this skill's framing, not the paper's. Dejector is Patterson and Hulton, 2005; the TR is
+  its first peer-reviewed description.
 - RFC 1122 — the enumerated-header-field example of laudable tolerance, and the
   instruction that the robustness principle applies at every layer.
 - RFC 761 — the formulation of accepting a message whose meaning is clear despite a
