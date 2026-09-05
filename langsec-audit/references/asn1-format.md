@@ -30,8 +30,8 @@ certificate, including the Common Name, which is the field the whole system's id
 decision rests on.
 
 The recommendation that follows is in `grammar-classification.md`: compile the module with
-a real ASN.1 compiler rather than hand-rolling a reader. Where that is refused, the audit's
-job is to say what is being accepted in exchange.
+a real ASN.1 compiler rather than hand-rolling a reader. Where that is refused, the
+audit's job is to say what is being accepted in exchange.
 
 ## BER is ambiguous by design; DER is a subset nobody enforces
 
@@ -52,8 +52,8 @@ The constructs that vary:
 - **BOOLEAN**: any non-zero content octet is true in BER; DER requires `0xFF`. So a value
   of `0x01` is true to one reader and non-DER to another.
 - **INTEGER**: non-minimal encodings with redundant leading zero or `0xFF` octets.
-- **SET OF ordering**, unconstrained in BER and required to be sorted in DER, which matters
-  because signatures are computed over the encoded form.
+- **SET OF ordering**, unconstrained in BER and required to be sorted in DER, which
+  matters because signatures are computed over the encoded form.
 - **DEFAULT values**, which DER requires be omitted when equal to the default. A decoder
   must supply them, and two decoders can supply different ones if the module they compiled
   differs.
@@ -97,7 +97,9 @@ Two consequences worth checking by name. A certificate serial number with the hi
 is negative as an INTEGER; implementations that treat it as unsigned disagree about the
 serial, which is the field used for revocation. And a value larger than the platform width
 either truncates, wraps, or raises depending on the language — the Bignum-to-Fixnum case
-that appears in the langsec literature and in Step 3.
+Bratus, Patterson and Shubina name, and which the SPW'15 organizers give in its X.509
+form: a value correctly recognized as a string, then emitted into a narrow integer. See
+Step 3.
 
 ## Strings and identity
 
@@ -135,7 +137,8 @@ an ad hoc padding check gets instead. `grammar-classification.md` has that threa
   `0x01` boolean, unsorted SET OF — fed to a reader that claims DER is a five-minute test
   with a high hit rate.
 - Where two components see the same structure, differential-test them against each other;
-  this is the format that parse-tree differential analysis was invented for.
+  X.509 is where the langsec authors first applied parse-tree differential analysis, and
+  the technique still fits this format better than most.
 - Compile the module. Bound depth, total length, element count, and OID arc count.
 - Never re-encode for verification. Verify over the received octets and carry those octets
   forward if they are needed again.
@@ -144,9 +147,15 @@ an ad hoc padding check gets instead. `grammar-classification.md` has that threa
 
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — PKCS#1 padding
-  proved context-sensitive and given an attribute grammar, and ASN.1 as the format
-  parse-tree differential analysis was built for.
+  proved context-sensitive and given an attribute grammar, and X.509 as the format the
+  authors applied parse-tree differential analysis to. The report does not claim the
+  technique was invented for it.
 - L. Sassaman, M. L. Patterson, S. Bratus, A. Shubina. The Halting Problems of Network
   Stack Insecurity. ;login: 36(6), 2011 — the causal chain from the Kaminsky-Patterson-
   Sassaman work: a context-sensitive format, a specification unsuited to generating a
-  parser, hand-written parsers, and divergent parse trees over X.509 Common Names.
+  parser, hand-written parsers, and divergent parse trees over X.509 Common Names. It
+  gives examples rather than a count.
+- S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. USENIX ;login: 40(4),
+  2015 — the "over 20 ways different SSL/TLS implementations could interpret the same data
+  in the certificate, including the Common Name" figure, reporting Kaminsky, Patterson and
+  Sassaman's PKI Layer Cake; and the bignum-into-a-narrow-integer case.
