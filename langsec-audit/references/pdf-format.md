@@ -233,7 +233,7 @@ signed bytes.
 
 - G. Endignoux, O. Levillain, J.-Y. Migeon. Caradoc: a pragmatic approach to PDF parsing
   and validation. LangSec / IEEE SPW 2016 — the 76% figure and its breakdown,
-  normalize-then- validate, type-by-position, the coverage consequence of a partial type
+  normalize-then-validate, type-by-position, the coverage consequence of a partial type
   model, and the 1,391-of-8,993 benign failure rate. Search-engine corpus, no malware.
 
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF

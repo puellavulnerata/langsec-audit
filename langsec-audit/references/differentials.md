@@ -7,7 +7,6 @@ the validator says "safe" about a document the consumer never sees.
 
 ## Compare parse trees, not verdicts
 
-
 The sharp version of this is the **parse tree differential**, formalized by Sassaman,
 Patterson, Bratus, Locasto, and Shubina in "Security Applications of Formal Language
 Theory" (Dartmouth TR2011-709, later IEEE Systems Journal 2013). Two implementations
@@ -42,7 +41,6 @@ Two consequences for the audit:
 
 ## Differentials have an order
 
-
 TR2011-709 gives the construction a hierarchy, and it tells you where else to look:
 
 - **Zeroth order**: two implementations of the same protocol. Two steps — encode, decode.
@@ -58,14 +56,13 @@ each hop looks correct in isolation. Enumerate the transformation points — pro
 gateways, serialization format changes, encoding conversions, anything that reads one
 language and emits another — and treat each as a differential site in its own right.
 
-Clayton's attack on a national content-filtering system is the illustration: TCP packets
+Clayton's attack on British Telecom's CleanFeed is the illustration: TCP packets
 with a chosen TTL played the filter's redirection behavior against ordinary traffic to
 reveal exactly which addresses were being blocked, using three protocols across three
 parties. Composed systems acquire behaviors that are not present in any component, which
 is the content of the hacker maxim that composition kills.
 
 ## Do not fix a differential with a monitor
-
 
 A recurring proposal when two implementations disagree is to put something in front that
 watches for the bad case. Understand what that costs before recommending it: for the
@@ -83,7 +80,6 @@ see the constraints in `shotgun-parsers.md`.
 
 ## Postel's law is the generator
 
-
 Being liberal in what you accept means each implementation accepts a slightly different
 superset of the specification, which is the definition of a differential-rich ecosystem.
 The principle maximized interoperability at the direct expense of consistent parser
@@ -92,7 +88,6 @@ malformed, that is a finding, and the correct reading of the principle is that a
 and computational complexity in protocols should be discouraged rather than absorbed.
 
 ## Finding them in a specific codebase
-
 
 - Grep the format's magic bytes, tag constants, and field-name string literals across
   the whole tree. Each additional hit is a candidate second parser.
@@ -109,7 +104,6 @@ and computational complexity in protocols should be discouraged rather than abso
   path and which do not.
 
 ## Testing for disagreement
-
 
 Structural findings are stronger than tests, but tests are what convince people:
 
@@ -140,7 +134,6 @@ where those 58,808 yielded none. Budget for the triage, not the fuzzing.
 
 ## Disagreement is also identity
 
-
 Not every differential is an exploit, and the ones that are not still belong in the
 report. Implementations differ in how they answer inputs the specification does not cover,
 and those differences identify them. Analysis of electronic passports from ten countries
@@ -155,7 +148,6 @@ identification is an available answer, and it is the one to give when the disagr
 real but no bypass follows from it.
 
 ## The structural fix
-
 
 One recognizer, producing one canonical in-memory type, from which every other
 representation is derived. Routing decisions, authentication, logging and dispatch all
@@ -173,25 +165,26 @@ the catalogue of places a second parser hides in an ordinary codebase.
 
 ## Sources
 
-- S. Winwood, M. Dodds. Work-in-progress: Input Synthesis for Data-dependent Grammars.
-  LangSec / IEEE SPW 2022 — near-miss negative generation as unsolved, which is why
-  accept-set diffing covers one direction well and the other by hand.
-
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 (later IEEE Systems
-  Journal 7(3), 2013) — the parse tree differential itself, the zeroth- and first-order
-  hierarchy that says where else to look, Clayton's content-filter attack as the
-  higher-order illustration, and why a monitor trades input validation for an undecidable
-  equivalence problem.
-- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
-  IEEE Security & Privacy, March/April 2012 — ambiguity as a property of the protocol
-  rather than of a message, and why robustness cited as a reason to tolerate malformation
-  is a finding.
-- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
-  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — the parse-tree
-  differential argument behind liberal acceptance generating a differential-rich
-  ecosystem, and CleanFeed, which that report attributes to British Telecom.
+  Journal 7(3), 2013) — the parse-tree differential itself and the argument that liberal
+  acceptance generates a differential-rich ecosystem; the zeroth- and first-order
+  hierarchy that says where else to look; Clayton's attack on British Telecom's CleanFeed
+  as the higher-order illustration; and why a monitor trades input validation for an
+  undecidable equivalence problem.
+- W. Woodruff, N. Carroll, S. Peters. Differential Analysis of x86-64 Instruction
+  Decoders. LangSec / IEEE SPW 2021 — the over-, under- and mis-support taxonomy and the
+  length-versus-status split that exposes mis-support; peer consensus as an oracle with
+  its failure demonstrated; and the triage yields, 100 candidates to 3 confirmed bugs
+  against 58,808 to none.
+- L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle. IEEE
+  Security & Privacy, March/April 2012 — ambiguity as a property of the protocol rather
+  than of a message, and why robustness cited as a reason to tolerate malformation is a
+  finding.
 - E. Poll, J. de Ruiter, A. Schubert. Protocol State Machines and Session Languages:
   Specification, Implementation, and Security Flaws. LangSec / IEEE SPW 2015 —
   disagreement as identity: e-passport nationality recovered from abnormal-session
   responses, and state machine inference reproducing the distinguishers.
+- S. Winwood, M. Dodds. Work-in-progress: Input Synthesis for Data-dependent Grammars.
+  LangSec / IEEE SPW 2022 — near-miss negative generation as unsolved, which is why
+  accept-set diffing covers one direction well and the other by hand.

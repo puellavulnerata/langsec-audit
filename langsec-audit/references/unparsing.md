@@ -241,9 +241,9 @@ addresses parsers that repair, and that is how most real XSS survives correct es
 The theorem work models SQL as context-free, which is the right model for a *template* and
 not the right model for a SQL engine — `sql-idioms.md` treats the engine, where the
 language is far stronger, and a report drawing on both must say which object it means. And
-the exact-intersection tooling has been demonstrated at second-scale on real grammars but
-is not something most teams will adopt this quarter; the artifact it needs — the
-written-down template — is worth asking for whether or not they do.
+the exact-intersection tooling runs in seconds on real grammars, but few teams will adopt
+it soon; the artifact it needs — the written-down template — is worth asking for either
+way.
 
 ## Sources
 

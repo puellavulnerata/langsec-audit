@@ -88,7 +88,7 @@ recognizer at the boundary is the only one there is.
 
 **Source review cannot establish a recognizer boundary against a physical adversary.**
 Where the threat model includes fault injection, the instruction stream itself is
-attacker- influenced — and corruption rather than skipping is the realistic model, so
+attacker-influenced — and corruption rather than skipping is the realistic model, so
 countermeasures written against instruction-skipping defend the wrong thing. Say so in
 Scope and stop; this skill reads code, and against that adversary the code is not what
 executes.

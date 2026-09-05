@@ -103,6 +103,30 @@ Two generalisations past radio:
   cannot; the ones that cannot are where the accepted language is wider than anyone's
   model of it.
 
+## When one of the two components is a person
+
+
+Every technique above assumes two programs. One case matters and does not fit: a byte
+string that is both **rendered for a human** and **parsed by a machine** carries a
+differential in which the human is one of the two parsers. Code review, an approval
+screen, an alert, a certificate viewer, a diff in a pull request — in each the reviewer's
+reading is the security-relevant one and it is produced by a renderer nobody audits.
+
+Boucher and Anderson's Trojan Source work is the demonstration, and the perturbations need
+distinct checks rather than one filter: bidirectional overrides that reorder displayed
+text without reordering the token stream, homoglyphs, invisible characters a compiler
+consumes and a font does not draw, and deletion controls. A codebase can be reviewed,
+approved and merged on a reading no compiler shares.
+
+Where a human decision gates a machine action, ask what renders the artifact for that
+human and whether renderer and consumer agree on token boundaries; grep for the character
+classes rather than the attack — bidi controls, zero-width characters, confusable scripts
+in identifiers, comments and literals — and put the review tool in Step 5's inventory. The
+same argument extends the accept-set relation in `filters-and-detectors.md` to text
+classifiers, whose accepted language moves under encoding tricks alone. Their secondary
+finding is worth carrying too: a fix crossing an ownership boundary does not happen unless
+someone is named to make it.
+
 ## Where a second parser hides
 
 
@@ -117,18 +141,16 @@ duplicated headers, whitespace before the colon, obsolete line folding, bare CR.
 place where one party frames messages for another is a candidate.
 
 **Canonicalization gaps.** Validation performed on a decoded form and processing on the
-raw form, or the reverse. Percent-encoding, Unicode normalization and case folding,
-path separators and `..` segments, IDN and homoglyphs, overlong UTF-8. The check and
-the use must operate on the same representation, and the safe direction is: decode
-once, canonically, reject anything non-canonical, then never re-decode.
-
-**Validation on one form, processing on another** — a decoded string checked while the raw
-bytes are used, or the reverse. Hardin and Slind turn this from a smell into an
-obligation: soundness needs `∀ recd. SPEC(recd) ⇔ encode(recd) ∈ L(r)`, so every record
-the specification accepts encodes into the language actually matched and nothing else
-does. Discharging it requires the encoding to be invertible and injective — the two things
-a codebase validating one representation and using another has never checked. Name the two
-representations, then ask what maps between them.
+raw form, or the reverse. Percent-encoding, Unicode normalization and case folding, path
+separators and `..` segments, IDN and homoglyphs, overlong UTF-8. The check and the use
+must operate on the same representation, and the safe direction is: decode once,
+canonically, reject anything non-canonical, then never re-decode. Hardin and Slind turn
+this from a smell into an obligation: soundness needs
+`∀ recd. SPEC(recd) ⇔ encode(recd) ∈ L(r)`, so every record the specification accepts
+encodes into the language actually matched and nothing else does. Discharging it requires
+the encoding to be invertible and injective — the two things a codebase validating one
+representation and using another has never checked. Name the two representations, then ask
+what maps between them.
 
 **Signature or checksum coverage mismatch.** X.509 signed-versus-reencoded TBS
 structures. JWT algorithm confusion and unverified header fields. DER's canonical rules
@@ -194,31 +216,8 @@ defined by the standard at all, so every implementation's recovery is its own di
 verification are reached by different inputs: a scanner that gives up where a renderer
 repairs is a filter with a documented bypass.
 
-## When one of the two components is a person
-
-
-Every technique above assumes two programs. One case matters and does not fit: a byte
-string that is both **rendered for a human** and **parsed by a machine** carries a
-differential in which the human is one of the two parsers. Code review, an approval
-screen, an alert, a certificate viewer, a diff in a pull request — in each the reviewer's
-reading is the security-relevant one and it is produced by a renderer nobody audits.
-
-Boucher and Anderson's Trojan Source work is the demonstration, and the perturbations need
-distinct checks rather than one filter: bidirectional overrides that reorder displayed
-text without reordering the token stream, homoglyphs, invisible characters a compiler
-consumes and a font does not draw, and deletion controls. A codebase can be reviewed,
-approved and merged on a reading no compiler shares.
-
-Where a human decision gates a machine action, ask what renders the artifact for that
-human and whether renderer and consumer agree on token boundaries; grep for the character
-classes rather than the attack — bidi controls, zero-width characters, confusable scripts
-in identifiers, comments and literals — and put the review tool in Step 5's inventory. The
-same argument extends the accept-set relation in `filters-and-detectors.md` to text
-classifiers, whose accepted language moves under encoding tricks alone. Their secondary
-finding is worth carrying too: a fix crossing an ownership boundary does not happen unless
-someone is named to make it.
-
 ## Sources
+
 
 - W. Woodruff, N. Carroll, S. Peters. Differential Analysis of x86-64 Instruction
   Decoders. LangSec / IEEE SPW 2021 — the over-/under-/mis-support taxonomy and the

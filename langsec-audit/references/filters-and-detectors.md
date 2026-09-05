@@ -204,8 +204,11 @@ and the disposition for "no verdict" is a security decision, not an operational 
 ## Parse-validate-regenerate, measured
 
 The recommendation below is the strongest in this file and has been made here without a
-price. Anantharaman and colleagues built it for PDF, and their numbers change how it
-should be phrased.
+price. Note first that `shotgun-parsers.md` argues a front end must reject rather than
+rewrite, on the IE8 evidence. That argument is about editing bytes nobody parsed; what
+follows is regeneration from a validated parse, and that file draws the distinction.
+Anantharaman and colleagues built it for PDF, and their numbers change how it should be
+phrased.
 
 **It only ever touches the files that were already fine.** Between 28% and 32% of randomly
 sampled real-world PDFs fail a specification-following syntax check outright, so about a
