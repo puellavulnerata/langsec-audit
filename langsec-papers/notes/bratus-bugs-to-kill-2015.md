@@ -4,13 +4,13 @@
 
 Bratus, Patterson and Shubina's ;login: article (August 2015, vol. 40 no. 4, pp. 4–10):
 the langsec argument written for practitioners rather than for a workshop. It has no
-study, no corpus and no tool of its own. Its method is an argument in four moves —
-parsers are input-consuming machines and therefore live on the automata ladder; Turing
-and Rice say we cannot decide the properties we want of the top rung; Hoare's
-preconditions and Morris's type theory say what a parser is *for*; therefore keep the
-input language and the recognizer low on the ladder — punctuated by a catalogue of named
-vulnerabilities and format-complexity comparisons used as evidence. Sections are titled,
-not numbered, so citations below name the heading.
+study, no corpus and no tool of its own. Its method is an argument in four moves — parsers
+are input-consuming machines and therefore live on the automata ladder; Turing and Rice
+say we cannot decide the properties we want of the top rung; Hoare's preconditions and
+Morris's type theory say what a parser is *for*; therefore keep the input language and the
+recognizer low on the ladder — punctuated by a catalogue of named vulnerabilities and
+format-complexity comparisons used as evidence. Sections are titled, not numbered, so
+citations below name the heading.
 
 ## Claims and figures
 
@@ -21,8 +21,8 @@ make it carry out any computation at all, as if that code were a virtual machine
 relocation entries its bytecode" (citing Shapiro et al., WOOT 2013); and the x86 MMU,
 whose page-table configuration "can be used to program anything—any Turing-complete
 computation" (citing Bangert et al., "The Page-Fault Weird Machine: Lessons in
-Instruction-less Computation," WOOT 2013). The article's emphasis is that neither needed
-a buffer or integer overflow: "merely well-formed crafted inputs suffice." The slogan
+Instruction-less Computation," WOOT 2013). The article's emphasis is that neither needed a
+buffer or integer overflow: "merely well-formed crafted inputs suffice." The slogan
 follows, in two clauses: "Any sufficiently complex input format is indistinguishable from
 bytecode; the code receiving it is indistinguishable from a virtual machine."
 
@@ -52,9 +52,9 @@ bug**, which is its most reusable contribution:
 
 **"Format Foibles, Protocol Peeves."** The exploiter's syntactic triage: variable-length
 fields over constant-length ones, and "several-length fields that must agree for the
-message to be valid up the ante." The stated mechanism is precondition accumulation —
-"the more context a parser must keep to correctly parse the next element of the message,
-the more likely it is to get it wrong."
+message to be valid up the ante." The stated mechanism is precondition accumulation — "the
+more context a parser must keep to correctly parse the next element of the message, the
+more likely it is to get it wrong."
 
 - IP options: parsing bugs froze or crashed the Raptor (CVE-1999-0905) and Gauntlet
   (CVE-1999-0683) firewalls in the 1990s, resurfaced as CVE-2005-0048, and again as the
@@ -95,8 +95,8 @@ over 11 years to find that bug in Nginx—and if you try looking through Nginx's
 `ngx_http_parse.c` to find where the chunk length is actually parsed, you will see why."
 The stated remedy is parser-combinator style, with Hammer named as the C demonstrator.
 
-**"Can We Verify Our Way Out of This Mess?"** Verification helps "only if we co-design data
-formats and code that parses them," because the parser is what establishes the
+**"Can We Verify Our Way Out of This Mess?"** Verification helps "only if we co-design
+data formats and code that parses them," because the parser is what establishes the
 preconditions the rest of the proof needs; CompCert is the example, verified from the
 abstract syntax tree upward with the parser outside the proof (quoting Koprowski and
 Binsztok).
@@ -115,9 +115,9 @@ solve undecidable problems to create secure programs."
   type is a parser bug even though nothing was malformed. Pairs with the first flavour's
   concrete trigger — an allocation or copy sized from a value that has not been fully
   parsed and consistency-checked.
-- **Parser-as-constructor, with Morris's cost argument for why downstream cannot re-check.**
-  This is the theoretical backing for the "make a type that can only hold valid input"
-  recommendation, and it transfers to any language with a type system.
+- **Parser-as-constructor, with Morris's cost argument for why downstream cannot
+  re-check.** This is the theoretical backing for the "make a type that can only hold
+  valid input" recommendation, and it transfers to any language with a type system.
 - **Both clauses of the bytecode slogan.** The first clause classifies the input; the
   second classifies the *receiver*, which is what turns the slogan into an audit action.
 - **Legibility as a property of hand-written recognizers**, with detection lag as its
@@ -128,9 +128,9 @@ solve undecidable problems to create secure programs."
   as precondition accumulation.
 - **Deployment-level subsetting.** The language a format's consumers actually receive can
   be narrower than the standard permits, because middleboxes converged on a subset. IPv4
-  options is the completed case; IPv6 extension headers the case in progress. The
-  general form — the deployed language is set by the filters in front, not by the
-  standard — is a question worth asking of any format an audit scopes.
+  options is the completed case; IPv6 extension headers the case in progress. The general
+  form — the deployed language is set by the filters in front, not by the standard — is a
+  question worth asking of any format an audit scopes.
 - **Undecidability of parser equivalence above a syntactic complexity threshold** as the
   reason a differential hunt can never conclude.
 - **Verification is worth what the co-design is worth.** Ask of any proof in scope whether
@@ -160,7 +160,8 @@ solve undecidable problems to create secure programs."
   used. This is the article's stated trigger for flavour one.
 - Apply the legibility test to any hand-written automaton: pick a field the format defines
   and try to point at the code that parses it. Failure is a reportable structural finding
-  on its own, ahead of any bug it is hiding, and detection lag is the consequence to state.
+  on its own, ahead of any bug it is hiding, and detection lag is the consequence to
+  state.
 - Rank the input surface before reading it: constant-length fields, then variable-length,
   then sets of length fields constrained to agree. Read in reverse order.
 - Ask what the deployed language is, not just the standard one. Enumerate the firewalls,
@@ -202,20 +203,20 @@ PKI Layer Cake's twenty-plus readings of one certificate as the worked instance.
 
 ### What the skill draws from it
 
-`references/shotgun-parsers.md` is the only file naming it in a `## Sources` block
-(lines 227–229). Four other passages rest on it without naming it.
+`references/shotgun-parsers.md` is the only file naming it in a `## Sources` block (lines
+227–229). Four other passages rest on it without naming it.
 
-- **`shotgun-parsers.md:101–112`**, the "hand-coded automaton whose grammar is not legible"
-  red flag, is this article's Nginx paragraph rebuilt as an audit action, with the 2300
-  lines / 57 switches / 272 case labels, CVE-2013-2028, CVE-2002-3092 and the eleven-year
-  gap. **Supported** against "Building a Secure(r) Parser" in every particular. The tree
-  adds "Detection lag is the cost of an illegible recognizer, so report it as a finding
-  about the code's structure rather than waiting to find the bug it is hiding" — a fair
-  reading of "if the expected valid input is not intelligible from the code, finding bugs
-  in it can take forever," though the phrase "detection lag" is the tree's. `bibliography/
-  resolutions.md` records CVE-2013-2028 and CVE-2002-3092 as unresolved because they are
-  not index rows; both are printed in this article, so the CVE numbers themselves are
-  corpus-attested even if the CVEs are not separate sources.
+- **`shotgun-parsers.md:101–112`**, the "hand-coded automaton whose grammar is not
+  legible" red flag, is this article's Nginx paragraph rebuilt as an audit action, with
+  the 2300 lines / 57 switches / 272 case labels, CVE-2013-2028, CVE-2002-3092 and the
+  eleven-year gap. **Supported** against "Building a Secure(r) Parser" in every
+  particular. The tree adds "Detection lag is the cost of an illegible recognizer, so
+  report it as a finding about the code's structure rather than waiting to find the bug it
+  is hiding" — a fair reading of "if the expected valid input is not intelligible from the
+  code, finding bugs in it can take forever," though the phrase "detection lag" is the
+  tree's. `bibliography/ resolutions.md` records CVE-2013-2028 and CVE-2002-3092 as
+  unresolved because they are not index rows; both are printed in this article, so the CVE
+  numbers themselves are corpus-attested even if the CVEs are not separate sources.
 - **`SKILL.md:153–157`**, Step 3: "A parse can also succeed on well-formed input and
   construct the wrong thing — an unbounded ASN.1 integer landing in a platform-width int,
   a hexadecimal chunk length becoming a negative signed value — which is a parser bug even
@@ -224,19 +225,18 @@ PKI Layer Cake's twenty-plus readings of one certificate as the worked instance.
   not appear in `bibliography/mentions.md`'s SKILL.md table at all. Proposed remedy: no
   wording change, but the passage should be recorded as a draw on this article.
 - **`asn1-format.md:90–100`**, "INTEGER is the canonical wrong-type bug," says outright
-  that "the mismatch is the second flavour of parser bug from Step 3" — so the file already
-  depends on a two-flavour taxonomy whose source is this article and which is stated
-  nowhere in the tree. **Supported**; the taxonomy is worth writing down once, in
+  that "the mismatch is the second flavour of parser bug from Step 3" — so the file
+  already depends on a two-flavour taxonomy whose source is this article and which is
+  stated nowhere in the tree. **Supported**; the taxonomy is worth writing down once, in
   `shotgun-parsers.md` or Step 3, rather than being referred to as an established fact.
 - **`grammar-classification.md:77`**, "the slogan from the ICS talk is that sufficiently
-  complex input becomes indistinguishable from executable byte code," is
-  **misattributed by omission** rather than wrong: the S4x14 deck does carry the first
-  clause, but this article is the published, citable version *and* carries the second
-  clause, which the tree drops. The second clause — "the code receiving it is
-  indistinguishable from a virtual machine" — is the half that maps onto the very next
-  thing that file asks for, classifying the recognizer. Proposed wording: "…is
-  indistinguishable from bytecode, and the code receiving it from a virtual machine," with
-  this article cited beside the deck.
+  complex input becomes indistinguishable from executable byte code," is **misattributed
+  by omission** rather than wrong: the S4x14 deck does carry the first clause, but this
+  article is the published, citable version *and* carries the second clause, which the
+  tree drops. The second clause — "the code receiving it is indistinguishable from a
+  virtual machine" — is the half that maps onto the very next thing that file asks for,
+  classifying the recognizer. Proposed wording: "…is indistinguishable from bytecode, and
+  the code receiving it from a virtual machine," with this article cited beside the deck.
 - **`cbor-format.md:85–86`** and **`asn1-format.md:99`** both use the phrase
   "Bignum-to-Fixnum," which `resolutions.md` marks unresolved with the note "No corpus
   paper uses 'Bignum-to-Fixnum'." **That is now wrong.** This article uses both words in
@@ -269,23 +269,24 @@ Independent of the passages above, and worth flagging for whoever next touches
 ### What the skill does not draw from it, and could
 
 - **Subsetting by deployment.** "Rough consensus of firewalls" — IPv4 options effectively
-  removed from the deployed language by middleboxes, and IPv6 extension headers heading the
-  same way with up to 40% of certain packets dropped — has no home in the tree.
+  removed from the deployed language by middleboxes, and IPv6 extension headers heading
+  the same way with up to 40% of certain packets dropped — has no home in the tree.
   `format-design.md`'s "recognize a subset you define" is the closest, and it treats the
   subset as something the auditor proposes; this article's point is that a subset may
   already exist as deployed policy and can be made explicit at low cost. It is also the
   counterweight to `filters-and-detectors.md`, which treats filters as a liability: here
   the filter fleet is a de facto grammar, and the danger is that nothing wrote it down.
-- **The exploiter's syntactic triage.** Ordering an input surface by variable-length fields
-  and by mutually-constrained length fields is a cheap reading order that nothing in
-  `SKILL.md`'s Step 2 or `format-design.md` currently gives.
+- **The exploiter's syntactic triage.** Ordering an input surface by variable-length
+  fields and by mutually-constrained length fields is a cheap reading order that nothing
+  in `SKILL.md`'s Step 2 or `format-design.md` currently gives.
 - **The verification/co-design point.** `parser-combinators.md` and
   `grammar-classification.md` recommend generated recognizers; neither says that a
   correctness proof over the program is worth nothing if the parser sits outside it, and
   CompCert-verified-from-the-AST is the memorable instance.
 - **Morris's cost argument** for why the rest of the program cannot re-check. `SKILL.md`
   Step 3 asks for "a data type that can only hold valid input"; this is the reason it has
-  to be a type rather than a convention, and it is a 1973 citation rather than an assertion.
+  to be a type rather than a convention, and it is a 1973 citation rather than an
+  assertion.
 - **"Blaming the victim."** The claim that context-sensitive protocols can require solving
   undecidable problems, so a developer failure is a format failure, is the framing
   `reporting.md` needs when a finding lands on someone's code but the fix is the format's.
