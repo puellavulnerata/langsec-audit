@@ -21,11 +21,14 @@ recursively enumerable: an unrestricted input grammar means malicious input can 
 parser fail to halt — a syntactic denial of service — or perform arbitrary computation
 outright.
 
-Unambiguous context-free grammars are exactly the deterministic ones, so ambiguity is
-not a cosmetic defect: it is the thing that pushes a format across the first line.
-Determining whether an arbitrary context-free grammar is unambiguous is itself
-undecidable, which is an argument for writing the grammar in a form whose class you know
-by construction rather than discovering the class of one you already wrote.
+Every unambiguous context-free grammar is deterministic. The converse does not hold, so
+this is an implication and not an equivalence — but it is the direction that matters here,
+because its contrapositive is the one you use: a grammar you cannot show unambiguous may
+be nondeterministic, and nondeterminism is what pushes a format across the first line.
+Ambiguity is therefore not a cosmetic defect. Determining whether an arbitrary
+context-free grammar is unambiguous is itself undecidable, which is an argument for
+writing the grammar in a form whose class you know by construction rather than
+discovering the class of one you already wrote.
 
 Two qualifications on the table, both of which come up in real classification arguments.
 
@@ -73,8 +76,11 @@ attacker computation they did not need to be given; see `weird-machines.md`.
 
 Computational power is privilege. Treat any increase in the input language's strength as
 a grant of privilege to whoever sends the input, and account for it the way you would
-account for any other privilege grant. The corresponding slogan from the ICS talk is
-that sufficiently complex input becomes indistinguishable from executable byte code.
+account for any other privilege grant. The ICS talk puts the first half of this as a
+slogan — sufficiently complex input is indistinguishable from executable byte code — and
+Bratus, Patterson and Shubina supply the half that matters here: the code receiving it is
+indistinguishable from a virtual machine. Classifying the input language without
+classifying the recognizer tells you only half of what the pair is capable of.
 
 ## Vocabulary for the report
 
@@ -177,10 +183,10 @@ end.
 ## Sources
 
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
-  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — unambiguous
-  context-free grammars as exactly the deterministic ones, the W3C Rule of Least Power as
-  the echo of "no stronger than the input language", and PKCS#1 proved context-sensitive
-  and given an attribute grammar.
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — every unambiguous
+  context-free grammar being deterministic, the W3C Rule of Least Power as the echo of "no
+  stronger than the input language", and PKCS#1 proved context-sensitive and given an
+  attribute grammar.
 - N. M. Grosch, J. Koenig, S. Lucks. Taming the Length Field in Binary Data: Calc-Regular
   Languages. LangSec / IEEE SPW 2017 — length-prefixed formats as provably not
   context-free yet still linear-time recognizable, which is why a class is a worst case
@@ -191,6 +197,10 @@ end.
 - D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
   & Potential Applications for ICS. S4x14, 2013 — sufficiently complex input becoming
   indistinguishable from executable byte code.
+- S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. USENIX ;login: 40(4),
+  2015 — the second half of that slogan, that the code receiving such input is
+  indistinguishable from a virtual machine, which is why the recognizer is classified
+  alongside the language.
 - S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
   ICS. LangSec / IEEE SPW 2016 — Hammer as a vehicle built for writing the grammar down.
 - G. Couprie. Nom, a Byte Oriented, Streaming, Zero Copy, Parser Combinators Library in

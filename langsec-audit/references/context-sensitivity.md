@@ -7,7 +7,8 @@ why it is where the bodies are.
 ## The informal tests
 
 Formal-language vocabulary is not needed to run this check. Three questions, in
-increasing order of usefulness:
+increasing order of usefulness. The first two are Highfill, Bratus and Patterson's; the
+third is this skill's, and it is the one to reach for first:
 
 1. **Do you need additional information to determine a field's value or meaning?** If
    yes, the format is context-dependent at that field.
@@ -39,11 +40,21 @@ that many bytes, a terminator — is not context-free, and the proof generalizes
 any digit ordering, and to count prefixes as well as byte lengths. Length prefixing is not
 a decoration on a context-free format. It leaves the class.
 
+The proof needs the length to be unbounded, and the authors say so: bound the field and the
+language is finite, hence trivially context-free and possibly regular. That is not the
+escape it looks like — `grammar-classification.md` sets out why a bound rarely lowers the
+class *usefully* — and the same paper's own answer is that a bounded length-prefix format
+is still better parsed as though the bound were not there, for the same reason nobody
+builds a finite automaton for arithmetic expressions with at most N bracket pairs.
+
 The useful part is what follows. The same paper shows these languages are recognized by a
 finite automaton with a few **accumulators**: registers loaded with a value read from the
-input, decremented once per byte consumed, and required to be zero at acceptance.
-Recognition is linear time in constant extra space. So "context-sensitive" is not by itself
-a verdict of intractability, and an audit that reports one should not go on to report that
+input, decremented once per byte consumed, and required to be zero at acceptance. Such a
+recognizer makes one pass and carries only its counters, so the cost is the input length
+plus the width of the accumulators — the paper proves no complexity bound itself, and note
+that an unbounded accumulator makes the state space infinite, so "finite automaton" is
+doing work only once the field width is fixed. So "context-sensitive" is not by itself a
+verdict of intractability, and an audit that reports one should not go on to report that
 the format is beyond recognition. The class these formats occupy is orthogonal to the
 Chomsky ladder rather than above it: netstrings are counter-recognizable and not
 context-free, matched mixed brackets are deterministic context-free and not
@@ -69,9 +80,14 @@ Three conditions the cheap recognizer depends on, each a concrete check:
 - **Alternatives must be tagged.** These languages are closed under concatenation but **not
   under union**, so the union of two formats that are each easy to recognize is not
   necessarily easy. A choice between two length-prefixed constructs that the reader resolves
-  by trying one and backtracking has left the cheap class. MessagePack stays inside it by
-  giving `str16`, `str32` and `array16` distinct leading type bytes, so the alternation is
-  decided by one byte before any length is read. An alternation resolved by trial parsing, or
+  by trying one and backtracking has left the cheap class. The property to look for is that
+  the alternation is decided before any length is read: MessagePack gives `str16`, `str32`
+  and `array16` distinct leading type bytes, so one byte settles the branch. Grosch, Koenig
+  and Lucks use exactly that construction to mark the edge of their own formalism — an array
+  of either string type falls outside their calc-regular definition, which forbids union in
+  a restricted production, and they name it as a case a relaxed definition ought to admit
+  rather than as a defect in the format. So a tagged alternation is the shape to want even
+  where the class result does not yet reach it. An alternation resolved by trial parsing, or
   by reading ahead past a length field to see which branch fits, is the finding.
 - **Nesting is a separate power.** Unbounded nesting is not in the class — mixed brackets are
   the counterexample — so a format with both length prefixes and unbounded nesting needs a
@@ -144,8 +160,11 @@ parser terminated. All three are legal under ISO 32000-1 (7.3.8.2, 7.3.10, 7.5.8
 - two cross-reference tables whose `/Prev` fields point at each other — the mechanism that
   exists so that incremental updates can chain back to older tables.
 
-One file containing all three hung every PDF reader they tested. Note what that is not: not
-a memory-safety bug, not a violation of the specification, and not something a mutational
+One file containing all three hung every PDF reader they tested in 2014 — a footnote in
+their own report adds that some, Acrobat Reader among them, have since been fixed, so treat
+the result as a statement about what the format permits rather than as a current survey of
+readers. Note what that is not: not a memory-safety bug, not a violation of the
+specification, and not something a mutational
 fuzzer working from valid files is likely to reach, since the construct is structurally
 well-formed and semantically empty. The format admits a document with no meaning, and the
 only reason that is a hang rather than a misparse is that there is nothing to misparse it
@@ -210,9 +229,10 @@ design choice; it is a commitment to a class of bug that testing does not elimin
 
 - N. M. Grosch, J. Koenig, S. Lucks. Taming the Length Field in Binary Data: Calc-Regular
   Languages. LangSec / IEEE SPW 2017 — the pumping-lemma proof that netstrings are not
-  context-free, the accumulator automaton that recognizes them in linear time, the three
-  conditions that keep the cheap recognizer available, non-closure under union, and the
-  leading-zeros defect in the canonical netstrings implementation.
+  context-free, the accumulator automaton that recognizes them, the finiteness of any
+  bounded-length variant, the three conditions that keep the cheap recognizer available,
+  non-closure under union, and the leading-zeros defect in the canonical netstrings
+  implementation.
 - S. Bratus, M. L. Patterson. Shotgun Parsers in the Cross-Hairs. BruCON 2012 — the BIND
   8.2 NXT case, the OpenBSD mbuf analysis, and "the more context you need, the worse your
   position."
@@ -221,8 +241,9 @@ design choice; it is a commitment to a class of bug that testing does not elimin
   PDF, found by failing to prove termination, and the 500-line cost of proving the
   visited-set fix correct.
 - D. Highfill, S. Bratus, M. Patterson. Taken Out of Context: Language Theoretic Security
-  & Potential Applications for ICS. S4x14, 2013 — the three informal context-dependency
-  tests, and the length-value graveyard of empires.
+  & Potential Applications for ICS. S4x14, 2013 — the first two informal
+  context-dependency tests, and the length-value graveyard of empires. The third test,
+  element-local validity, is this skill's own.
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — that a grammar in
   which one element's value influences another part of the string is at least
