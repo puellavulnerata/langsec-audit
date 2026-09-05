@@ -109,19 +109,18 @@ Load-bearing claims worth full-text verification, in priority order. Not acted o
    normalization, so the claim stands and is now cited. It is a different work from the
    "Underwood and Laib" chunk-based paper cited by `grosch-length-fields-2017`, which is
    what made it look like a conflation.
-2. **`grammar-inference.md:73–76`** — "compressed generatively to 0.564 bits per character
-   where the character-frequency baseline is 3.76." `curley-posthoc-inference-2016` states
-   a baseline of "6.6724 bits per character, assuming each character is seen uniformly at
-   random", which is the *uniform* baseline, not the character-frequency one. The 95% /
-   99.7% / 99% accuracies want checking against the same tables.
-3. **`grammar-inference.md:198–204`** — the 62.5% / 73.7% figures match
-   `aldous-taint-tracking-2016` exactly ("no information flows in 190 (62.5%) of the 304
-   source/sink pairs in Filterize"). What is unchecked is "on their largest analysed
-   application": the paper names Filterize, not a size ranking.
-4. **`peg-packrat.md:150–152`** — "Ford measured 301 and 695 bytes of live heap per byte of
-   input for two Java parsers." The ICFP paper attributes these to "the fully monadic
-   parser" and "the hybrid parser" — two implementations *of* a Java grammar, not two Java
-   parsers. Probably a wording slip rather than a wrong number.
+2. ~~**`grammar-inference.md:73–76`**, the two baselines.~~ **Closed by the ingest re-read.**
+   The paper carries both: 3.7611 is the character-frequency baseline and 6.6724 the
+   uniform one, and the file uses each correctly. No change needed.
+3. ~~**`grammar-inference.md:198–204`**, "on their largest analysed application".~~
+   **Confirmed wrong and fixed.** The figures are right; the qualifier inverted the paper's
+   own reason for the number existing. Its §4.1 says Filterize was chosen for having the
+   *fewest* sources and sinks, hand-verification being impossible elsewhere.
+4. ~~**`peg-packrat.md:150–152`**, "two Java parsers".~~ **Confirmed and fixed.** The ICFP
+   paper attributes 695 to the fully monadic parser and 301 to the hybrid using direct
+   pattern matching for lexical analysis — two variants of one parser over 60 Cryptix
+   files. A wording slip, not a wrong number, and now corrected in the file along with
+   Ford's own note that both grew fairly linearly in practice.
 5. **`format-design.md:100–108`** — whether `goodspeed-phantom-boundaries-2014` actually
    endorses ICBLBC as defeating "classical packet-in-packet and the misalignment variant
    together." (An earlier reading of the paper's footnote as contradicting this was wrong:

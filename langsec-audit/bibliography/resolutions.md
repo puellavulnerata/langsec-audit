@@ -36,9 +36,9 @@ unresolved**, pending a decision on whether that category joins the index too.
 | line | outcome | id | justification |
 |---|---|---|---|
 | 21–22 | resolved | `sassaman-halting-problems-2011` | Contains the causal chain verbatim: "Kaminsky, Patterson, and Sassaman observed that ASN.1 requires a context-sensitive parser, but the specification … is not written in a way conducive to implementing a parser generator, causing ASN.1 parsers to be handwritten." Not present in `langsec-tr`. |
-| 27–30 | ambiguous | `sassaman-halting-problems-2011`, `bratus-exploit-programming-2011` | Both cite PKI Layer Cake; the former describes the X.509 examination, neither states the "over twenty" count on any page grep reached. |
-| 99–100 | unresolved | — | No corpus paper uses "Bignum-to-Fixnum". |
-| 113–116 | unresolved | — | The null-prefix attack appears in no corpus paper's text. |
+| 27–30 | resolved | `bratus-bugs-to-kill-2015` | Re-checked: that article states it verbatim — "the 'PKI Layer Cake' effort revealed over 20 ways that different SSL/TLS implementations could interpret the same data in the certificate—including the Common Name!" Neither of the two papers previously listed gives a count. |
+| 99–100 | resolved | `sassaman-halting-problems-2011` | Re-checked: the article uses both words in one sentence — "the syntactically correctly encoded Bignum unbounded integer, the parser creates a bounded platform-default Fixnum". The earlier search failed on the hyphenated coinage rather than on the words. `langsec-opening-words-2015` states the same case in its X.509 form. |
+| 113–116 | resolved | `sassaman-halting-problems-2011` | Re-checked: item 2 of that article's X.509 list, under the name "Null terminators in the middle of an X.509 Name", with the `www.bank.com\0.badguy.com` example. The earlier search looked for "null prefix". |
 | 127–129 | resolved | `sassaman-langsec-tr-2011` | `grammar-classification.md:166` names TR2011-709 for the same PKCS#1 attribute-grammar result. |
 | 138 | resolved | `sassaman-langsec-tr-2011` | Parse-tree differential analysis is the TR's construction. |
 
@@ -108,7 +108,7 @@ unresolved**, pending a decision on whether that category joins the index too.
 |---|---|---|---|
 | 11–20 | resolved | `sassaman-postel-patch-2012` | The mention names Sassaman, Patterson, Bratus and 2012, and the paper is the patch. |
 | 32–37 | resolved | `rfc-1122` | The enumerated-header-field example of laudable tolerance is that document's own. |
-| 57–59 | unresolved | — | No corpus paper reaches `WITH RECURSIVE`. |
+| 57–59 | resolved | `sassaman-halting-problems-2011` | Re-checked: "SQL was context-free until the introduction of the WITH RECURSIVE clause, at which point it became Turing-complete". The phrase is hyphenated across a line break in the PDF's text layer, which defeated a fixed-string search. |
 | 72–80 | resolved | `goodspeed-phantom-boundaries-2014` | The SFD/preamble latch at the PHY is the paper's mechanism. |
 | 100–108 | resolved | `goodspeed-phantom-boundaries-2014` | Ossmann and Spill's "Unambiguous Encapsulation — Separating Data and Signaling" is reference [6] of this paper; it is the only route by which the corpus carries the ICBLBC remedy. |
 | 110–119 | resolved | `dabrowski-ecc-ambiguity-2015` | Parity as carrying capacity is that paper's mechanism. |
@@ -287,8 +287,8 @@ unresolved**, pending a decision on whether that category joins the index too.
 | line | outcome | id | justification |
 |---|---|---|---|
 | 8–10 | resolved | `bratus-shotgun-parsers-2012` | Slide 2 of the deck: "'Shotgun parser', the deadliest of patterns / Input data checking, handling interspersed with processing logic". The "follow-on work with Hirsch" has no corpus source. |
-| 14–17 | ambiguous | `bratus-shotgun-parsers-2012`, `highfill-taken-out-of-context-2013` | The pellet-spread metaphor is on both decks; the ICS deck has "Have a dense-enough collection of checks, and you are likely to hit most things (although the attacker only has to find one miss!)". |
-| 19–28 | ambiguous | `bratus-shotgun-parsers-2012`, `highfill-taken-out-of-context-2013` | Same; the ICS deck has "Fuzzing tends to find the white space between the individual pellet marks / is the (semi-random) inverse of defining valid input". |
+| 14–17 | resolved | `highfill-taken-out-of-context-2013` | Corrected: the metaphor is on the ICS deck — "Have a dense-enough collection of checks, and you are likely to hit most things (although the attacker only has to find one miss!)" — and the words *pellet*, *spread* and *white space* do not occur in the BruCON deck's text layer at all. That deck is heavily image-based (102 embedded images), so absence from its text layer is weaker evidence than usual; rendered pages were checked as well. The earlier justification, "on both decks", was wrong. |
+| 19–28 | resolved | `highfill-taken-out-of-context-2013` | Same correction; the ICS deck has "Fuzzing tends to find the white space between the individual pellet marks / is the (semi-random) inverse of defining valid input", and the BruCON deck does not. |
 | 32–36 | ambiguous | `bratus-shotgun-parsers-2012`, `highfill-taken-out-of-context-2013` | The recognizer/processor decomposition is on both. |
 | 58–60 | ambiguous | `bratus-shotgun-parsers-2012`, `highfill-taken-out-of-context-2013` | Both decks list "OpenSSH 3.3 Pre-auth". |
 | 68–79 | resolved | `bratus-shotgun-parsers-2012` | The mention names "the BruCON material". |
