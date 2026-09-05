@@ -216,7 +216,7 @@ grammar class, though the paper does not put it that way.
   authors' opinion drawn from a compilation-rate correlation. It optimizes a DDL for
   generability, which is not the property a DDL exists to provide, and the paper offers no
   evidence that a YAML-syntax DDL yields more *correct* descriptions — Kaitai Struct is
-  YAML and still produced 5 correct GIF and 15 correct ARP descriptions out of 140.
+  YAML and still produced only 20 correct descriptions out of 140.
 
 ## Existing coverage
 
