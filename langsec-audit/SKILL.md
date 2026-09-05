@@ -66,17 +66,37 @@ function, one subsystem, or a whole tree; and whether the input is a single arti
 an ongoing interaction. If acceptability depends on what came before, there is a session
 language as well as a message language, and both are in scope.
 
-Fix one more thing before reading code: whether this is meant to be a validator or a parser.
-A validator produces a result only for conforming input and fails otherwise; a parser must
-efficiently produce the right result for conforming input and, in practice, accepts a cloud
-of non-conforming input around it. Most production code is the second. "This rejects inputs
-the specification permits" and "this accepts inputs the specification forbids" are different
-findings with different fixes, so say which one you are reporting against.
+Fix one more thing before reading code: whether this is meant to be a validator or a
+parser. A validator produces a result only for conforming input and fails otherwise; a
+parser must efficiently produce the right result for conforming input and, in practice,
+accepts a cloud of non-conforming input around it. Most production code is the second.
+"This rejects inputs the specification permits" and "this accepts inputs the specification
+forbids" are different findings with different fixes, so say which one you are reporting
+against.
+
+Two scope statements worth making explicitly, because both bound what this skill can
+conclude and neither is a finding.
+
+**A model is an attacker-influenced byte source with no failure mode.** Where the code
+calls a language model and parses what comes back, that is input handling:
+`JSON.parse(completion)` is a parser over attacker-influenced bytes, and a tool-call
+argument is a message in a language somebody has to have written down. No new machinery is
+needed — Step 1's no-failure-mode stage, Step 7's no-validated-type,
+`context-sensitivity.md` for cross-field schema constraints and the SQL and shell sinks
+all apply unchanged. What is different is that nothing upstream can reject, so the
+recognizer at the boundary is the only one there is.
+
+**Source review cannot establish a recognizer boundary against a physical adversary.**
+Where the threat model includes fault injection, the instruction stream itself is
+attacker- influenced — and corruption rather than skipping is the realistic model, so
+countermeasures written against instruction-skipping defend the wrong thing. Say so in
+Scope and stop; this skill reads code, and against that adversary the code is not what
+executes.
 
 If the code does not consume the input but decides whether something else may — a scanner,
-an ingest gate, an IDS, a sanitizer — read `filters-and-detectors.md`. The requirement there
-is a relation between the filter's accepted language and the consumer's, not a property of
-either one alone.
+an ingest gate, an IDS, a sanitizer — read `filters-and-detectors.md`. The requirement
+there is a relation between the filter's accepted language and the consumer's, not a
+property of either one alone.
 
 For a whole tree, enumerate candidate parse sites and present the inventory before going
 deep. Auditing whichever file you opened first, without saying so, produces a report that
@@ -103,36 +123,37 @@ For each attacker-controlled input:
 
 If a format has no written grammar, that is finding #1, ahead of anything in the code: the
 accepted language is whatever the code happens to accept, which nobody has enumerated and
-which changes with every patch. Read `grammar-inference.md` before recommending that anyone
-recover one from the code, from traffic, or from a fuzzing corpus; the three give different
-artifacts and support different claims.
+which changes with every patch. Read `grammar-inference.md` before recommending that
+anyone recover one from the code, from traffic, or from a fuzzing corpus; the three give
+different artifacts and support different claims.
 
-Expect parsers all the way down. A protocol usually stacks several — framing, transport, an
-application data unit, object headers inside it — each with its own language and recognizer.
-Enumerate the stack rather than naming "the parser": every layer boundary is where one
-layer's assumptions about another's output go unstated, and those are the assumptions worth
-writing down. Wherever a layer separates signaling from data by a delimiter, magic value, or
-in-band marker, ask whether payload bytes can produce that marker; if they can, that
-recognizer will sometimes read data as signaling (`format-design.md`).
+Expect parsers all the way down. A protocol usually stacks several — framing, transport,
+an application data unit, object headers inside it — each with its own language and
+recognizer. Enumerate the stack rather than naming "the parser": every layer boundary is
+where one layer's assumptions about another's output go unstated, and those are the
+assumptions worth writing down. Wherever a layer separates signaling from data by a
+delimiter, magic value, or in-band marker, ask whether payload bytes can produce that
+marker; if they can, that recognizer will sometimes read data as signaling
+(`format-design.md`).
 
 Stacking is not the only shape. Where one stage's output decides *where and how* the next
 one parses — an offset table, a directory, a length or a version read out of band — the
 stages form a chain rather than a stack, and every later stage inherits every earlier
 error. A mis-aimed parse does not yield a malformed object for validation to catch; it
-yields a well-formed object the document does not contain. Any format with random access or
-file offsets has this property, and `trust-chains.md` is where the shape, its two common
-implementation forms, and the coverage measurement that exposes it are worked through.
+yields a well-formed object the document does not contain. Any format with random access
+or file offsets has this property, and `trust-chains.md` is where the shape, its two
+common implementation forms, and the coverage measurement that exposes it are worked
+through.
 
 ## Step 2 — Classify each input language
 
 Place each format on the Chomsky ladder and justify the placement in one sentence. Read
 `grammar-classification.md` for the ladder, its decidability consequences, and the red
 flags that push a format upward; `context-sensitivity.md` whenever length fields, offsets,
-or any cross-element relationship are present, which is almost always;
-`format-design.md` if the project controls the format or the request is to change it
-rather than audit it; and `<format>-format.md` for each format in the stack — `json`,
-`xml`, `yaml`, `asn1`, `protobuf`, `cbor`, `multipart`, `zip`, `pdf`. The stack usually has
-more than one.
+or any cross-element relationship are present, which is almost always; `format-design.md`
+if the project controls the format or the request is to change it rather than audit it;
+and `<format>-format.md` for each format in the stack — `json`, `xml`, `yaml`, `asn1`,
+`protobuf`, `cbor`, `multipart`, `zip`, `pdf`. The stack usually has more than one.
 
 The sharpest informal test, and the one to apply first, is whether each element can be
 validated on its own; a "no" means every element-local check in the code is incomplete
@@ -185,13 +206,13 @@ Where the code streams and the format does not permit it, the finding is against
 and the fix is buffering the whole input or weakening the format.
 
 Scattered validation is the shotgun-parser pattern; read `shotgun-parsers.md`. Two things
-to bring back: "there is no recognizer boundary" beats a list of the checks missing at each
-site, and the pattern is often a symptom of a format that admits no clean recognizer, so
-return to Step 2 before recommending a refactor. Read `parser-combinators.md` before
-recommending a generated or combinator-based recognizer, and when auditing one that exists;
-read `verified-parsers.md` as well wherever the recognizer was generated from a grammar or
-anyone claims it is verified, because that claim names a perimeter and the perimeter is
-where the findings are.
+to bring back: "there is no recognizer boundary" beats a list of the checks missing at
+each site, and the pattern is often a symptom of a format that admits no clean recognizer,
+so return to Step 2 before recommending a refactor. Read `parser-combinators.md` before
+recommending a generated or combinator-based recognizer, and when auditing one that
+exists; read `verified-parsers.md` as well wherever the recognizer was generated from a
+grammar or anyone claims it is verified, because that claim names a perimeter and the
+perimeter is where the findings are.
 
 ## Step 4 — The session language
 
@@ -203,8 +224,9 @@ sequences: the session must be recognized before the message is acted on. Read
   grammar and no state machine. If there is none, say so — it is the session-level
   equivalent of a format with no grammar.
 - **Where does the state machine live in the code?** An explicit automaton, a dispatch
-  table reinstalled per phase, the program counter, a scatter of boolean flags, or nowhere.
-  The last three are shotgun parsing at the session level; report them in those terms.
+  table reinstalled per phase, the program counter, a scatter of boolean flags, or
+  nowhere. The last three are shotgun parsing at the session level; report them in those
+  terms.
 - **What happens for every message in every state?** Implementations are input-enabled
   whether or not anyone designed for it: in each state, every message type can arrive.
   Build that matrix. The cells the specification does not cover are where the flaws are,
@@ -281,9 +303,9 @@ Three failures recur in every language; each idiom file names its local spelling
 
 ## The report
 
-Read `reporting.md` before writing up: it has the required structure, the finding template,
-and the calibration rules for what belongs in a finding and what does not. Skim it early on
-a long audit so findings get framed right the first time.
+Read `reporting.md` before writing up: it has the required structure, the finding
+template, and the calibration rules for what belongs in a finding and what does not. Skim
+it early on a long audit so findings get framed right the first time.
 
 ## Sources
 

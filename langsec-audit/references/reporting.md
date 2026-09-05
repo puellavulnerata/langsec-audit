@@ -22,14 +22,12 @@ Where it is, or that there isn't one. Note any streaming that the format doesn't
 Where the state machine lives, or that it doesn't exist. Omit this section only when
 the input is a single artifact with no history.
 
-## Findings
-### F1: <title>   [structural | session | differential | weird-machine | implementation]
-- Rule violated: minimal power / full recognition before processing / composition agreement
-- Location:
-- Reachable input: the byte string, or the message sequence, that gets there
-- Consequence: what an attacker gets, computes, or makes two parties disagree about
-- Structural fix: what removes the class
-- Local fix: what stops this instance
+## Findings ### F1: <title>   [structural | session | differential | weird-machine |
+implementation] - Rule violated: minimal power / full recognition before processing /
+composition agreement - Location: - Reachable input: the byte string, or the message
+sequence, that gets there - Consequence: what an attacker gets, computes, or makes two
+parties disagree about - Structural fix: what removes the class - Local fix: what stops
+this instance
 
 ## Checked and found sound
 ## Open questions
@@ -39,6 +37,33 @@ The "checked and found sound" section is not filler. Without it a reader cannot 
 difference between a clean subsystem and one nobody looked at. It is also an *absence*
 claim, so say what backs it — see the approximation-direction section of
 `grammar-inference.md` for which tools can support one and which cannot.
+
+## Bounding a claim about a filter
+
+Rule 3 says agreement can only be tested for. Where the component is a filter and the
+claim is about an invariant it maintains, that testing has a **budget**, which is more
+than the rule alone gives you.
+
+Lintilhac, Ackerman and Cybenko's framing: treat the claimed invariant as a property to be
+tested, fix a tolerance ε and a confidence 1−δ, and the number of queries needed follows.
+Monotonicity under addition is the invariant to demand of a gate — adding content should
+not turn a rejection into an acceptance — and **its negation is precisely the evasion
+primitive**, so the property is not arbitrary.
+
+Two asymmetries to carry into the wording of any such claim:
+
+- **Accept and reject are not symmetric.** A passing test bounds the distance from the
+  property with confidence 1−δ. A failing test tells you a counterexample exists and
+  nothing about how far off the system is.
+- **A mutation fuzzer is a property tester with an unstated seed distribution.** Its
+  seed-corpus redundancy sets a floor on any claim drawn from it — where redundancy
+  exceeds the tolerance you are testing for, the campaign cannot establish the property no
+  matter how long it runs.
+
+And state where the guarantee stops. In their own work the property was tested over a
+feature vector rather than over the file, so the claim ends at the feature extractor —
+which is itself an unaudited parser. Any report using this framing should name the
+artifact the property was actually tested over.
 
 ## Calibration
 
@@ -61,3 +86,16 @@ claim, so say what backs it — see the approximation-direction section of
   "memory-safe," "generated from a grammar" and "provably linear" each close one question
   and leave the others open; `weird-machines.md` has the argument and
   `peg-packrat.md` the specific case of linear time versus decidable agreement.
+
+## Sources
+
+- P. Lintilhac, J. Ackerman, G. Cybenko. Research Report: Testing and Evaluating
+  Artificial Intelligence Applications. LangSec / IEEE SPW 2024 — property testing as a
+  budget for a claimed filter invariant, monotonicity as the invariant to demand and its
+  negation as the evasion primitive, the accept/reject asymmetry, and seed-corpus
+  redundancy as a floor. Their classifier was constructed monotonic, so the method's
+  behaviour on a failing system is untested.
+- R. Branco, K. Hu, H. Kawakami, K. Sun. A Mathematical Modeling of Exploitations and
+  Mitigation Techniques Using Set Theory. LangSec / IEEE SPW 2018 — the five property axes
+  (address, content, operation, repetition, timing) as a refinement of a primitive
+  description. Their own deck concedes the axes do not model partial control.
