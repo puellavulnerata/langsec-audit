@@ -39,7 +39,7 @@ page-tree leaf satisfies the requirement if the key is defined on the object *or
 ancestor of it* in the page tree. DISV expresses this as an inherited boolean attribute
 per key, initialized at the root by `iskeydefined`, propagated to each child as the
 disjunction of the parent's attribute with `iskeydefined` on the child, and asserted
-`True` at every leaf. The whole specification is 24 lines.
+`True` at every leaf. The whole specification is Fig. 3, 32 lines by the deck's tally.
 
 **Architecture (Section III, Fig. 1).** Front ends exist for HTML and SVG; for PDF the
 front end is a parser generated from a DaeDaLus definition, DaeDaLus being a format
@@ -257,6 +257,6 @@ expressiveness across formats, not coverage of any one.
   an object graph — required fields, referent types, prohibited cycles — are a separate
   stage.
 - `filters-and-detectors.md` supplies the relation an external validator has to obey.
-- `xml-format.md` covers XML's own cyclic-reference and entity problems; nothing in the
-  tree covers SVG or HTML as formats, and this paper is not enough on its own to justify a
-  file for either.
+- `xml-format.md` covers XML's entity-expansion and external-entity problems, not the
+  reference-graph properties this paper is about; nothing in the tree covers SVG or HTML
+  as formats, and this paper is not enough on its own to justify a file for either.

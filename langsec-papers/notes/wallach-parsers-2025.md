@@ -134,24 +134,20 @@ observations from one instructor over five years with no measurement attached.
 
 - On any telecom or ICS core: count message types and, where a message type has variants,
   count variants, before reading code. Then say which of the resulting cells the
-  specification covers.
-- Where a format uses unordered TLV sets or a `CHOICE`/union discriminator, state that
-  element-local validation is incomplete by construction and go looking for where the
-  cross-element check lives.
-- Grep for `memcpy`, `memmove` and their equivalents taking a length read out of a
-  sub-field, and check the length against the bytes remaining in the enclosing element,
-  not against the buffer. This was the single stated root cause of 37 of 42 bugs in a real
-  4G/5G core.
-- Grep for `assert`, `ogs_assert` and equivalents in protocol message handlers and ask,
-  for each, whether it is reachable by message ordering. If it is, it is a session-language
-  finding and a remote crash, not a debugging aid.
-- Where a DDL or machine-readable format description exists, ask whether the toolchain can
-  emit test inputs from it, and whether anyone is using that rather than hand-written
-  vectors.
-- Where an image, document or printing pipeline handles embedded ICC profiles, treat the
-  profile as its own format with its own tag table of offsets and lengths. Android was
-  bricked by one in 2020.
-- Do not cite the "80% of CVEs" figure. The deck hedges it and gives no source.
+  specification covers. - Where a format uses unordered TLV sets or a `CHOICE`/union
+  discriminator, state that element-local validation is incomplete by construction and go
+  looking for where the cross-element check lives. - Grep for `memcpy`, `memmove` and
+  their equivalents taking a length read out of a sub-field, and check the length against
+  the bytes remaining in the enclosing element, not against the buffer. This was the
+  single stated root cause of 37 of 42 bugs in a real 4G/5G core. - Grep for `assert`,
+  `ogs_assert` and equivalents in protocol message handlers and ask, for each, whether it
+  is reachable by message ordering. If it is, it is a session-language finding and a
+  remote crash, not a debugging aid. - Where a DDL or machine-readable format description
+  exists, ask whether the toolchain can emit test inputs from it, and whether anyone is
+  using that rather than hand-written vectors. - Where an image, document or printing
+  pipeline handles embedded ICC profiles, treat the profile as its own format with its own
+  tag table of offsets and lengths. Android was bricked by one in 2020. - Do not cite the
+  "80% of CVEs" figure. The deck hedges it and gives no source.
 
 ## Rules
 
@@ -166,26 +162,24 @@ polyglot detection.
 
 - This is a program-manager survey deck. It reports other people's results without
   methodology, and the 5G work is entirely unattributed — no authors, no venue, no paper.
-  Every figure in the 5G section is citable only to the keynote.
-- 3 + 2 + 21 + 16 = 42 bugs found, but the text says "5 functional bugs are in NGAP (3)
-  and S1AP (2)" while the table confirms only 2 of the 3 NGAP bugs. Cite found-versus-
-  confirmed as separate numbers or neither.
-- The Arlington figures here disagree with the primary source already in the corpus: 515
-  TSV files against roughly 514 objects, over 3,500 rows against 3,551 keys, 39 predicates
-  against about 40, and over 10^6 files of extant data against a 200,000-plus file corpus.
-  `pdf-format.md` already carries Wyatt's numbers; prefer those.
-- "Billions of documents / 10^3 of CPU hours with 0 errors found" is a testing claim, not a
-  verification claim, and the deck does not say what counted as an error, what the corpus
-  was, or what the oracle was. The red-teaming is likewise asserted without scope.
-- "3–5x faster than other parser generators" is unqualified: no baseline named, no format,
-  no measurement conditions, "sometimes".
-- The teaching observations are anecdotes about specific library versions in an unstated
-  year. The Java regex memory failure at 10KB and the Apache Commons fuzz failure are not
-  claims about current versions of either.
-- The Open5GS pipeline used an LLM to lift the specification and a fuzzer to remove
-  hallucinations. Nothing here says how much of the bug yield came from the lift versus
-  from ordinary fuzzing, so it is not evidence about LLM lifting.
-- Nothing in the deck is a base rate. There is no denominator for the SafeDocs "over 600
+  Every figure in the 5G section is citable only to the keynote. - 3 + 2 + 21 + 16 = 42
+  bugs found, but the text says "5 functional bugs are in NGAP (3) and S1AP (2)" while the
+  table confirms only 2 of the 3 NGAP bugs. Cite found-versus- confirmed as separate
+  numbers or neither. - The Arlington figures here disagree with the primary source
+  already in the corpus: 515 TSV files against roughly 514 objects, over 3,500 rows
+  against 3,551 keys, 39 predicates against about 40, and over 10^6 files of extant data
+  against a 200,000-plus file corpus. `pdf-format.md` already carries Wyatt's numbers;
+  prefer those. - "Billions of documents / 10^3 of CPU hours with 0 errors found" is a
+  testing claim, not a verification claim, and the deck does not say what counted as an
+  error, what the corpus was, or what the oracle was. The red-teaming is likewise asserted
+  without scope. - "3–5x faster than other parser generators" is unqualified: no baseline
+  named, no format, no measurement conditions, "sometimes". - The teaching observations
+  are anecdotes about specific library versions in an unstated year. The Java regex memory
+  failure at 10KB and the Apache Commons fuzz failure are not claims about current
+  versions of either. - The Open5GS pipeline used an LLM to lift the specification and a
+  fuzzer to remove hallucinations. Nothing here says how much of the bug yield came from
+  the lift versus from ordinary fuzzing, so it is not evidence about LLM lifting. -
+  Nothing in the deck is a base rate. There is no denominator for the SafeDocs "over 600
   issues in SoTA PDF software", no count of tools examined, and no severity distribution.
 
 ## Existing coverage
@@ -195,25 +189,23 @@ polyglot detection.
   inside the trust chain, and the SafeDocs error ontology. Everything the deck says about
   Arlington and PDF is there in better-sourced form; the ambiguity taxonomy (Frankenstein
   objects, indirect keys, streams in arrays) and the "over 600 issues in software" figure
-  are not.
-- `grammar-inference.md` has transcription of a specification as the one inference method
-  producing the specification's language, worked through on Arlington, including the
-  deliberate choice of TSV over a purpose-built DSL for exactly the no-code reason this
-  deck gives.
-- `trust-chains.md` already prescribes the byte-coverage measurement — covered fraction,
-  cavity count, largest cavity — that PolyTracker implements, without naming the tool.
-  PolyFile appears nowhere in the tree.
-- `parser-combinators.md` names DaeDaLus as a DDL alongside Parsley, Nail, PADS, DFDL and
+  are not. - `grammar-inference.md` has transcription of a specification as the one
+  inference method producing the specification's language, worked through on Arlington,
+  including the deliberate choice of TSV over a purpose-built DSL for exactly the no-code
+  reason this deck gives. - `trust-chains.md` already prescribes the byte-coverage
+  measurement — covered fraction, cavity count, largest cavity — that PolyTracker
+  implements, without naming the tool. PolyFile appears nowhere in the tree. -
+  `parser-combinators.md` names DaeDaLus as a DDL alongside Parsley, Nail, PADS, DFDL and
   Kaitai, has "'Verified' is a scoped claim; find the scope", and covers the generated-
   parser recommendation and its honest costs. It has no performance numbers and does not
-  mention Talos or any DDL-driven input generator. parseLab appears nowhere in the tree.
-- `shotgun-parsers.md` is where V-SPELLS' extraction problem lives; the tree does not name
-  V-SPELLS.
-- `session-languages.md` covers the input-enabled state matrix that the NGAP/S1AP ordering
-  bugs are instances of, though nothing there frames a reachable assertion as the finding.
-- `asn1-format.md` covers `SET OF` ordering and open types as declared context-sensitivity,
-  but does not name `CHOICE`. `context-sensitivity.md`'s informal test — whether an element
-  can be validated on its own — is the general form of the unordered-TLV point.
-- `json-format.md` already has NaN/Infinity and duplicate keys; `c-idioms.md` has the
-  `memcpy` grep but no worked length-check-against-the-enclosing-element rule. Nothing in
-  the tree names 5G, NGAP, PFCP, GTP or Open5GS.
+  mention Talos or any DDL-driven input generator. parseLab appears nowhere in the tree. -
+  `shotgun-parsers.md` is where V-SPELLS' extraction problem lives; the tree does not name
+  V-SPELLS. - `session-languages.md` covers the input-enabled state matrix that the
+  NGAP/S1AP ordering bugs are instances of, though nothing there frames a reachable
+  assertion as the finding. - `asn1-format.md` covers `SET OF` ordering and open types as
+  declared context-sensitivity, but does not name `CHOICE`. `context-sensitivity.md`'s
+  informal test — whether an element can be validated on its own — is the general form of
+  the unordered-TLV point. - `json-format.md` already has NaN/Infinity and duplicate keys;
+  `c-idioms.md` has the `memcpy` grep but no worked
+  length-check-against-the-enclosing-element rule. Nothing in the tree names 5G, NGAP,
+  PFCP, GTP or Open5GS.
