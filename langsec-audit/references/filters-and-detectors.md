@@ -156,10 +156,10 @@ empty language. Nothing in the normal operation of a rule engine reports this: t
 loads, it runs, it never fires, and a rule that never fires is indistinguishable from a
 rule whose condition never occurred.
 
-Chandler and Wick's audit action is the one to take away — **demand a solved witness input
-for every rule**, an input the rule is known to match. A rule with no witness has not been
-shown to do anything. Their synthesis reached 91.8% of a 6,689-rule subset, so this is
-mostly automatable and the residue is small enough to inspect.
+Chandler and Wick's audit action is the one to take: **demand a solved witness input for
+every rule**. A rule with no witness has not been shown to do anything. Their synthesis
+reached 91.8% of a 6,689-rule subset, so most of this is automatable and the residue is
+small enough to inspect.
 
 The same work supplies the reason to re-run it: **a filter's accepted language drifts
 under the engine's own maintenance**, with no change to the rules. A fix to the engine's
@@ -168,10 +168,8 @@ whitespace in `http.uri`. So rule regression testing across engine upgrades is a
 recommendation, and the version pair — ruleset and engine — is what a claim about coverage
 is actually about.
 
-Two figures worth carrying for scale: 18,019 of 30,710 Emerging Threats rules use no
-position keyword at all, and the corpus holds 84,601 `content` matches against 6,448
-`pcre`. Most of a ruleset is substring matching with no anchoring, which bounds how much
-any of it can be saying about structure.
+For scale: 18,019 of 30,710 Emerging Threats rules use no position keyword at all, and the
+corpus holds 84,601 `content` matches against 6,448 `pcre`.
 
 ## What makes a learned filter sound
 
@@ -185,11 +183,11 @@ reason to accept, which is the property an under-approximation claim needs. Ask 
 three by name; a learner missing any of them is producing an approximation in an unknown
 direction.
 
-Two consequences follow. **The training corpus is an attack surface**: a learner that
-accepts what it observes will accept what an attacker arranges for it to observe, and the
-answer is an unlearn-and-sanitize operation rather than a better threshold. And **the
-learned language drifts with the traffic**, so the accept-set relation this file is built
-on has to be re-established rather than assumed after retraining.
+Two consequences. **The training corpus is an attack surface** — a learner that accepts
+what it observes will accept what an attacker arranges for it to observe, and the answer
+is an unlearn-and-sanitize operation rather than a better threshold. And **the learned
+language drifts with the traffic**, so the accept-set relation this file rests on must be
+re-established after retraining.
 
 `grammar-inference.md` covers what such an artifact can and cannot support as a claim.
 
@@ -205,32 +203,30 @@ and the disposition for "no verdict" is a security decision, not an operational 
 
 ## Parse-validate-regenerate, measured
 
-The recommendation below is the strongest in this file and it has, until now, been made
-here without a price. Anantharaman and colleagues built it for PDF and reported what it
-costs, and the numbers change how the recommendation should be phrased.
+The recommendation below is the strongest in this file and has been made here without a
+price. Anantharaman and colleagues built it for PDF, and their numbers change how it
+should be phrased.
 
-**The tool only ever touches the files that were already fine.** Between 28% and 32% of
-randomly sampled real-world PDFs fail a specification-following syntax check outright, so
-roughly a third of live traffic never reaches the regeneration stage at all. A
-parse-validate-regenerate filter is therefore not a universal gate; it is a gate for the
-conforming majority plus a policy decision about the rest, and that policy decision is
+**It only ever touches the files that were already fine.** Between 28% and 32% of randomly
+sampled real-world PDFs fail a specification-following syntax check outright, so about a
+third of live traffic never reaches the regeneration stage. This is a gate for the
+conforming majority plus a policy decision about the rest, and the policy decision is
 where the risk moves.
 
-**The unparser is the hard part, and it will be wrong at first.** Their first-cut unparser
-was 200 lines and broke 101 of 7,171 files. A feedback loop against a panel of parsers got
-it to 2. So budget for the loop, and note what it implies: the correctness of the writer
-is established empirically against other implementations, not proved — which is the
-`unparsing.md` round-trip obligation arriving as an engineering cost.
+**The unparser will be wrong at first.** Their first-cut unparser was 200 lines and broke
+101 of 7,171 files; a feedback loop against a parser panel got it to 2. Budget for the
+loop, and note what it implies — the writer's correctness is established empirically
+rather than proved, which is `unparsing.md`'s round-trip obligation arriving as an
+engineering cost.
 
 **Do not accept an existing normalizer as a substitute.** `mutool clean` introduced 32
 regressions against 24 fixes on their corpus, including files that came out empty, and 18
 files hung it outright — a bug fixed upstream in 2020 that distributions were still
 shipping. A normalizer is a second parser and a second writer; it inherits both problems.
 
-The upside is real and worth quoting alongside the costs. Injecting a single type-illegal,
-cycle-creating edge into 4,200 files was caught by `mutool` 3,177 times and by `qpdf` 221
-times — the same defect, an order of magnitude apart in detection, which is the
-accept-set-relation argument of this file rendered as a measurement.
+The upside belongs beside the costs: one injected type-illegal cycle-creating edge in
+4,200 files was caught by `mutool` 3,177 times and by `qpdf` 221, the same defect an order
+of magnitude apart in detection.
 
 Two adjacent precisions from the same idea. Bangert and Zeldovich's generator gives the
 round trip its exact form: `parse(generate(x))` holds and `generate(parse(y))` does
