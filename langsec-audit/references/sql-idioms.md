@@ -24,11 +24,11 @@ Three ways a codebase has parameters and still concatenates:
 
 - **Emulated prepares.** A client library that builds the final string itself and sends
   one round trip — PDO's `ATTR_EMULATE_PREPARES`, on by default in some configurations —
-  is doing escaping while presenting the parameterized API. The historical GBK/`addslashes`
-  bypass, where a multibyte character absorbed the escaping backslash, is only reachable
-  with client-side interpolation and a charset the client does not know about. Check that
-  the connection charset is set by the driver's own call rather than by issuing `SET
-  NAMES`, which changes the server's view and not the client's.
+  is doing escaping while presenting the parameterized API. The historical
+  GBK/`addslashes` bypass, where a multibyte character absorbed the escaping backslash, is
+  only reachable with client-side interpolation and a charset the client does not know
+  about. Check that the connection charset is set by the driver's own call rather than by
+  issuing `SET NAMES`, which changes the server's view and not the client's.
 - **Identifiers cannot be parameterized.** Table names, column names, `ORDER BY` targets,
   and `ASC`/`DESC` are syntax, so a placeholder is not available and someone interpolates.
   The fix is an allowlist mapping input tokens to literal identifiers written in the
@@ -68,14 +68,15 @@ half of this file that gets skipped.
   `'admin'`, so a value the application rejected as distinct is the same key to the
   database.
 - **Silent truncation.** MySQL outside strict mode truncates an over-length value on
-  insert instead of failing, which historically let a registration of
-  `'admin' + spaces + 'x'` become the row `'admin'`. Check the SQL mode, and check that
-  the application's length validation and the column width agree.
+  insert instead of failing, which historically let a registration of `'admin' + spaces +
+  'x'` become the row `'admin'`. Check the SQL mode, and check that the application's
+  length validation and the column width agree.
 - **Unicode normalization and homoglyphs.** Normalize once, at the recognizer, before the
   uniqueness check — never rely on the database to make that decision, because its rules
   are collation-dependent and differ from the application's.
-- `NULL` is not equal to anything, including itself, so `NOT IN (subquery)` returns no rows
-  when the subquery yields a NULL. That is a logic failure that reads as a filter working.
+- `NULL` is not equal to anything, including itself, so `NOT IN (subquery)` returns no
+  rows when the subquery yields a NULL. That is a logic failure that reads as a filter
+  working.
 
 ## Power creep inside the database
 
@@ -93,6 +94,40 @@ half of this file that gets skipped.
   the sanitizer, not the bypass.
 - Multi-statement execution is a per-driver flag. Where it is on, one injection point
   yields arbitrary statements rather than a modified clause.
+
+## A finding that precedes any injection
+
+There is a report-worthy defect here that needs no injection to be found, and it is
+usually easier to establish than an injection is. **Diff the grants held by the
+application's database credential against the union of operations any single user is
+permitted to perform.** Whatever is in the first set and not the second is what an
+injection would buy — and the gap is a finding on its own terms, because it is the
+difference between a bug and an incident.
+
+Momot's construction takes this to its conclusion: move the API definition and the
+authorization into the database schema, so the application has no query to build and
+therefore none to inject into. The cost is that the schema becomes the application's
+interface and the team has to be willing to own it there, which is a larger organisational
+change than a code fix. `unparsing.md` treats removing the boundary as one of the general
+remedies.
+
+Three specifics worth checking wherever stored procedures are the answer:
+
+- **`SECURITY DEFINER` evaluates parameters with the invoker's rights**, so a procedure
+  that is safe when called by the application is not automatically safe when called by
+  whoever can reach it.
+- **The escalation surface inside the database is real** and is what a grant diff is
+  measuring against: `search_path` rebinding, `CREATE EXTENSION`,
+  `pg_execute_server_program`, and `COPY` / `COPY TO STDOUT` as a response-injection
+  route.
+- **Row-level security has a soundness cost** — it moves an authorization decision into
+  the query planner, and the planner is not a component most audits have a model of.
+
+Note the tension with this file's opening argument, and say which object you mean when
+reporting: a SQL *engine* accepts a language far stronger than context-free, which is why
+sanitisers cannot recognize it; the *template* an application builds is context-free,
+which is what makes the analysis in `unparsing.md` possible. Both are true of different
+things.
 
 ## The structural recommendation
 
@@ -122,3 +157,10 @@ grep -rniE 'EXECUTE IMMEDIATE|sp_executesql|EXEC\s*\(|PREPARE .* FROM'
 # driver configuration that changes the boundary
 grep -rniE 'EMULATE_PREPARES|multiStatements|allowMultiQueries|SET NAMES'
 ```
+
+## Sources
+
+- F. D. Momot. Work in Progress: Removing the Vulnerable Webapp — Combining JWT and Stored
+  Procedures to Foil SQL Injection. LangSec / IEEE SPW 2025 — the grant diff as a finding
+  before any injection, authorization completing before other logic, `SECURITY DEFINER`
+  semantics, the PostgreSQL escalation checklist, and row-level security's soundness cost.

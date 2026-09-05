@@ -38,6 +38,25 @@ as a grammar; a program with taint mode on and three permissive untainting regex
 recognizer boundary in name only. When taint mode is off, say so — the absence is a
 structural finding for a program that shells out.
 
+### Two documented holes in taint, which the regex audit does not cover
+
+Taint mode is the reason the previous section matters, and it has two exemptions that
+`perlsec` states outright. Both were checked against Perl 5.40's own documentation rather
+than taken from a secondary account, because both change what an audit can conclude.
+
+- **Arguments to `print` and `syswrite` are not checked for taintedness.** Tainted data
+  reaches output with no untainting step and no diagnostic. This is why taint mode never
+  addressed XSS: the sink that matters for output is exempt by design.
+- **Hash keys are never tainted.** Any value used as a hash key and read back out has been
+  laundered — `$h{$tainted} = 1; my ($k) = keys %h;` — with no regex, no capture, and
+  nothing for the audit above to find.
+
+So the regex audit is **necessary and not sufficient**. A codebase can be free of
+laundering regexes and still move tainted data to a sink through either route. Grep for
+tainted values used as hash keys, and treat `print` and `syswrite` as unprotected sinks
+regardless of what taint mode reports. `unparsing.md` has the general argument about
+output-side sinks.
+
 ## Regular expressions
 
 - `$` matches at the end of the string **or before a final newline**; `\z` is absolute end
@@ -137,3 +156,9 @@ grep -rnE 'unpack\s*\(?\s*["'"'"'][^"'"'"']*[sSlLqQ@]'
 # unsafe deserialization
 grep -rnE 'Storable|thaw\(|retrieve\(|YAML::(XS::)?Load|Dumper'
 ```
+
+## Sources
+
+- `perldoc perlsec` (Perl 5.40) — arguments to `print` and `syswrite` not checked for
+  taintedness, and hash keys never tainted. Verified against the documentation for a named
+  release rather than a secondary summary.

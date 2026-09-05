@@ -130,6 +130,27 @@ PKCS#1 signature padding is the worked example the literature uses: it was prove
 context-sensitive and given an attribute grammar, and the Bleichenbacher forgery is what
 an ad hoc padding check gets instead. `grammar-classification.md` has that thread.
 
+## What verification buys here, and what it costs
+
+ASN.1 is the format with the strongest evidence that proving things about a parser pays.
+Pona and Zaliva's six properties — no out-of-bounds read, no out-of-bounds write,
+rejection of every not-well-formed input, termination, a stack bound and a heap bound —
+cover **49 of 52 ASN.1 CVEs**. That is a better argument for the recommendation than any
+general appeal to rigour, and it is worth quoting when a team asks why this format in
+particular.
+
+Their calibration is worth as much: a fifteen-year-old ASN1C function that had survived
+code review, unit tests and fuzzing still held three defects when someone proved things
+about it, **one of them a bug in the specification rather than the code**. Fuzzing had not
+found them because they were not crashes.
+
+The cost is real and belongs in the same paragraph: roughly six person-years estimated,
+DER only, and about fifteen times slower through extraction. `verified-parsers.md` has the
+general treatment of what such a claim covers.
+
+EverParse's ASN.1* formalises DER and has been evaluated over eleven million certificates,
+which is the largest such evaluation in this corpus.
+
 ## What to check, and what to recommend
 
 - Name the encoding rules, and test whether the reader enforces them. A short corpus of
@@ -144,6 +165,14 @@ an ad hoc padding check gets instead. `grammar-classification.md` has that threa
   forward if they are needed again.
 
 ## Sources
+
+- N. Pona, V. Zaliva. Research Report: Formally-Verified ASN.1 Protocol C-language Stack.
+  LangSec / IEEE SPW 2020 — the six properties covering 49 of 52 ASN.1 CVEs, the
+  fifteen-year-old function holding three defects including a specification bug, and the
+  cost and DER-only scope.
+- T. Ramananandro. EverParse: Secure Binary Data Parsers for Everyone. LangSec / IEEE SPW
+  2023 (keynote) — ASN.1*'s DER formalisation and its eleven-million-certificate
+  evaluation.
 
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — PKCS#1 padding

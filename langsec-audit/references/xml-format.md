@@ -95,6 +95,33 @@ and the browser as another — and it remains a differential wherever a check an
 parse the same bytes. Decode once, at the boundary, with the encoding fixed by the
 protocol rather than sniffed from the content.
 
+## A schema is not a recognizer where it has extension points
+
+The standard advice — validate against the schema — has a condition nobody states, and it
+is load-bearing. **XSD extension points void schema validation for anything in an
+unrecognised namespace.** An `xs:any` with `processContents="lax"` tells the validator to
+check what it recognizes and pass everything else, so an attacker who places content under
+a namespace the schema does not know has bypassed validation without violating it.
+
+Lampesberger measured the consequence: **schema validation caught 0 of 78
+signature-wrapping attacks**, and reached 50% recall on a SOAP service. A learned
+automaton over the same traffic reached full precision and recall with no false positives
+— which is not a recommendation to learn your schema, but it establishes that the gap is
+the extension points rather than the idea of validating.
+
+Two greps, and they are the whole check:
+
+- `xs:any` and `xs:anyAttribute` in every schema on the input path, with their
+  `processContents` value. `lax` and `skip` are findings; `strict` is not.
+- Namespace handling in the validator's configuration, because a schema with no extension
+  points can still be defeated by a validator that resolves unknown namespaces
+  permissively.
+
+Where extension points are required by an interoperability commitment, the accepted
+language is the schema *plus everything in any other namespace*, and that is what the
+report should say the component accepts. `filters-and-detectors.md` covers what a learned
+filter would have to satisfy to close the gap soundly.
+
 ## What to recommend
 
 - Reject DOCTYPE. State it as the accept-set change it is.
@@ -111,6 +138,9 @@ protocol rather than sniffed from the content.
 
 ## Sources
 
+- H. Lampesberger. An Incremental Learner for Language-Based Anomaly Detection in XML.
+  LangSec / IEEE SPW 2016 — extension points voiding schema validation, schema validation
+  catching 0 of 78 signature-wrapping attacks, and 50% recall on a SOAP service.
 - S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. USENIX ;login: 40(4),
   2015 — the CVE counts for XML and JSON, and entities as the context-sensitivity behind
   the gap between them.

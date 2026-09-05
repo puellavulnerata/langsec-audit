@@ -84,6 +84,19 @@ things to check whichever library is in use:
   the accepted language on your side only. Strict modes exist in all of the above; the
   finding is not using them.
 
+## An escape switch whose default appends
+
+One decoder idiom is worth naming because it is invisible in review and produces a
+superset quietly. In a `switch` over escape sequences, the `default` arm can either reject
+the input or append the character it did not recognize. The second is common, is almost
+never commented, and means `\q` decodes to `q` — so the decoder accepts strings the
+grammar does not contain, and a producer emitting them will interoperate with this reader
+and not with a strict one.
+
+Korkut names it in a verified extraction context; the idiom is general and worth a grep of
+any hand-written escape decoder. The question to ask of the `default` arm is whether it
+rejects, and if it does not, what the accepted language actually is.
+
 ## Bounds to set at the boundary
 
 The specification sets none of these, so the deployment must:
@@ -116,6 +129,10 @@ test as the gap it is.
   than a JSON property; see `javascript-idioms.md`.
 
 ## Sources
+
+- J. Korkut. From Proof to Practice: Extracting Verified Programs to Modern C++. LangSec /
+  IEEE SPW 2026 (keynote) — the escape-switch `default` that appends rather than rejects,
+  as an accepted-superset idiom.
 
 - RFC 8259; RFC 7159; RFC 4627; ECMA-404 — the specification lineage deployed parsers
   implement different members of, and the source of duplicate names as a SHOULD and of

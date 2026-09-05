@@ -176,8 +176,10 @@ change. Ford's functional pearl puts this as stateful packrat parsing being *imp
 where state changes are frequent; the sharper statement, that the algorithm degrades
 toward exponential time and space, is in his thesis. So find every semantic action and
 validation predicate that reads or writes anything outside the parse (`h_action` and
-`h_attr_bool` are the things to grep in Hammer), and where one exists the linear-time
-claim is void until someone shows the state changes are rare. This is the
+`h_attr_bool` are the things to grep in Hammer, and `h_put_value`, `h_get_value` and
+`h_bind` are the same escape hatch by another name — each carries a value out of one part
+of the parse and into another, invisibly to any backend), and where one exists the
+linear-time claim is void until someone shows the state changes are rare. This is the
 negotiated-parameters problem from `session-languages.md` arriving from the parsing side.
 
 **Iterative combinators are unmemoized loops.** A repetition combinator runs its loop
@@ -231,6 +233,24 @@ under `PB_LALR` tells you its *combinator structure* is LALR and nothing whateve
 the predicates hanging off it. Count them, read them, and treat each as syntax that
 escaped the grammar in the sense of `parser-combinators.md`.
 
+## The tokenizer has a policy too
+
+Ordered choice is the parser's disambiguation rule; a tokenizer has one as well, and it is
+rarely written down. Ask which: **longest match or first match**, and what breaks a tie
+between two rules matching the same length. Egolf and Lasser's verified lexer implements
+maximal munch with a stated tie-break, which is what makes it provable at all.
+
+The audit consequence is the same shape as the one for ordered choice: **reordering lexer
+rules is a language change**, silent in review and invisible to any test that does not
+exercise the overlap. Where a tokenizer's rules are generated from a list, the list's
+order is part of the accepted language and belongs in the report.
+
+One further check from the same work, and it is the tokenizer's version of
+`all_consuming`: a lexer returning a pair of tokens and a **remaining suffix** has said
+nothing about that suffix. Find the callers and confirm each requires it to be empty. A
+caller that ignores it accepts trailing garbage at the lexical level, below where the
+grammar would notice.
+
 ## Checklist
 
 - Is end of input required at the top level?
@@ -258,6 +278,10 @@ escaped the grammar in the sense of `parser-combinators.md`.
   predicates `h_and` and `h_not`, which a backend can see. The semantic-predicate hazard
   below is about Hammer's API rather than about this deck, which does not use
   `h_attr_bool`.
+- D. Egolf, S. Lasser. Verbatim: A Verified Lexer Generator. LangSec / IEEE SPW 2021 —
+  maximal munch with a stated tie-break as the disambiguation policy to ask for, rule
+  reordering as a language change, and the tokens-plus-suffix contract. See
+  `verified-parsers.md` for its configuration precondition and its O(n²) bound.
 - B. Ford. Packrat Parsing: Simple, Powerful, Lazy, Linear Time. ICFP 2002 — the measured
   memory constant, 301 and 695 bytes of live heap per byte of input.
 - B. Ford. Packrat Parsing: a Practical Linear-Time Algorithm with Backtracking. MS

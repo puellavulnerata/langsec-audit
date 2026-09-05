@@ -40,17 +40,17 @@ Each part carries its own headers, and `Content-Disposition` in particular:
 - **`name` and `filename` are quoted strings** with escaping rules that parsers implement
   inconsistently. Embedded quotes, semicolons, and newlines inside the quoted value are
   the classic route to making two parsers disagree about where the parameter ends.
-- **RFC 2231 / RFC 5987 continuations and encodings.** `filename*=UTF-8''...` coexists with
-  plain `filename=`, and when both are present implementations differ on which wins. A
-  scanner reading one and an application reading the other is a filename differential —
+- **RFC 2231 / RFC 5987 continuations and encodings.** `filename*=UTF-8''...` coexists
+  with plain `filename=`, and when both are present implementations differ on which wins.
+  A scanner reading one and an application reading the other is a filename differential —
   which matters because the filename usually reaches a filesystem.
 - **Duplicate part names.** First-wins, last-wins, or collected into a list, chosen
   independently by every framework. A gateway that inspects the first `file` part and an
   application that processes the last is the standard upload-filter bypass.
-- **`Content-Transfer-Encoding` inside a part.** Legacy for `multipart/form-data`, but some
-  parsers still honour base64 or quoted-printable. Where an inspection layer does not decode
-  and the application does, the inspection layer is examining a different document — the
-  historical antivirus and WAF evasion, and structurally identical to the
+- **`Content-Transfer-Encoding` inside a part.** Legacy for `multipart/form-data`, but
+  some parsers still honour base64 or quoted-printable. Where an inspection layer does not
+  decode and the application does, the inspection layer is examining a different document
+  — the historical antivirus and WAF evasion, and structurally identical to the
   canonicalization-gap entry in `differentials.md`.
 - Nested `multipart/*` inside a part, with its own boundary and its own depth.
 
@@ -64,18 +64,18 @@ after it has been read. That has three consequences worth stating in a report:
   boundary, processing has begun before the message was accepted.
 - Truncation is indistinguishable from a part that simply ends. A connection cut mid-part
   produces a structurally plausible document.
-- Resource limits cannot be derived from the format. Part count, per-part size, total size,
-  header count and header size per part, and nesting depth all have to be imposed from
-  outside, and the absence of any of them is a denial-of-service finding rather than a
-  hardening suggestion.
+- Resource limits cannot be derived from the format. Part count, per-part size, total
+  size, header count and header size per part, and nesting depth all have to be imposed
+  from outside, and the absence of any of them is a denial-of-service finding rather than
+  a hardening suggestion.
 
 ## Filenames are not paths
 
 The `filename` parameter is a string chosen by the client. It is not a path component and
 must never be used as one. The failure modes are the usual set — `..` segments, absolute
 paths, backslashes on receivers that treat them as separators, embedded NUL, trailing dots
-and spaces on Windows, reserved device names, and Unicode normalization making two distinct
-uploads collide.
+and spaces on Windows, reserved device names, and Unicode normalization making two
+distinct uploads collide.
 
 The recommendation is not "sanitize the filename." It is to generate the storage name
 yourself and keep the client's string as an opaque label in metadata, which removes the
@@ -85,17 +85,40 @@ class rather than filtering it.
 
 Multipart bodies sit inside HTTP requests, so the framing questions compound: a
 `Content-Length` disagreeing with `Transfer-Encoding`, or a chunked body whose chunk
-boundaries do not align with part boundaries, gives a front end and an origin two different
-views of where the body ends. That is request smuggling, and it is already in
+boundaries do not align with part boundaries, gives a front end and an origin two
+different views of where the body ends. That is request smuggling, and it is already in
 `differentials.md` under proxy-versus-origin; multipart adds a second delimiter layer for
 the two components to disagree about.
+
+## The envelope is the bypass, not the payload
+
+A filter in front of a multipart consumer is usually tested against payloads. Jabiyev's
+work inverts that: **mutate the envelope so the filter cannot parse the request at all,
+and observe what it does with what it could not read.** A filter that forwards what it
+fails to parse has an accept-set larger than its parser's, which is the relation in
+`filters-and-detectors.md` failing in the least visible direction.
+
+Two facts make this cheap for an attacker, and they are the ones to put in a report:
+
+- **Most forms are convertible.** Over 70% of the forms sampled across 100 sites were
+  `application/x-www-form-urlencoded`, and over 90% of those were accepted by the server
+  when re-sent as `multipart/form-data`. An attacker can therefore *choose* the parser on
+  the server side, moving from a format the filter parses to one it may not.
+- **Normalization after policy is a bypass by construction.** Where the consumer
+  normalizes — header folding, parameter continuation, charset decoding (`RFC 2231`, `RFC
+  5987`) — and the filter applied its policy before that normalization, the two are
+  looking at different strings by design.
+
+The audit action: for each filter on the path, ask what it does with a request whose
+content-type it does not recognize, and whether the answer is "forward" or "reject". Then
+ask whether the consumer accepts a content-type the filter does not.
 
 ## What to recommend
 
 - **One parser, at one place.** Multipart is the format where every additional
-  reimplementation — a WAF rule, a size-checking pre-filter, a logging middleware that peeks
-  at the body — is a second parser and therefore a differential. Parse once, at the edge,
-  and hand the rest of the system the parsed structure rather than the bytes.
+  reimplementation — a WAF rule, a size-checking pre-filter, a logging middleware that
+  peeks at the body — is a second parser and therefore a differential. Parse once, at the
+  edge, and hand the rest of the system the parsed structure rather than the bytes.
 - Reject rather than resynchronize on any framing anomaly, and treat preamble and epilogue
   content as a rejection reason rather than as ignorable.
 - Impose every limit named above explicitly, since none of them come from the format.
@@ -103,6 +126,11 @@ the two components to disagree about.
   accept that the layer is inspecting a different document and say so in the report.
 
 ## Sources
+
+- B. Jabiyev. Security Challenges of Parsing Differentials on the Web. LangSec / IEEE SPW
+  2024 (invited slides) — the envelope bypass against a filter that forwards what it
+  cannot parse, the content-type upgrade path with its 70%/90% figures, and normalization
+  applied after policy.
 
 - RFC 2231; RFC 5987 — the parameter continuation and `filename*` encoding syntax that
   coexists with plain `filename=`, and the differential when both are present.

@@ -128,6 +128,40 @@ specifically: generate object-level checks from it, and cite it when asserting w
 format requires — the cautionary example is a Black Hat talk claiming object streams may
 self-reference, when `/Extends` has always been required acyclic.
 
+## What a strict subset costs, measured
+
+This file recommends recognizing a defined subset and has not said what that excludes.
+Endignoux, Levillain and Migeon measured it on 10,000 real files: **76% use at least one
+construct a strict grammar forbids** — incremental updates 64%, object streams 35%, free
+objects 29%, encryption 5%. A validator that simply rejects them rejects three files in
+four.
+
+That number is why their design is *normalize then validate* rather than validate alone:
+an unverified relaxed reader in an isolated stage, producing a canonical form, with a
+strict validator as the only trusted component. The relaxed reader is where the risk
+concentrates and it should be isolated accordingly — which is the same architecture
+`filters-and-detectors.md` prices, arrived at from the format side.
+
+Four things from that work generalize past PDF:
+
+- **Type-by-position.** Where `/Type` is optional, a validator that iterates the object
+  list types *nothing* — an untyped object is simply unconstrained. Typing has to come
+  from traversal: start at a root and propagate the constraints each edge implies. Any
+  format with optional type tags has this property.
+- **A partial type model forces a coverage measurement.** If a model types 90% of objects,
+  10% were never visited, and that percentage is the honest scope of any claim the
+  validator makes.
+- **The default for unmodelled constructs is the security property.** A structural
+  validator is defined by what it does with what it does not know. PDF-hul called a file
+  "well-formed and valid" that crashed readers.
+- **Benign failure is the common case.** 1,391 of 8,993 normalized files failed type
+  checking, traced to specification non-compliance and typos rather than attacks — the
+  base rate a structural rule has to be reported against.
+
+Their limits are firm: a search-engine corpus with no malware in it, a six-reader panel, a
+type model incomplete enough to conflate its own gaps with file defects, and normalizer
+non-destructiveness checked by eye.
+
 ## Malformation as signal
 
 PolyDoc ran nearly 59,000 real-world files through Caradoc, mutool, poppler and pdf-parser
@@ -196,6 +230,11 @@ signed bytes.
   specification of record.
 
 ## Sources
+
+- G. Endignoux, O. Levillain, J.-Y. Migeon. Caradoc: a pragmatic approach to PDF parsing
+  and validation. LangSec / IEEE SPW 2016 — the 76% figure and its breakdown,
+  normalize-then- validate, type-by-position, the coverage consequence of a partial type
+  model, and the 1,391-of-8,993 benign failure rate. Search-engine corpus, no malware.
 
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
   Trust Chain. LangSec / IEEE SPW 2022 — the pre-DOM staging, the staged-versus-dynamic

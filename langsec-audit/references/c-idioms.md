@@ -89,6 +89,27 @@ break the second.
 - Functions taking `char *` with no length: the accepted language is "whatever the
   caller happened to have."
 
+## Count the reads per byte
+
+Where the input buffer stays writable by another party while the parser runs — shared
+memory, a DMA target, a kernel reading a userspace pointer, a driver reading a device —
+validation and use are two separate reads and the bytes can change between them. The
+classic name is a double fetch; the useful framing, from EverParse's guarantees, is
+**double-fetch freedom**: read each byte at most once, so the decision is about a logical
+snapshot rather than about whatever the memory held at each access.
+
+That converts a vague hazard into something greppable. Look for a field read to validate
+it and read again to use it: `hdr->len` checked and `hdr->len` used, a `copy_from_user` of
+a header followed by a second `copy_from_user` of the same region, a length compared and
+then re-read inside a loop. The fix is to copy once into a local, validate the local, and
+use the local.
+
+Two notes. This is a correctness property independent of whether the arithmetic is right —
+a parser with perfect bounds checks and two reads per field is still wrong here. And it
+does not apply where the buffer is private to the parser, so establish which case you are
+in before reporting it. `verified-parsers.md` has the property as generated recognizers
+state it.
+
 ## Grep starting points
 
 ```
@@ -114,3 +135,9 @@ grep -rniE '\b(depth|nesting|recursion_limit|max_depth)\b'
 Treat a high count on the first pattern spread across many files as a structural
 finding in its own right: the wire format is known to the whole program, which means
 the whole program is the parser.
+
+## Sources
+
+- T. Ramananandro. EverParse: Secure Binary Data Parsers for Everyone. LangSec / IEEE SPW
+  2023 (keynote) — double-fetch freedom stated operationally as reading each byte at most
+  once, making validation a decision about a logical snapshot.

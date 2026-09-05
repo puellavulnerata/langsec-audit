@@ -36,8 +36,8 @@ deletions is a finding.
 In proto3 a scalar field equal to its default is not serialized. So a receiver cannot
 distinguish "not set" from "set to zero" for a plain scalar — the same collapse as Lua's
 `nil` and JavaScript's `undefined`, but here it is the wire format's doing. Explicit
-presence returned with `optional` in 3.15; message-typed fields and `oneof` have always had
-it. Anywhere authorization or defaulting logic depends on whether a field was present,
+presence returned with `optional` in 3.15; message-typed fields and `oneof` have always
+had it. Anywhere authorization or defaulting logic depends on whether a field was present,
 check which presence semantics the field actually has.
 
 Proto2's `required` is the mirror-image trap: `ParsePartialFromString` and its equivalents
@@ -97,16 +97,37 @@ development and can be made to verify over a different message in production. Se
 
 - **UTF-8 in `string` fields** is required by proto3 and enforced by the C++ and Java
   runtimes; other implementations warn or ignore. A field that one peer rejects as invalid
-  UTF-8 and another accepts is an accept-set difference in the middle of an identity field.
-- **`google.protobuf.Any`** carries a type URL and opaque bytes: the type of the payload is
-  determined by a value inside the message. That is an open type, exactly as
-  `ANY DEFINED BY` is in ASN.1, and it is a dispatch on unvalidated input against a
-  registry that differs between peers. Treat the set of resolvable type URLs as an
-  allowlist and report its absence.
+  UTF-8 and another accepts is an accept-set difference in the middle of an identity
+  field.
+- **`google.protobuf.Any`** carries a type URL and opaque bytes: the type of the payload
+  is determined by a value inside the message. That is an open type, exactly as `ANY
+  DEFINED BY` is in ASN.1, and it is a dispatch on unvalidated input against a registry
+  that differs between peers. Treat the set of resolvable type URLs as an allowlist and
+  report its absence.
 - **The canonical JSON mapping** is a second serialization with its own rules — `jsonName`
   versus field name, 64-bit integers as strings, well-known-type special cases. A
   gRPC-JSON gateway therefore runs two parsers over the same schema, which is a
   differential surface by construction.
+
+## Validation is complete only relative to the fields your schema names
+
+Skip-tolerance has a consequence for validation that is easy to miss. A component
+validates the fields its own schema declares; unknown fields are skipped without
+inspection. So two components with different schemas over the same bytes do not disagree
+at parse time — they disagree **only when one of them deserializes a field the other
+ignored**, which may be much later and in a different process.
+
+Chandler found deployed data violating a reference schema's `required` marker with nothing
+erroring anywhere, for exactly this reason. The audit questions:
+
+- **Which schema version does each component hold?** The set of fields a component
+  validates is the set it declares, and the union across components is not validated by
+  anyone.
+- **Where does an unknown field get re-emitted?** A component that preserves and forwards
+  what it did not inspect is a carrier between two components that do inspect it — the
+  intermediary problem above, arriving from the validation side.
+- **When is a field first deserialized?** That is when a divergence surfaces, and it is
+  the point to which any claim of "we validate this" is actually anchored.
 
 ## What to recommend
 
@@ -118,3 +139,11 @@ development and can be made to verify over a different message in production. Se
 - Validate the semantic constraints the schema cannot express — ranges, cross-field
   relationships, string formats — in a layer that produces a domain type, since a parsed
   protobuf message is still a structurally-valid container of arbitrary values.
+
+## Sources
+
+- J. Chandler. Automatic Schema Inference from Unknown Protobuf Messages. LangSec / IEEE
+  SPW 2025 — validation being complete only relative to the fields a schema names, with
+  deployed data violating a reference schema's `required` marker silently; and the
+  monotone/refutable split for any description derived from observed messages
+  (`grammar-inference.md`).

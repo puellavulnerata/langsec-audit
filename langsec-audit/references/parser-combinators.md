@@ -252,6 +252,23 @@ does not depend on anyone's discipline. The related property in nom-style parser
 they allocate almost nothing and work on the stack, which makes the parsing stage
 restrictable at the syscall level — seccomp strict mode permits no allocation at all.
 
+## Generated does not mean agreed
+
+Building the same specification with several parser generators does not produce several
+parsers that accept the same language. Levillain, Naud and Rasoamanana measured **four-way
+accept-set disagreement** across generated parsers for one specification — so "we generate
+it from the grammar" does not close Rule 3, and a report should not let it.
+
+Two actions, both cheap and both worth more than reading the grammar:
+
+- **Measure the descriptive-versus-hand-written line split**, and audit the hand-written
+  half first. Every DNS defect they found was there: Nail's C transformation, Parsifal's
+  OCaml, Hammer's `act_domain`. The grammar is not where the bugs are; the glue is, and
+  the glue is the part nobody counts.
+- **Compile the generated code with warnings on and read the integer-conversion
+  warnings.** That is where Nail's underflow sat, reachable from `many uint32` over an
+  empty file.
+
 ## Honest costs
 
 Report these when recommending the change, or the recommendation reads as advocacy. The
@@ -274,6 +291,10 @@ real ICS deployment, which is why they are worth more than a sceptic's guesses:
 
 ## Sources
 
+- O. Levillain, S. Naud, A. T. Rasoamanana. Work-in-Progress: Towards a Platform to
+  Compare Binary Parser Generators. LangSec / IEEE SPW 2021 — measured four-way accept-set
+  disagreement among generated parsers, every DNS defect in the hand-written half, and the
+  integer-conversion warning that exposed one.
 - S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
   ICS. LangSec / IEEE SPW 2016 — "start with a grammar, stay with a grammar"; the DNP3
   complexity-shifting finding and its four named obstacles; the per-block-size link-layer
