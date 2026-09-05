@@ -105,9 +105,11 @@ it is a polyglot host by construction; see the trailing-data red flag in
 ## Predicates buy real power, and take the grammar off the ladder
 
 The syntactic predicates `&e` and `!e` match without consuming, and they are what make
-PEGs more than a notation. They give the language class closure under **intersection and
-complement**, which the context-free languages do not have, and they reach outside
-context-free altogether: `aⁿbⁿcⁿ` is a PEG.
+PEGs more than a notation. Ford proves the language class closed under union,
+**intersection and complement**, and they reach outside context-free altogether: `aⁿbⁿcⁿ`
+is a PEG. That the context-free languages lack the intersection and complement closures is
+standard theory rather than a result of his, but it is the contrast that makes the
+property matter.
 
 Both directions belong in a report.
 

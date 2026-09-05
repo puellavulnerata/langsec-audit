@@ -72,10 +72,12 @@ Do not treat the presence of a combinator library as a clean bill of health. Che
 - **Does the linear-time claim survive the code?** Combinator libraries are usually
   advertised as linear, and the guarantee has specific preconditions — no parser state, no
   unmemoized repetition, bounded input. `peg-packrat.md` lists them.
-- **Lengths and counts are still where the bugs are.** Fuzzing the DNP3 Hammer parser
-  found resource exhaustion driven by length fields, and directed tests found an integer
-  overflow in count fields. The framework removes the memory-corruption class, not the
-  arithmetic class. See `context-sensitivity.md`.
+- **Lengths and counts are still where the bugs are.** Fuzzing the DNP3 work with AFL
+  found resource exhaustion driven by length fields **in Hammer itself**, since fixed, and
+  directed tests found an integer overflow in count fields. Note where each landed: the
+  framework removes the memory-corruption class, not the arithmetic class, and the
+  framework is itself a parser someone has to have got right. See
+  `context-sensitivity.md`.
 
 Language-specific combinator checks — `many0` on a non-consuming parser, `take(n)` with an
 input-derived `n`, unbounded recursion depth — are in `rust-idioms.md`.
@@ -123,10 +125,12 @@ make. Only the first is the "bound that is a documented property of the format" 
 
 The method transfers without a theorem prover: **a proof obligation you cannot discharge
 is an attack you have not written yet.** Their cyclic-reference PDF (see
-`context-sensitivity.md`) came out of failing to show that `many` terminated over indirect
-object references, and then asking what a counterexample would have to look like. Walk
-each recursive parse function on the input path, try to state the quantity that decreases
-at every step, and where you cannot state one, construct the input that exploits it.
+`context-sensitivity.md`) came out of failing to show termination for object parsing,
+where a stream's `/Length` may be an indirect reference to another object that must be
+parsed first — so parsing one object recurses into parsing another — and then asking what
+a counterexample would have to look like. Walk each recursive parse function on the input
+path, try to state the quantity that decreases at every step, and where you cannot state
+one, construct the input that exploits it.
 
 ## Complexity shifting: where the grammar leaks
 
@@ -154,14 +158,14 @@ fields. Those four are worth checking against any binary protocol.
 
 ## Keeping a length-prefixed format parseable
 
-Length fields are the usual thing that pushes a format out of context-free, and the
-DNP3 link layer shows a technique worth knowing when the format cannot be changed. Rather
-than treating the length as data that drives a loop, generate a parser for each block size
-in the format's finite range — 1 to 16 CRC'ed blocks, extended to cover 0–255 — and
-dispatch on the length field to the corresponding parser. A finite enumeration of lengths
-is a regular construct. The length stops being an offset the code computes with and
-becomes a choice among fixed alternatives, which is exactly the weakening move
-`format-design.md` recommends, done without touching the wire format.
+Length fields are the usual thing that pushes a format out of context-free, and the DNP3
+link layer shows a technique worth knowing when the format cannot be changed. Rather than
+treating the length as data that drives a loop, generate a parser for each block size in
+the format's finite range — CRC'ed blocks of size 1 to 16, extended to parsers for sizes 0
+to 255 — and dispatch on the length field to the corresponding parser. A finite
+enumeration of lengths is a regular construct. The length stops being an offset the code
+computes with and becomes a choice among fixed alternatives, which is exactly the
+weakening move `format-design.md` recommends, done without touching the wire format.
 
 ## Data-definition languages: the grammar as a separate artifact
 
@@ -184,16 +188,17 @@ expression sublanguage is total by construction, so no attribute computation can
 terminate, and the grammars are L-attributed, which is what makes PEG backtracking cheap —
 attribute values to the left are final and never need unwinding.
 
-**The compiler flags what the formalism cannot police.** Parsley's `scan` primitive, which
-moves the parse offset forward or backward to the next occurrence of a literal, exists
-because formats like PDF require searching backwards from the end of the file. It is also
-flagged by the compiler as creating polyglot potential, and its bounds come from the
-runtime rather than the grammar. The transferable version is a grep: in hand-written code,
-a `memchr`, `strstr` or regex search used to *locate structure* rather than to scan a
-delimited field is the same construct with no compiler to flag it. Note where the search
-starts, where it stops, and what happens on a second match. The same tools generate proof
-obligations for data-dependent values used as indices; where they cannot be discharged,
-that is Step 3's question arriving from the other side.
+**The compiler flags what the formalism cannot police.** Parsley's two scan constructs,
+`scan(c)` and `scanR(c)`, move the parse offset forward or backward respectively to the
+next occurrence of a literal, and exist because formats like PDF require seeking to the
+end of the file and searching backwards. The paper notes they are not explicitly bounded.
+It is also flagged by the compiler as creating polyglot potential, and its bounds come
+from the runtime rather than the grammar. The transferable version is a grep: in
+hand-written code, a `memchr`, `strstr` or regex search used to *locate structure* rather
+than to scan a delimited field is the same construct with no compiler to flag it. Note
+where the search starts, where it stops, and what happens on a second match. The same
+tools generate proof obligations for data-dependent values used as indices; where they
+cannot be discharged, that is Step 3's question arriving from the other side.
 
 **A proof of parse is a boundary you can check cheaply.** The Parsley pipeline has the
 generated parser annotate its result with grammar metadata that a small,
@@ -223,10 +228,11 @@ because it is the version that gets accepted:
   interface with the rest of the application. The host code's bugs survive, and if the
   parser hands back slices into a buffer the host owns, the lifetime question crosses the
   boundary with them.
-- **A parser generator does not fix an unsafe host language.** Cloudbleed was a parser
-  bug in an HTML parser that *was* built with a generator (Ragel); the generator handled
-  the grammar and the memory unsafety was in the emitted C. Recommend both or say which
-  one you are getting.
+- **A parser generator does not fix an unsafe host language.** Cloudbleed was a bug in an
+  HTML parser that *was* built with a generator (Ragel); Chifflier's reading is that it
+  was possible because of the unsafe implementation language despite the generator. He
+  does not locate the defect further, and neither should a report. Recommend both a
+  generator and a safe language, or say which one you are getting.
 - Generators from a textual grammar — lex, Ragel — produce good parsers when the format
   fits. Their failure mode is a format the tool's class cannot express, at which point the
   context-sensitive parts get bolted on outside the generated code and you have a shotgun
@@ -246,8 +252,9 @@ constants does not.
 
 **The boundary enforced by something other than convention.** ELFbac, in the DNP3 work,
 enforces the recognizer boundary with intra-process memory isolation keyed to ELF
-sections: only the parser may read the input buffer, only the main loop may call the OS,
-and the rest of the application may read parse results but not raw input. It is worth
+sections. Four rules: only the OS may write to the input buffer, only the parser may read
+it, only the main loop may call the OS, and the rest of the application may read parse
+results but not raw input. It is worth
 knowing this exists, because it is the answer to "the boundary is only a convention" that
 does not depend on anyone's discipline. The related property in nom-style parsers is that
 they allocate almost nothing and work on the stack, which makes the parsing stage
@@ -299,10 +306,12 @@ real ICS deployment, which is why they are worth more than a sceptic's guesses:
 - S. M. Hallberg, A. Crain, M. L. Patterson, S. Bratus. The State of Hammer: Ready for
   ICS. LangSec / IEEE SPW 2016 — "start with a grammar, stay with a grammar"; the DNP3
   complexity-shifting finding and its four named obstacles; the per-block-size link-layer
-  construction; the length-driven resource exhaustion and count-field overflow found by
-  fuzzing; the honest costs — EDSL learning curve, opaque stack traces, generic
-  representations blowing up packed structures, sequential alternatives against table
-  dispatch; and ELFbac enforcing the recognizer boundary.
+  construction over CRC'ed blocks of size 1-16 extended to 0-255; AFL's length-driven
+  resource exhaustion found in Hammer itself and since fixed, against the count-field
+  integer overflow found by directed tests; the four ELFbac rules; the honest costs — EDSL
+  learning curve, opaque stack traces, generic representations blowing up packed
+  structures, sequential alternatives against table dispatch; and ELFbac enforcing the
+  recognizer boundary.
 - G. Couprie. Nom, a Byte Oriented, Streaming, Zero Copy, Parser Combinators Library in
   Rust. LangSec / IEEE SPW 2015 — parsers returning slices of the input, and the
   three-state `IResult` distinguishing incomplete from invalid. Its benchmarks are against
@@ -320,8 +329,9 @@ real ICS deployment, which is why they are worth more than a sceptic's guesses:
 - P. Mundkur, L. Briesemeister, N. Shankar, P. Anantharaman, S. Ali, Z. Lucas, S. Smith.
   Research Report: The Parsley Data Format Definition Language. LangSec / IEEE SPW 2020 —
   the PEG core with attribute grammar and constraints, the total expression sublanguage
-  and L-attributed design, the `scan` primitive and its polyglot flag, and the proof of
-  parse re-checkable by a grammar-independent verifier.
+  and L-attributed design, the `scan(c)` and `scanR(c)` constructs with their polyglot
+  flag and their lack of an explicit bound, and the proof of parse re-checkable by a
+  grammar-independent verifier.
 - M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
   Trust Chain. LangSec / IEEE SPW 2022 — the Haskell pre-DOM specification beside a
   production parser, and what that specification excludes.

@@ -7,7 +7,19 @@ every passage resting on each one was checked against it.
 **Nothing in `references/` or `SKILL.md` has been edited.** Both task files are explicit
 that a claim-verification pass proposes and never applies. This is the proposal.
 
-107 findings. They are not all defects — the last two sections record places where the
+107 findings. **Status as of the September 2025 ingest: all of them are closed.** The
+serious ones — three outright contradictions, one mathematical error, two internal
+contradictions, and the pellet-metaphor misattribution on the skill's signature passage —
+were fixed in a dedicated commit series before phase 4. A second pass afterwards, checking
+each finding against the passage as it now stands rather than against a commit message,
+found nine still open (six in `parser-combinators.md`, two in `grammar-inference.md`, one
+in `peg-packrat.md`) plus one secondary-citation slip in `filters-and-detectors.md`; each
+was re-verified against its source PDF and fixed. Finding 82, the Dejector construction,
+was placed rather than corrected. One scope omission is knowingly left: Bogk section 4
+names four further cycle sources beyond the three the tree records, and "the three
+*cheapest* cycles" is judged to carry the partiality adequately.
+
+They are not all defects — the last two sections record places where the
 tree is *more* careful than its source, and places where a citation is available and
 simply was not made. Both are worth knowing before anyone edits.
 
@@ -72,6 +84,7 @@ wants one editing pass rather than four separate fixes.
 
 10. "werewolf files" -- anantharaman-polydoc-2023 credits Carmony et al. and Jana and
     Shmatikov.
+    **DONE.** Both the prose and the PolyDoc Sources entry now credit Carmony et al. and Jana and Shmatikov.
 
 ## SCOPE OMISSIONS WORTH ADDING TO THE PROSE
 
@@ -145,6 +158,7 @@ wants one editing pass rather than four separate fixes.
     space is INFINITE once there is an accumulator.
 23. `grammar-inference.md`: DFA extraction from a trained network is
     curley-posthoc-inference-2016's FUTURE WORK, not its result.
+    **DONE.** Now framed as an established line of work that Curley and Harang *propose* for their own network in Section V, with the robustness caveat; the Sources entry says future work rather than result.
 
 ### OVERSTATED, continued
 
@@ -153,6 +167,7 @@ wants one editing pass rather than four separate fixes.
     already states this correctly and could be cross-referenced.
 25. `grammar-inference.md`: "RFC 3986 bounds neither the length nor the structure of
     authority, path, query or fragment" is overstated ON STRUCTURE.
+    **DONE.** Now "constrains each component's character classes and shape, but bounds no component's length".
 26. `grammar-inference.md`: "Either result alone denies identification in the limit" is
     FAITHFUL TO THE PAPER AND UNSOUND IN IT. Finite thickness and finite elasticity are
     SUFFICIENT conditions; Gold's superfinite result is what carries the conclusion. Fixing
@@ -272,13 +287,16 @@ wants one editing pass rather than four separate fixes.
     names `many` there: S3 attributes the failure to object-parsing recursion induced by an
     indirect /Length, while `many` is the S2.1 problem over token lists. Misattributed in
     detail, SUPPORTED IN SUBSTANCE.
+    **DONE.** Now attributes the failure to object parsing recursing through a stream `/Length` that is an indirect reference, which is what section 3 describes; `many` is no longer named.
 48. `peg-packrat.md` L105-107: "which the context-free languages do not have" is true and
     standard but NOT IN ford-peg-2004. Claim as standard theory, not as Ford.
+    **DONE.** The union/intersection/complement closure is Ford's and is attributed to him; the contrast with the context-free languages is marked as standard theory.
 
 ### NAMING SLIPS
 
 49. `parser-combinators.md` L183-185 says "`scan` ... forward or backward". Parsley has TWO
     primitives, scan(c) and scanR(c).
+    **DONE.** Both `scan(c)` and `scanR(c)` are named, in prose and in Sources, with the paper's note that they carry no explicit bound.
 50. `trust-chains.md` L101 says "seek or scan". PARSLEY HAS NO SEEK.
 
 ### DROPPED CAVEATS THAT CHANGE A BASE RATE
@@ -404,6 +422,7 @@ wants one editing pass rather than four separate fixes.
     the memory unsafety was in the emitted C". chifflier-parsers-2017 says only that the bug
     "was possible because of the use of an unsafe programming language, despite using a
     parser generator (Ragel)".
+    **DONE.** Now states Chifflier's actual reading -- possible because of the unsafe implementation language despite the generator -- and says he does not locate the defect further.
 76. `lua-idioms.md`: "a one-character mutation of a correct HTML escaper". Listing 16 adds a
     leading space to ALL FOUR KEYS -- four characters.
 77. `lua-idioms.md`: Costin writes "non-trivial to determine ... using pure static
@@ -475,13 +494,16 @@ wants one editing pass rather than four separate fixes.
     construction. "1 to 16 CRC'ed blocks" should be blocks OF 1 TO 16 BYTES, with 0-255 the
     payload lengths the one-byte length field can express. Replacement wording is in the
     note.
+    **DONE.** Now "CRC'ed blocks of size 1 to 16, extended to parsers for sizes 0 to 255", matching the deck.
 
 ### SCOPE SLIPS
 
 88. `parser-combinators.md` L73-76: slide 14 says AFL's resource exhaustion was in HAMMER,
     since fixed -- not in the DNP3 parser.
+    **DONE.** Prose and Sources now say AFL found the length-driven resource exhaustion **in Hammer itself, since fixed**, against the count-field integer overflow found by directed tests.
 89. `parser-combinators.md` L258-262 gives three of ELFbac's four policy rules, dropping
     "only the OS may write to the input buffer".
+    **DONE.** All four rules, including "only the OS may write to the input buffer".
 
 ### THE TREE IS MORE CAREFUL THAN ITS SOURCE (do not "correct" toward the source)
 

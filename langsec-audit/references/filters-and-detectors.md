@@ -137,8 +137,10 @@ Be precise about the claim, because overselling it is how this work loses its bu
 
 - A well-formed artifact can be entirely malicious. Structural checks say nothing about a
   valid document carrying a phishing payload, a valid archive containing a signed
-  backdoor, or a malicious sub-format wrapped correctly. Werewolf files are the design
-  target of anyone building these, and structural detection does not see them.
+  backdoor, or a malicious sub-format wrapped correctly. Werewolf files — the term is
+  Carmony and colleagues', reported by PolyDoc, which also credits Jana and Shmatikov for
+  the same shape — are the design target of anyone building these, and structural
+  detection does not see them.
 - A malformed artifact is usually just badly written. Most real traffic diverges from its
   specification somewhere. Where a study reports a benign base rate, check whether the
   benign population is the same corpus as the malicious one — in the PDF work below it is
@@ -291,9 +293,9 @@ well-formed message is dropped, which this file has been asserting only in its f
 
 - P. Anantharaman, R. Lathrop, R. Shapiro, M. E. Locasto. PolyDoc: Surveying PDF Files
   from the PolySwarm Network. LangSec 2023 — the malformation/malice association, the
-  benign error base rate, the uncategorized-error finding, werewolf files as the design
-  target structural detection does not see, and tracing parsers to obtain structural
-  features.
+  benign error base rate, the uncategorized-error finding, and tracing parsers to obtain
+  structural features. Werewolf files as the design target structural detection does not
+  see are reported there but credited by it to Carmony et al. and to Jana and Shmatikov.
 - A. Shepard. PDF Error Ontology trees for SAFEDOCS, 2020 —
   `gitlab.special-circumstanc.es/andrea/error-ontology`, a worked parser-error taxonomy
   with per-tool patterns, and a reasonable starting point for building one.

@@ -68,20 +68,20 @@ Conflating the two is why "grammar inference is impossible" gets said in rooms w
 something useful was available.
 
 Curley and Harang's demonstration is the one to reach for. URIs are context-free in
-general — RFC 3986 gives a grammar for the components but bounds neither their length nor
-their nesting, so the candidate class stays infinite — and it fails both standard positive
-criteria outright. It has no **finite thickness**: the string `/` is a member of every
-candidate URI language, so observing it narrows nothing, and a class where a string sits
-in infinitely many languages cannot be narrowed at all. It has **infinite elasticity**:
-let each w_n be a path element of length n and each L_n a URI set whose first path segment
-is shorter than n, and every prefix of the sequence lies inside L_n while w_n does not.
-Take care with what those two facts do: finite thickness and finite elasticity are
-*sufficient* conditions for positive-data inferability, so failing them removes the
-guarantee rather than proving the class unlearnable — the conclusion rests on Gold's
-superfinite result, which the class also falls under. Kearns and Valiant then close the
-probabilistic escape as well — PAC-learning DFAs is cryptographically hard, reducible to
-the Diffie-Hellman assumption, so PAC-learning any class containing them is at least that
-hard.
+general — RFC 3986 constrains each component's character classes and shape, but bounds no
+component's length, so the candidate class stays infinite — and it fails both standard
+positive criteria outright. It has no **finite thickness**: the string `/` is a member of
+every candidate URI language, so observing it narrows nothing, and a class where a string
+sits in infinitely many languages cannot be narrowed at all. It has **infinite
+elasticity**: let each w_n be a path element of length n and each L_n a URI set whose
+first path segment is shorter than n, and every prefix of the sequence lies inside L_n
+while w_n does not. Take care with what those two facts do: finite thickness and finite
+elasticity are *sufficient* conditions for positive-data inferability, so failing them
+removes the guarantee rather than proving the class unlearnable — the conclusion rests on
+Gold's superfinite result, which the class also falls under. Kearns and Valiant then close
+the probabilistic escape as well — PAC-learning DFAs is cryptographically hard, reducible
+to the Diffie-Hellman assumption, so PAC-learning any class containing them is at least
+that hard.
 
 A three-layer character LSTM then learned the URIs of one Apache server anyway: novel URIs
 — ones absent from training — classified into response classes at about 95% against a
@@ -120,9 +120,14 @@ because they say different things. Compression — bits per character against a
 character-frequency baseline — measures how much structure was found, and a large gap is
 evidence the format is far simpler than its class. Classification accuracy measures
 whether the model can stand in for a recognizer, and belongs beside a ceiling (below).
-Finite-state machines can be extracted from a trained network, and that is the artifact to
-ask for if the goal is a filter: a DFA can be inspected, diffed against a specification
-and deployed cheaply where the network cannot.
+Extracting a finite-state machine from a trained network is an established line of work,
+and it is the artifact to ask about if the goal is a filter, since a DFA can be inspected,
+diffed against a specification and deployed cheaply where the network cannot. Treat it as
+a direction rather than a deliverable: Curley and Harang propose it for their own LSTM as
+future work, note the extraction methods may not be robust enough to yield a minimal or
+unambiguous machine, and set the bar at extracting *enough* of one to be useful — their
+worked hypothetical is a machine catching 80% of malicious requests, well below the
+network's own rate.
 
 **Fuzzing.** A coverage-guided fuzzer is a language learner nobody labels as one. It
 searches for inputs that reach new code, and reaching code is what being in the accepted
@@ -352,7 +357,9 @@ matter how sophisticated the learner.
   Post-Hoc LangSec. LangSec / IEEE SPW 2016 — Angluin's approximate-fingerprints result,
   the URI class failing finite thickness and infinite elasticity, Kearns and Valiant
   closing the PAC escape through the Diffie-Hellman assumption, the character LSTM that
-  learned one server's URIs anyway, and the Bayes error rate as a ceiling that is itself
+  learned one server's URIs anyway, their Section V proposal to extract a finite-state
+  machine or a DFA from that network as future work rather than as a result, and the Bayes
+  error rate as a ceiling that is itself
   a scoping finding.
 - P. Wyatt. Work in Progress: Demystifying PDF Through a Machine-Readable Definition.
   LangSec / IEEE SPW 2021 — transcription as the one method producing the specification's
