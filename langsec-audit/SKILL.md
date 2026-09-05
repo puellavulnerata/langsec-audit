@@ -7,9 +7,11 @@ description: >-
   parser, deserializer, decoder, lexer, protocol handler, file-format reader, wire
   struct, state machine driven by untrusted input, TLV or length-prefixed data,
   ASN.1/DER, protobuf, JSON, XML, HTTP, or any code path that consumes bytes from an
-  attacker-controlled source — including when the request is phrased as an ordinary
-  code review, a "does this look right" question, a bug hunt, or a request to add a
-  field to an existing format.
+  attacker-controlled source — including code that parses, rather than merely relays,
+  the output of a language model or a tool call, which arrives from outside the trust
+  boundary with nothing upstream of it able to reject. Applies when the request is
+  phrased as an ordinary code review, a "does this look right" question, a bug hunt,
+  or a request to add a field to an existing format.
 allowed-tools: [Read, Grep, Glob, "Bash(rg:*)", "Bash(grep:*)", "Bash(find:*)",
   "Bash(file:*)", "Bash(wc:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(sed -n:*)",
   "Bash(sort:*)", "Bash(uniq:*)", "Bash(strings:*)", "Bash(nm:*)", "Bash(objdump:*)",
@@ -85,6 +87,14 @@ needed — Step 1's no-failure-mode stage, Step 7's no-validated-type,
 `context-sensitivity.md` for cross-field schema constraints and the SQL and shell sinks
 all apply unchanged. What is different is that nothing upstream can reject, so the
 recognizer at the boundary is the only one there is.
+
+Relaying is not parsing, and the distinction is what bounds this. Tokens streamed to a
+display, appended to a log, or handed back to the caller unexamined have no recognizer to
+audit and no accept-set to compare against — there is nothing here for the skill to say.
+The trust boundary is crossed at the point where something reads structure out of those
+bytes: a field extracted, a tool name dispatched on, an argument coerced to a type, a
+fragment concatenated into a query. Audit that point, not the call that produced the
+bytes.
 
 **Source review cannot establish a recognizer boundary against a physical adversary.**
 Where the threat model includes fault injection, the instruction stream itself is
