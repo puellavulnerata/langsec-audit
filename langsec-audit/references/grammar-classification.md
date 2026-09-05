@@ -33,11 +33,11 @@ discovering the class of one you already wrote.
 Two qualifications on the table, both of which come up in real classification arguments.
 
 **A class is a worst case, not a prediction.** "Context-sensitive" in the table means the
-general case is intractable; particular context-sensitive languages are not. Length-prefixed
-formats are the instance that matters — provably not context-free, and still recognizable in
-linear time by a finite automaton with counters. Report the class, then report the machine
-the format actually needs, because the second is what the code gets compared against.
-`context-sensitivity.md` has the construction.
+general case is intractable; particular context-sensitive languages are not.
+Length-prefixed formats are the instance that matters — provably not context-free, and
+still recognizable in linear time by a finite automaton with counters. Report the class,
+then report the machine the format actually needs, because the second is what the code
+gets compared against. `context-sensitivity.md` has the construction.
 
 **Parse time and decidable agreement are separate axes.** The table reads as a single
 ladder on which everything worsens together. It is not one. Parsing expression grammars —
@@ -48,11 +48,48 @@ it fast" is therefore no evidence that two implementations can be shown to agree
 `peg-packrat.md` covers the formalism.
 
 **Bounding a field does not lower the class in any useful sense.** ASN.1 caps a length at
-2^1008 − 1, which makes the set of well-formed encodings finite and therefore regular. True,
-and worth nothing: the automaton is astronomical, no tool builds it, and the recognizer
-anyone actually writes is the one for the unbounded language. The same answer disposes of
-"our nesting depth is capped, so it's regular" and "the field is only 16 bits." Classify by
-the machine the recognizer has to be.
+2^1008 − 1, which makes the set of well-formed encodings finite and therefore regular.
+True, and worth nothing: the automaton is astronomical, no tool builds it, and the
+recognizer anyone actually writes is the one for the unbounded language. The same answer
+disposes of "our nesting depth is capped, so it's regular" and "the field is only 16
+bits." Classify by the machine the recognizer has to be.
+
+## A rung the table does not name
+
+Between deterministic context-free and regular sits a class the Chomsky table has no row
+for and which is the right target for a format you control: the **visibly pushdown**
+languages. The defining property is a partition of the alphabet — every token is a *call*,
+a *return*, or *plain* — fixed in advance, so the stack discipline is visible in the token
+stream rather than decided by the parser. What that buys is what the table's rightmost
+column is about: visibly pushdown languages are closed under intersection and complement,
+and their equivalence is decidable, which is exactly the property Rule 3 needs and which
+nondeterministic context-free does not have.
+
+The Step 2 test is decidable by inspection, which is unusual enough to be worth stating:
+**can you tell, from a token alone, whether it opens a construct, closes one, or
+neither?** If yes, the format is a candidate. If the same token sometimes opens and
+sometimes closes, it is not, and that is a concrete thing to report about a format the
+project controls.
+
+Three defects push a format off the rung, and all three are recognizable in a grammar:
+
+- **Multi-token delimiters** — Ada's `END IF`, where the closing construct is two tokens
+  and neither alone is a return.
+- **An opening delimiter reached only through a nonterminal**, so whether a token opens
+  depends on context rather than on the token.
+- **Non-nesting constructs** that cross rather than nest.
+
+Jia and Tan report 241 of 396 ANTLR grammars converting automatically, about 61%, with the
+rate falling as grammars grow. The calibration matters more than the rate: **the
+complexity is conserved, not removed.** Any context-free grammar converts given an
+arbitrary tagger, so a conversion is only worth something if the tagger is simple — and
+the tagger, normalizer or tokenizer that assigns the partition is **part of the
+recognizer** and is itself a differential site. A pipeline that tags then parses has two
+components that must agree (`differentials.md`).
+
+Read this rung alongside the wider systematization in the corpus: the classes below and
+around context-free proliferated long after the Chomsky hierarchy, and a format sitting
+awkwardly on the table is often sitting exactly on one of them.
 
 ## Classify the recognizer too
 
@@ -82,6 +119,26 @@ Bratus, Patterson and Shubina supply the half that matters here: the code receiv
 indistinguishable from a virtual machine. Classifying the input language without
 classifying the recognizer tells you only half of what the pair is capable of.
 
+Recording the recognizer's class is easier said than done, and there is one mechanical way
+to approach it. Torrey and Miodownik's Moka work uses LLVM passes to classify functions by
+the computational power they actually use — provably-halting, or not — over the Linux
+kernel. Two things from it are method rather than result, and both transfer:
+
+- **The denominator must be reachability from the trust boundary**, not lines of code and
+  not a CPU profile. A function that is 90% of the binary and unreachable from untrusted
+  input is not 90% of the problem.
+- **"Undecided" is a required third bucket.** A classifier that reports only "bounded" and
+  "unbounded" is hiding its own coverage, and the undecided pile is where the complex
+  parsers land.
+
+Their companion result gives the base rate that makes this worth doing: only **11.2% of
+loops in the Linux 4.4 x86 kernel were not provably terminating**, and they clustered in
+dispatch, UI and scheduling code. That turns "this input path has no depth bound" from a
+stylistic objection into an anomaly — most loops in a large real codebase *are* provably
+bounded, so the ones that are not stand out. Their own honest caveat generalizes: an
+automatic power restriction covers only what it can prove things about, and what it cannot
+prove things about is the complex parser.
+
 ## Vocabulary for the report
 
 Three parser properties worth naming precisely, because "the parser is correct" hides
@@ -93,6 +150,27 @@ which one is missing:
   interoperability bug that becomes a differential once someone fixes it.
 - **Termination**: it halts on every input, in the language or not. A failure here is a
   denial of service, and it is only guaranteed below the top rung.
+
+## The parsing library is inside the trust boundary
+
+One more component belongs in the classification, and it is the one nobody classifies: the
+parser generator or parsing library itself. Paranjpe and Tan stress-tested several with
+mutated grammars and found nine bugs across five libraries — including **two LALR
+implementations disagreeing about membership for the same grammar**. The grammar was not
+ambiguous and the disagreement was not about the format; the libraries were wrong.
+
+The audit consequences are small and sharp:
+
+- **A backend or algorithm switch in a diff is a change to the accepted language.** Lark's
+  `parser=` argument, a `%glr-parser` directive, a switch from LALR to GLR "for
+  compatibility" — each changes what the program accepts, and none of them looks like a
+  parser change in review.
+- Where two components use different libraries over the same grammar, that is a
+  differential even though the grammar is shared.
+
+Their caveat is worth carrying: none of the nine bugs was shown to be a security bug, and
+grammars with semantic actions were not tested. It is a reason to check, not a reason to
+report a finding.
 
 ## Red flags that raise a format's power
 
@@ -174,13 +252,37 @@ grammar the code actually implements. Vehicles:
   Bleichenbacher signature forgery is what an ad hoc padding check gets you instead.
 
 Where the code is the only artifact there is, `grammar-inference.md` covers what can be
-recovered from it, from a corpus of traffic, or from a fuzzing run, and which claims each of
-those actually supports.
+recovered from it, from a corpus of traffic, or from a fuzzing run, and which claims each
+of those actually supports.
 
 A grammar that exists only in a reviewer's head is the condition the audit is meant to
 end.
 
 ## Sources
+
+- X. Jia, G. Tan. C2VPG: Translating Practical Context-Free Grammars into Visibly Pushdown
+  Grammars by Order-Based Tagging. LangSec / IEEE SPW 2025 — visibly pushdown grammars as
+  a designable class with closure under intersection and complement, the token-alone test,
+  the three defects that push a format off it, the 241-of-396 conversion rate, and the
+  conservation of complexity into the tagger.
+- Z. S. Lucas, P. Anantharaman, S. W. Smith. Seventy Years of Parsing: Theoretical and
+  Practical Consequences. LangSec / IEEE SPW 2026 — the wider systematization of classes
+  that appeared after the Chomsky hierarchy, and structural equivalence of two
+  context-free grammars being decidable where language equivalence is not.
+- A. Paranjpe, G. Tan. Bohemia — A Validator for Parser Frameworks. LangSec / IEEE SPW
+  2021 — nine bugs across five parsing libraries, including two LALR implementations
+  disagreeing about membership for one grammar. None was shown to be a security bug, and
+  grammars with semantic actions were not tested.
+- J. I. Torrey, J. Miodownik. Research Report: Analysis of Software for Restricted
+  Computational Environment Applicability. LangSec / IEEE SPW 2016 — LLVM-pass
+  classification of functions by computational power, reachability from the trust boundary
+  as the denominator, and "undecided" as a required third bucket.
+- J. I. Torrey, M. P. Bridgman, T. Tuzel. Research Report: Hardware-Enforcement of
+  Walther-Recursive Program Functions. LangSec / IEEE SPW 2017 — 11.2% of Linux 4.4 x86
+  kernel loops not provably terminating, clustered in dispatch, UI and scheduling.
+- R. McGeer. Safety to the Weak! Security Through Feebleness. LangSec / IEEE SPW 2016
+  (slides) — verification cost as a ladder distinct from the Chomsky ladder; a different
+  axis, and the two should not be merged.
 
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — every unambiguous
