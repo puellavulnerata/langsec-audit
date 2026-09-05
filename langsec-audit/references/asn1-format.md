@@ -64,7 +64,7 @@ is itself ambiguous unless the profile is named.
 **The recurring finding is a reader that claims DER and accepts BER.** It accepts a
 strictly larger language than the specification it cites, and it is a differential with
 every stricter peer. Where the encoding is authenticated, it is worse than a differential:
-see the signed-versus-re-encoded case in `differentials.md`.
+see the signed-versus-re-encoded case in `second-parsers.md`.
 
 ## Length, depth, and arithmetic
 
@@ -115,7 +115,7 @@ for an audit:
 - Are embedded NULs handled? The null-prefix attack — a CN of
   `bank.example\0.attacker.example` validating as one name and displaying as another — is
   exactly terminator-versus-length confusion between a length-prefixed ASN.1 string and a
-  C string, and it is in `differentials.md` for that reason.
+  C string, and it is in `second-parsers.md` for that reason.
 
 ## Open types are declared context-sensitivity
 

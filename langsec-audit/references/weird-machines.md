@@ -94,9 +94,10 @@ and that is where the machines are. Historically productive places:
 - Archive directories: ZIP's central directory versus local headers, tar extended
   headers.
 - Font programs: TrueType and OpenType hinting bytecode is a genuine VM.
-- Hardware-adjacent structures interpreted by the machine itself, including page tables
-  and descriptor tables, which have been shown to compute without executing any
-  instructions.
+- Hardware-adjacent structures interpreted by the machine itself. The x86 MMU is the
+  worked case: its configuration tables are rich enough to program any Turing-complete
+  computation, with no bugs involved and no instructions executed — the logic was designed
+  for a specific purpose and validated for it, and does far more than intended.
 
 The common feature is an offset, index, or pointer field. See the corresponding red flag
 in `grammar-classification.md`: once a field names a position, the input is a graph and
@@ -338,6 +339,11 @@ whether the state carried across messages is rich enough to compose those steps 
 primitive — which is the thing to report, rather than assert.
 
 ## Sources
+
+- S. Bratus, M. L. Patterson, A. Shubina. The Bugs We Have to Kill. USENIX ;login: 40(4),
+  2015 — the x86 MMU whose configuration tables can be programmed to any Turing-complete
+  computation, citing Bangert and colleagues' instruction-less computation, as the case
+  where intended hardware logic supplies a machine nobody put there.
 
 - M. Boddy, J. Carciofini, T. Carpenter, A. Mahrer, R. Peroutka, K. Nelson. Work In
   Progress: Discovering Emergent Computation Across Abstraction Boundaries. LangSec / IEEE

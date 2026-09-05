@@ -44,7 +44,7 @@ The consequence for signing is sharper than JSON's, because the existence of a d
 canonical form invites people to rely on it: a signer using one rule and a verifier using
 the other produce different bytes for the same map. Where COSE is in use, the profile must
 name which deterministic encoding applies, and the safe implementation still verifies over
-the received octets rather than a re-encoding. See `differentials.md`.
+the received octets rather than a re-encoding. See `second-parsers.md`.
 
 ## Map keys are the CBOR-specific hazard
 

@@ -4,6 +4,14 @@ Phase 3 of `tasks/backfill-citations.md`. Every mention in `mentions.md` gets ex
 of **resolved** (one index id), **ambiguous** (two or more candidates), or **unresolved**
 (no candidate in the index).
 
+**Line numbers are as of the backfill run and have not been maintained.** The September
+2025 ingest edited every reference file and split `differentials.md`, so the numbers below
+no longer locate the passages they were written against — several rows filed under
+`references/differentials.md` describe text that now lives in `references/second-parsers.md`.
+The justification text is the durable key: each quotes what the source actually says, which
+is what a later reader needs. Re-keying was judged not worth doing, since the numbers go
+stale again on the next edit.
+
 Method note: first pages were the basis for phase 1, but resolving 223 mentions against 30
 papers on first pages alone would have meant guessing. So a full-text grep index was built
 over the corpus (`pdftotext -layout`, searched with fixed strings — no paper bodies were
@@ -88,7 +96,7 @@ unresolved**, pending a decision on whether that category joins the index too.
 | 123–131 | resolved | `goodspeed-phantom-boundaries-2014` | The paper's abstract makes exactly this point about the PHY decoder. |
 | 133–143 | resolved | `goodspeed-phantom-boundaries-2014` | The mention names Goodspeed and the 802.15.4 chip-rotation result, which is the paper's subject; the corpus filename `8th-of-a-nybble` is the eighth-of-a-symbol shift. |
 | 145–150 | resolved | `goodspeed-phantom-boundaries-2014` | The abstract states it: "An important property implicitly expected … is that SDUs are passed to the next layer only if the encapsulating PDUs … were received exactly as transmitted by the sender." |
-| 193–198 | unresolved | — | No corpus paper discusses the Android Master Key bugs. |
+| 193–198 | resolved | `bratus-input-frontier-2014` | The article states it directly: the Android Master Key bugs "featured a Java library cryptographic signature verifier and a C++ installer, both of which interpreted the compressed archive—but disagreed regarding its contents." Recorded as unresolved by the backfill run and corrected by the ingest; the passage now lives in `second-parsers.md` and carries the citation. |
 | 201–204 | unresolved | — | See asn1-format.md 113–116. |
 | 219–222 | ambiguous | `sassaman-postel-patch-2012`, `sassaman-halting-problems-2011` | Bug-compatibility-as-accept-set is argued in both. |
 | 277–282 | resolved | `poll-session-languages-2015` | E-passports, state-machine inference and fingerprinting from abnormal-session responses are the paper's own material. |
@@ -329,7 +337,7 @@ unresolved**, pending a decision on whether that category joins the index too.
 | 63–65 | resolved | `bratus-shotgun-parsers-2012` | The deck names him: "Best ex.: Mario Heiderich". |
 | 74–79 | resolved | `hallberg-hammer-ics-2016` | DNP3 group/variation is the deck's format. |
 | 87–89 | resolved | `bratus-input-frontier-2014` | The article carries it: "the DWARF format and logic to describe how to unwind the stack … drive the execution of the processing". |
-| 96–98 | unresolved | — | The page-table/descriptor-table weird machine is in no corpus paper. |
+| 96–98 | resolved | `bratus-bugs-to-kill-2015` | The article carries the x86 MMU result: its features "are so rich that the configuration tables it interprets can be used to program anything—any Turing-complete computation", citing Bangert and colleagues. Recorded as unresolved by the backfill run and corrected by the ingest. |
 | 128–130 | ambiguous | `bratus-shotgun-parsers-2012`, `vanegue-weird-machines-pcc-2014` | Resynchronisation as a machine step is implied by both. |
 | 133–138 | resolved | `vanegue-weird-machines-pcc-2014` | The mention names Vanegue; prefix/suffix/non-contiguous is that paper's formalisation. |
 | 147–151 | resolved | `vanegue-weird-machines-pcc-2014` | The transducer-game model is the paper's. |

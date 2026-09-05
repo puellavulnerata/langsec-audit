@@ -19,10 +19,10 @@ and an installer, a scanner and an unpacker, an indexer and a reader — can be 
 archive where each sees a different set of files.
 
 That is the mechanism behind the Android Master Key family, already noted as a trust-chain
-case in `differentials.md`. The audit action is concrete: **enumerate every component that
-opens the archive, determine which directory each trusts, and report a mismatch as a
-finding even without a proof-of-concept.** The safe implementation cross-checks the two and
-rejects on any disagreement rather than picking a winner.
+case in `second-parsers.md`. The audit action is concrete: **enumerate every component
+that opens the archive, determine which directory each trusts, and report a mismatch as a
+finding even without a proof-of-concept.** The safe implementation cross-checks the two
+and rejects on any disagreement rather than picking a winner.
 
 ## Finding the end is itself ambiguous
 
@@ -56,8 +56,8 @@ answer. Where content-type or magic-byte checks gate an upload, that is the gap.
 
 ## Paths, links, and modes
 
-The entry name is an attacker-controlled string that most extractors turn into a filesystem
-path:
+The entry name is an attacker-controlled string that most extractors turn into a
+filesystem path:
 
 - **Zip slip**: `..` segments and absolute paths. Resolve the joined path and check
   containment with a normalized prefix comparison *before* opening the output file, not
@@ -65,9 +65,9 @@ path:
 - **Backslashes** are separators on Windows and ordinary characters elsewhere, so one
   extractor's flat filename is another's traversal.
 - **Symlinks.** Unix mode bits in the external attributes can mark an entry as a symbolic
-  link whose target is its content. Extract entry A as a symlink to `/etc`, then entry B as
-  `A/passwd`, and the write escapes the destination without any `..` appearing in a name.
-  Refuse symlink entries unless the format genuinely needs them.
+  link whose target is its content. Extract entry A as a symlink to `/etc`, then entry B
+  as `A/passwd`, and the write escapes the destination without any `..` appearing in a
+  name. Refuse symlink entries unless the format genuinely needs them.
 - **Modes** including setuid and setgid can be carried in the external attributes and
   applied by extractors that honour them.
 - **Duplicate entry names** are permitted. Which one lands on disk depends on extraction
@@ -77,9 +77,9 @@ path:
 ## Resource bounds
 
 - The compression ratio is unbounded — deflate reaches roughly 1000:1, and nesting
-  archives multiplies it. The declared uncompressed size in the header is attacker-supplied
-  and need not match what actually comes out, so checking it before extracting is not a
-  bound. **Bound the bytes written**, during extraction, and abort.
+  archives multiplies it. The declared uncompressed size in the header is
+  attacker-supplied and need not match what actually comes out, so checking it before
+  extracting is not a bound. **Bound the bytes written**, during extraction, and abort.
 - Bound entry count as well; a directory of millions of empty entries costs nothing to
   send.
 - Compression methods beyond stored and deflate — bzip2, LZMA, XZ, Zstandard, and the
@@ -99,12 +99,13 @@ different names.
 
 The rule from `differentials.md` applies in its strongest form here: verification and use
 must operate on the same bytes, chosen once. In practice that means the verifier should
-hand the consumer the entry it validated, rather than both independently asking the archive
-for "the entry named X."
+hand the consumer the entry it validated, rather than both independently asking the
+archive for "the entry named X."
 
 ## What to recommend
 
-- One extraction path in the whole system, with every other component consuming its output.
+- One extraction path in the whole system, with every other component consuming its
+  output.
 - Cross-check local headers against the central directory and reject on disagreement.
 - Reject absolute paths, `..` segments, backslashes, symlink entries, and duplicate names
   outright — that is a definable subset of ZIP, which is the recommendation

@@ -51,7 +51,7 @@ Each part carries its own headers, and `Content-Disposition` in particular:
   some parsers still honour base64 or quoted-printable. Where an inspection layer does not
   decode and the application does, the inspection layer is examining a different document
   — the historical antivirus and WAF evasion, and structurally identical to the
-  canonicalization-gap entry in `differentials.md`.
+  canonicalization-gap entry in `second-parsers.md`.
 - Nested `multipart/*` inside a part, with its own boundary and its own depth.
 
 ## There is no length
@@ -87,7 +87,7 @@ Multipart bodies sit inside HTTP requests, so the framing questions compound: a
 `Content-Length` disagreeing with `Transfer-Encoding`, or a chunked body whose chunk
 boundaries do not align with part boundaries, gives a front end and an origin two
 different views of where the body ends. That is request smuggling, and it is already in
-`differentials.md` under proxy-versus-origin; multipart adds a second delimiter layer for
+`second-parsers.md` under proxy-versus-origin; multipart adds a second delimiter layer for
 the two components to disagree about.
 
 ## The envelope is the bypass, not the payload

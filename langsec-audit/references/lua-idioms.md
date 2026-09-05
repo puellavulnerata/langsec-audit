@@ -201,7 +201,7 @@ finding:
 - `ngx.re` is PCRE, not Lua patterns, with its own option letters: `a` for anchored, `j`
   for JIT, `o` for compile-once. Unanchored is the default here too.
 - `ngx.unescape_uri` and the proxy's own decoding are two decoders of the same bytes; the
-  canonicalization rules in `differentials.md` apply directly.
+  canonicalization rules in `second-parsers.md` apply directly.
 
 ## Runtime fragmentation
 

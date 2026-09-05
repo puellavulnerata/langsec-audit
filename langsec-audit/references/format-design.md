@@ -176,7 +176,7 @@ vulnerabilities *might persist unnoticed* for decades in that gap, which is the 
 finding as Step 1's "assumptions inherited from a caller."
 
 Signature verification is the sharpest instance, because a trust chain is a chain of
-parsers. See the trust-chain section of `differentials.md`.
+parsers. See "Where a second parser hides" in `second-parsers.md`.
 
 ## Extension mechanisms that cannot raise the class
 

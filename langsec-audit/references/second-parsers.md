@@ -158,8 +158,9 @@ authenticated bytes and the interpreted bytes are not the same bytes.
 sit inside a container, their locations are computed from the container's metadata, so
 verification depends on every component reading that metadata identically — verifier,
 extractor, installer, indexer, scanner. The Android Master Key bugs are the clean
-instance: a Java library verified a signature over an archive and a C++ installer
-extracted it, and they disagreed about the contents. A signature only attests to what a
+instance, and Bratus and colleagues use them for exactly this point: a Java library
+cryptographic signature verifier and a C++ installer both interpreted the compressed
+archive and disagreed about its contents. A signature only attests to what a
 parser said the bytes were. `trust-chains.md` has the shape in full.
 
 **Two normalization rules with no stated precedence.** This one produces a differential
@@ -213,6 +214,12 @@ verification are reached by different inputs: a scanner that gives up where a re
 repairs is a filter with a documented bypass.
 
 ## Sources
+
+- S. Bratus, T. Darley, M. E. Locasto, M. L. Patterson, R. Shapiro, A. Shubina. Beyond
+  Planted Bugs in "Trusting Trust": The Input-Processing Frontier. IEEE Security & Privacy
+  12(1), 2014 — the Android Master Key bugs as a signature verifier and an installer
+  disagreeing about one archive, and the general form: a signature attests to what some
+  parser said the bytes were.
 
 - W. Woodruff, N. Carroll, S. Peters. Differential Analysis of x86-64 Instruction
   Decoders. LangSec / IEEE SPW 2021 — the over-/under-/mis-support taxonomy and the
