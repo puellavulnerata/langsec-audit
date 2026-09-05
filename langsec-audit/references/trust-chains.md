@@ -221,7 +221,7 @@ What makes on-demand parsing defensible, and what to check for:
 The sharp consequence, and the one to carry into a report: **a demand function is a
 differential by construction.** It answers a question about an artifact that the full
 parse would answer too, by a different route, and nothing makes the two agree. Every
-on-demand accessor is a second parser in the sense of `differentials.md`, and belongs in
+on-demand accessor is a second parser in the sense of `second-parsers.md`, and belongs in
 Step 5's inventory alongside the ones that look like parsers.
 
 ## The graph validator has a cost, and a fifth rule shape

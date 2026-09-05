@@ -244,8 +244,10 @@ calls depend on history.
 
 ## Step 5 — Hunt parser differentials
 
-Read `differentials.md` for the catalogue of where differentials hide and how
-they become exploits. Concretely, in this codebase: grep for the format's magic values,
+Read `differentials.md` for what a differential is and how one becomes an exploit, and
+`second-parsers.md` for the catalogue of where the second parser hides — the component that
+decides which format the bytes are, the stage that cannot reject, and the reader who is a
+person. Concretely, in this codebase: grep for the format's magic values,
 tag constants, and field names across the whole tree, since every additional site that
 knows the wire layout is a candidate second parser. Then look for a length computed in
 more than one place, a fast path beside a general path, validation performed on a decoded

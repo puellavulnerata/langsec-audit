@@ -199,7 +199,8 @@ that is Step 3's question arriving from the other side.
 generated parser annotate its result with grammar metadata that a small,
 grammar-independent verifier can re-check. That is worth knowing about wherever a parse
 result crosses a trust boundary or is serialized and read back: the alternative —
-re-parsing on the other side — is a second parser and a differential (`differentials.md`),
+re-parsing on the other side — is a second parser (`second-parsers.md`) and therefore a
+differential (`differentials.md`),
 and re-validating the tree by hand is a shotgun parser operating on structures instead of
 bytes.
 
