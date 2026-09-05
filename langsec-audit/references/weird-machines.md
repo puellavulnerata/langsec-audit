@@ -183,10 +183,19 @@ the stack holds; settle for properties rather than states for anything on the he
 
 Every ingredient above is looked for inside one component. Boddy and colleagues at
 Adventium argue the case that breaks that habit: **correct parsing at every layer, with no
-weird state anywhere, still permits exploitable emergent computation across an abstraction
+weird state anywhere, still leaves exploitable capability reachable across an abstraction
 boundary.** The mechanism is that the concrete layer has transitions the abstract layer's
 interface has no name for, so a composition of two correctly-implemented layers exposes
 behaviour neither of them exposes alone.
+
+Note what this is not. Nothing here is a weird machine in this file's sense — by
+hypothesis there are no unintended states anywhere, and the states being combined are ones
+each layer was designed to have. Reserve *emergent* for capability arising from unintended
+states inside a component, and say **compositional** for capability arising from intended
+states in unintended combination. The distinction is not bookkeeping: it changes the fix.
+A weird machine is closed by taking power away from the input language; a compositional
+exposure is closed at the interface, by giving the abstract layer a name for the
+transitions the concrete one can make.
 
 Their concrete work is CPU microarchitecture, and they mark the protocol-stack reading as
 conjecture rather than result — so cite it for the shape, not for a claim about protocols.
@@ -201,9 +210,10 @@ Two things transfer to an ordinary audit:
   invisible to every grep for the first three.
 
 This is a calibration in both directions. It stops an audit concluding that layer-local
-correctness closes Step 6 — and it stops the opposite over-reach, because emergent
-computation across a boundary is a claim that needs the same three ingredients
-demonstrated, not asserted.
+correctness closes Step 6 — and it stops the opposite over-reach, because a compositional
+exposure is not a weird machine by default. To claim one *arises from* the composition,
+the three ingredients have to be demonstrated at the composed level rather than inherited
+from the fact that two layers meet.
 
 ## Not everything unexpected is a weird machine
 
@@ -221,6 +231,12 @@ where it belongs.
 The distinction is not a technicality. It changes the recommendation: a weird machine is
 removed by taking power away from the input language, an injection by narrowing the
 interface between two components.
+
+Two things are therefore not weird machines, for two different reasons, and naming each
+correctly is what keeps Step 6 credible: an **injection** puts the intended interpreter to
+work on a longer sentence of the language it already accepts, and a **compositional
+exposure** combines states each layer was designed to have. Neither involves a state the
+design never contemplated, which is the thing this file is about.
 
 ## Verification is not immunity
 
