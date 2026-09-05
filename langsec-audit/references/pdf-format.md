@@ -37,10 +37,13 @@ the merged single-`deref` shape and its costs are in `trust-chains.md`.
 - The trailer is located by scanning backwards from EOF for the *last* `startxref`,
   parsing the number after it, and checking that `%%EOF` follows. A second `startxref`
   planted earlier splits readers that take the first (CVE-2022-25641).
-- The search windows are folklore, not standard: roughly a thousand bytes for the header
-  and a few thousand back from EOF for `startxref`, inherited from an old Adobe
-  implementation note. Find the constants in the code and record them as part of the
-  accepted language.
+- The search windows are folklore, not standard, and they have separate origins. The
+  thousand-odd bytes allowed for the header comes from an old Adobe implementation note
+  and years of legacy, not from ISO 32000; going beyond it is itself a differential. The
+  few thousand bytes searched back from EOF for `startxref` is not from that note at all —
+  it reflects implementations seeking a fixed distance from the end and scanning forward,
+  which is also why they must be careful to take the *last* match. Find both constants in
+  the code and record them as part of the accepted language.
 
 ## Two dialects, unbounded updates
 
@@ -90,27 +93,36 @@ code is meant to be, say which, and expect the answer to be "parser."
 
 ## The DOM
 
-Nine basic object types; the object graph is directed and explicitly **not** acyclic,
-since parent pointers and similar back-edges are intended. The edge sets that must be
-acyclic are specific — page-tree `/Kids`, outline `/Next` and `/Prev`, object-stream
-`/Extends` — and the graph-validation stage in `trust-chains.md` is what checks them. Two
-PDF-specific traps for that stage:
+Eight basic object types under ISO 32000 clause 7.3 — boolean, numeric, string, name,
+array, dictionary, stream, null. The object graph they form is directed and, as Tullsen,
+Harris and Wyatt put it, specifically **not** acyclic, since parent references to pages
+and similar back-edges are part of the format's design. The edge sets that must be acyclic
+are specific — page-tree `/Kids`, outline `/Next` and `/Prev`, object-stream `/Extends` —
+and the graph-validation stage in `trust-chains.md` is what checks them. Two PDF-specific
+traps for that stage:
 
 - `/Length` may be an indirect reference, so parsing one object can require resolving
   another, and a self-referential or mutually-referential `/Length` is legal syntax with
   no meaning.
-- An object's declared `/Type` and its actual contents can disagree entirely. Generated
-  checks over a SafeDocs corpus turned up an object declaring itself a structure-tree root
-  while carrying every field of a page — a defect no renderer complains about.
+- An object's declared `/Type` and its actual contents can disagree entirely. Li, Eakman,
+  Garcia and Atman's worked example is an object declaring itself a structure-tree root
+  while carrying every field of a page, reached from a page tree's `/Kids`. Do not assume
+  such a defect is silent: they report that a `/Kids` target of the wrong type makes some
+  readers display blank pages and Adobe Reader display an error. The point is that the
+  disagreement is invisible to a syntax-only parse, not that nothing downstream notices.
 
 ## Ground truth: the Arlington model
 
 The Arlington PDF model is a specification-derived, machine-readable definition of the
 whole object model — roughly 514 objects, 3,551 keys and array elements, and about 40
 declarative predicates encoding several thousand relationship rules, in tab-separated
-text. Benchmarked against Adobe's proprietary DVA definition it surfaced hundreds of
-technical differences; run against a corpus of 200,000-plus files it found requirements
-essentially no writer honoured, and the standard was amended to match.
+text. Benchmarked against Adobe's proprietary DVA definition it surfaced a significant
+number of technical differences — in both directions, since DVA's own heritage is
+undocumented, and DVA drives only Acrobat's preflight syntax check rather than its parser,
+so a difference is not evidence about what that parser accepts. Run against a large
+corpus it found specific requirements extant writers do not honour, such as the thumbnail
+image `/Subtype` key, and the standard was amended to match. Note the scope: Arlington
+covers the document object model, not content streams.
 `grammar-inference.md` has the general case for models of this kind. For a PDF audit
 specifically: generate object-level checks from it, and cite it when asserting what the
 format requires — the cautionary example is a Black Hat talk claiming object streams may
@@ -137,8 +149,13 @@ cross-reference table, which is a dispatch question rather than a parsing one.
   bound the bytes actually produced, during decoding.
 - **Embedded interpreters**: JavaScript, font hinting bytecode, and the Type 4 PostScript
   calculator subset used by function streams. A minimal implementation of the Type 4
-  subset is far less surface than a general PostScript interpreter, and the Arlington
-  model tells you what the subset is.
+  subset is far less surface than a general PostScript interpreter, and Wyatt argues for
+  exactly that substitution — but note that no machine-readable definition of the subset
+  exists to work from. Arlington does not cover it, which Wyatt lists among the model's
+  gaps, observing that such a definition would also have caught a file in the literature
+  using invalid Type 4 PostScript. If the code under audit ships a full interpreter here,
+  the recommendation to narrow it comes with the cost of first writing down what the
+  narrow language is.
 - **Embedded ICC profiles** carry their own tag table of offsets and lengths, with tag
   data reuse permitted and alignment requirements that implementations were found not to
   enforce — a trust chain inside the trust chain, and the mechanism behind working ICC/PDF
@@ -186,7 +203,8 @@ signed bytes.
   and the signature/incremental-update analysis that shadow attacks generalize.
 - P. Wyatt. Work in Progress: Demystifying PDF Through a Machine-Readable Definition.
   LangSec / IEEE SPW 2021 — the Arlington model,
-  `github.com/pdf-association/arlington-pdf-model`.
+  `github.com/pdf-association/arlington-pdf-model`, its DVA comparison and the scope it
+  does not cover, including content streams and the Type 4 PostScript subset.
 - P. Anantharaman, R. Lathrop, R. Shapiro, M. E. Locasto. PolyDoc: Surveying PDF Files
   from the PolySwarm Network. LangSec 2023 — the malformation-versus-malice corpus study.
 - L. W. Li, G. Eakman, E. J. M. Garcia, S. Atman. Accessible Formal Methods for Verified
