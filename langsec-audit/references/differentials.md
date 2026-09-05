@@ -87,67 +87,71 @@ different detector sets, or the same set in a different order, extract different
 from one byte string without either containing a parser bug.
 
 This is `file(1)` and libmagic, MIME sniffing, container demuxing, archive readers that
-accept several compression formats, and every antivirus scanner. The cleanest demonstration
-is Dabrowski, Echizen and Weippl's barcode work: symbols containing two valid codes at once,
-run past thirteen commercial readers, where some consistently returned the inner code, some
-the outer, and several varied between scans of the same symbol.
+accept several compression formats, and every antivirus scanner. The cleanest
+demonstration is Dabrowski, Echizen and Weippl's barcode work: symbols containing two
+valid codes at once, run past thirteen commercial readers, where some consistently
+returned the inner code, some the outer, and several varied between scans of the same
+symbol.
 
 Two properties make this worse than an ordinary differential:
 
 - **Identification often runs on a prefix.** Sniffing the first N bytes is a different
   function from identifying the whole artifact, and the consumer will have the whole
-  artifact. Anything deciding on less input than the consumer sees is a second parser with a
-  smaller domain.
+  artifact. Anything deciding on less input than the consumer sees is a second parser with
+  a smaller domain.
 - **It can be non-deterministic.** In the barcode case the outcome depends on framing and
-  distance; in software it depends on how much of a stream had arrived when the sniff ran, on
-  buffer sizes, on scan order. A differential that reproduces only sometimes is still a
+  distance; in software it depends on how much of a stream had arrived when the sniff ran,
+  on buffer sizes, on scan order. A differential that reproduces only sometimes is still a
   differential, and it is far easier to argue away.
 
 What to recommend: fix the detection order and write it down; decode only the formats the
 application actually needs, since every additional supported format is another way to be
-read; and where more than one detector fires on the same artifact, treat that as grounds for
-rejection rather than as a preference to resolve. Stopping at the first match is the choice
-that hides the ambiguity.
+read; and where more than one detector fires on the same artifact, treat that as grounds
+for rejection rather than as a preference to resolve. Stopping at the first match is the
+choice that hides the ambiguity.
 
-**Redundancy is carrying capacity.** The barcode result rests on a mechanism that generalizes
-past format identification. Forward error correction exists to repair corrupted codewords
-transparently, so an attacker may overwrite up to the correction margin with an entirely
-different message and the host message still decodes bit-for-bit. Nothing above the decoder
-sees corruption, because there is none left by the time the bytes arrive there — a QR symbol
-at its 30% correction level hosts a complete second symbol. This is unlike the
-packet-in-packet family, where the host frame has to be damaged for the interior one to
-surface; here the host is intact and both messages are valid. The reasoning applies wherever
-error correction sits in the stack, including DVB, storage and ECC memory, and to
-non-correcting ignorable space generally, for which see `format-design.md`.
+**Redundancy is carrying capacity.** The barcode result rests on a mechanism that
+generalizes past format identification. Forward error correction exists to repair
+corrupted codewords transparently, so an attacker may overwrite up to the correction
+margin with an entirely different message and the host message still decodes bit-for-bit.
+Nothing above the decoder sees corruption, because there is none left by the time the
+bytes arrive there — a QR symbol at its 30% correction level hosts a complete second
+symbol. This is unlike the packet-in-packet family, where the host frame has to be damaged
+for the interior one to surface; here the host is intact and both messages are valid. The
+reasoning applies wherever error correction sits in the stack, including DVB, storage and
+ECC memory, and to non-correcting ignorable space generally, for which see
+`format-design.md`.
 
 ## A stage that cannot reject is not a recognizer
 
-Some stages on an input path are total functions: every input yields an output and there is
-no failure mode. Forward error correction is the pure case. A block decoder matches the
-received window against the code points and emits the nearest one; it has no invalid-symbol
-output, because producing one would defeat its purpose. Its accepted language is therefore
-everything, which puts it at the top of the ladder by a route nobody notices, and every
-layer above receives well-formed symbols because the decoder supplies them — not because
-the sender did.
+Some stages on an input path are total functions: every input yields an output and there
+is no failure mode. Forward error correction is the pure case. A block decoder matches the
+received window against the code points and emits the nearest one; it has no
+invalid-symbol output, because producing one would defeat its purpose. Its accepted
+language is therefore everything, which puts it at the top of the ladder by a route nobody
+notices, and every layer above receives well-formed symbols because the decoder supplies
+them — not because the sender did.
 
-Goodspeed's 802.15.4 result is what that permits. The chip codes for the sixteen symbols sit
-at maximum Hamming distance in the 32-bit hypercube, which is what makes the code good
-against random errors, and that placement gives the code set a symmetry: rotating any code
-by an eighth of its length yields another valid code, and the sixteen fall into two orbits
-under repeated rotation. Chips arrive as a stream with no enforced word boundaries, so an
-attacker who shifts the transmission by an eighth of a symbol produces a sequence the
-receiver decodes — correctly, with no error indication, at Hamming distance 4 or less
-throughout, well inside the margin the code was chosen for — as a *different* frame,
-preamble and Start of Frame Delimiter included. The received frame can share no symbols at
-all with the transmitted one. The property that makes the code optimal against nature is the
-property that makes it steerable by an adversary.
+Goodspeed's 802.15.4 result is what that permits. Symmetries of this kind are expected of
+optimal error-correcting codes, which place their points as far apart in Hamming distance
+as they can precisely to survive random chip flips — Goodspeed argues from that general
+property rather than computing this code's minimum distance. The symmetry it gives the
+code set is the problem: rotating any code by an eighth of its length yields another valid
+code, and the sixteen fall into two orbits under repeated rotation. Chips arrive as a
+stream with no enforced word boundaries, so an attacker who shifts the transmission by an
+eighth of a symbol produces a sequence the receiver decodes — correctly, with no error
+indication, at Hamming distance 4 or less throughout, well inside the margin the code was
+chosen for — as a *different* frame, preamble and Start of Frame Delimiter included. The
+received frame can share no symbols at all with the transmitted one. The property that
+makes the code optimal against nature is the property that makes it steerable by an
+adversary.
 
 This is the differential nobody looks for, because it is not between two implementations:
-it is between the sender and the receiver of one protocol, possibly running identical code.
-The assumption that the objects the receiving stack constructs are the objects the sending
-stack transmitted is so basic that no specification states it as a security requirement, so
-nothing tests it. Every technique in this file otherwise takes for granted that both sides
-parsed the same bytes.
+it is between the sender and the receiver of one protocol, possibly running identical
+code. The assumption that the objects the receiving stack constructs are the objects the
+sending stack transmitted is so basic that it hardly ever gets explicitly specified as a
+security requirement, so almost nothing tests it. Every technique in this file otherwise
+takes for granted that both sides parsed the same bytes.
 
 Two generalisations past radio:
 
@@ -157,10 +161,11 @@ Two generalisations past radio:
   automaton, the boundaries every higher layer reasons about have no owner.
 - **Every coercing transform on the input path is a candidate.** Unicode normalisation and
   case folding, charset transcoding with replacement characters, lenient numeric parsing,
-  HTML tag-soup recovery, unknown-field skipping, anything that "repairs". Each maps inputs
-  the sender never produced onto outputs the receiver acts on. In Step 1, when recording
-  what has already happened to the bytes, mark which stages can fail and which cannot; the
-  ones that cannot are where the accepted language is wider than anyone's model of it.
+  HTML tag-soup recovery, unknown-field skipping, anything that "repairs". Each maps
+  inputs the sender never produced onto outputs the receiver acts on. In Step 1, when
+  recording what has already happened to the bytes, mark which stages can fail and which
+  cannot; the ones that cannot are where the accepted language is wider than anyone's
+  model of it.
 
 ## Where a second parser hides
 
@@ -272,14 +277,14 @@ Structural findings are stronger than tests, but tests are what convince people:
 
 ## Disagreement is also identity
 
-Not every differential is an exploit, and the ones that are not still belong in the report.
-Implementations differ in how they answer inputs the specification does not cover, and those
-differences identify them. Analysis of electronic passports from ten countries recovered the
-issuing nationality from the error responses returned in abnormal sessions — in a protocol
-designed specifically not to leak that, where the replies to inputs nobody specified turned
-out to be more distinctive than the data the design was protecting. `nmap`'s OS detection is
-the same technique aimed at TCP stacks, and state machine inference has since reproduced the
-distinguishers independently.
+Not every differential is an exploit, and the ones that are not still belong in the
+report. Implementations differ in how they answer inputs the specification does not cover,
+and those differences identify them. Analysis of electronic passports from ten countries
+recovered the issuing nationality from the error responses returned in abnormal sessions —
+in a protocol designed specifically not to leak that, where the replies to inputs nobody
+specified turned out to be more distinctive than the data the design was protecting.
+`nmap`'s OS detection is the same technique aimed at TCP stacks, and state machine
+inference has since reproduced the distinguishers independently.
 
 So when the report answers "what does the attacker get," implementation and version
 identification is an available answer, and it is the one to give when the disagreement is
@@ -311,8 +316,13 @@ re-validated by the other.
   rotation that steers the receiver into decoding a different frame, and the unstated
   assumption that received objects are the transmitted ones.
 - L. Sassaman, M. L. Patterson, S. Bratus. A Patch for Postel's Robustness Principle.
-  IEEE Security & Privacy, March/April 2012 — liberal acceptance as the generator of a
-  differential-rich ecosystem.
+  IEEE Security & Privacy, March/April 2012 — ambiguity as a property of the protocol
+  rather than of a message, and why robustness cited as a reason to tolerate malformation
+  is a finding.
+- L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
+  Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — the parse-tree
+  differential argument behind liberal acceptance generating a differential-rich
+  ecosystem, and CleanFeed, which that report attributes to British Telecom.
 - E. Poll, J. de Ruiter, A. Schubert. Protocol State Machines and Session Languages:
   Specification, Implementation, and Security Flaws. LangSec / IEEE SPW 2015 —
   disagreement as identity: e-passport nationality recovered from abnormal-session
