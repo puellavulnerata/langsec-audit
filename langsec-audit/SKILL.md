@@ -283,7 +283,16 @@ a long audit so findings get framed right the first time.
 - L. Sassaman, M. L. Patterson, S. Bratus, M. E. Locasto, A. Shubina. Security
   Applications of Formal Language Theory. Dartmouth TR2011-709, 2011 — Rule 3: that two
   components' agreement on a language is undecidable above deterministic context-free, so
-  composition can only be tested for.
+  composition can only be tested for; and the split of Steps 3 and 4 into syntactic
+  validity followed by a valid transition in the state machine.
+- L. Sassaman, M. L. Patterson, S. Bratus, A. Shubina. The Halting Problems of Network
+  Stack Insecurity. USENIX ;login: 36(6), 2011 — the same split, stated for a network
+  stack, and the framing of a protocol's grammar and its state machine as one question
+  asked twice.
+- M. Tullsen, W. Harris, P. Wyatt. Research Report: Strengthening Weak Links in the PDF
+  Trust Chain. LangSec / IEEE SPW 2022 — the validator-versus-parser distinction the
+  scoping step turns on, and the observation that a tool matching a specification exactly
+  would reject much of the real corpus.
 
 ---
 
