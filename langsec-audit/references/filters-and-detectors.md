@@ -72,11 +72,13 @@ Two practical constraints on doing this at all:
 ## Disagreement is the stronger signal
 
 A panel of independent parsers gives more than the union of their errors: it gives the
-places where they *disagree*, which is the langsec-native detector. One tool finding an
-object where another finds nothing, two tools recovering different structures, a strict
-implementation rejecting what a permissive one renders — each is evidence that the
-artifact was built to be read two ways, which is the thing worth catching and is not
-visible to any single parser.
+places where they *disagree*, which is the langsec-native detector. Note what is and is
+not measured here — the corpus study below scores per-tool error co-occurrence, not
+cross-tool disagreement as a feature, so this section is an argument from the accept-set
+relation rather than a reported result. One tool finding an object where another finds
+nothing, two tools recovering different structures, a strict implementation rejecting what
+a permissive one renders — each is evidence that the artifact was built to be read two
+ways, which is the thing worth catching and is not visible to any single parser.
 
 This costs nothing extra to build if the project already runs a panel, and it is the same
 harness as the differential testing in `differentials.md`. Two adjacent uses are worth
@@ -103,8 +105,10 @@ real traffic are those with a near-zero base rate in benign data:
 
 Where the parsers cannot be modified, these can often be obtained by observing them:
 syscall- and library-level tracing yields read lengths, buffer counts, and the gaps
-between accessed offsets without touching the tool, and taint-tracking instrumentation
-maps input bytes to the code that consumed them, which is coverage measured directly. The
+between accessed offsets without touching the tool. Taint-tracking instrumentation maps
+input bytes to the code that consumed them, which is coverage measured directly — but that
+one is not free of the binary: the tooling here builds against an LLVM pass, so it needs a
+rebuild rather than just a trace. The
 tool class that does not really exist yet is format-aware tracing — a debugger for the
 format's own virtual machine rather than the CPU's — and if the project is building one,
 the metric set is format-specific by construction: cavities matter for random-access
@@ -119,7 +123,10 @@ Be precise about the claim, because overselling it is how this work loses its bu
   backdoor, or a malicious sub-format wrapped correctly. Werewolf files are the design
   target of anyone building these, and structural detection does not see them.
 - A malformed artifact is usually just badly written. Most real traffic diverges from its
-  specification somewhere.
+  specification somewhere. Where a study reports a benign base rate, check whether the
+  benign population is the same corpus as the malicious one — in the PDF work below it is
+  not — and check the denominator behind any "well-formed implies benign" claim, which
+  there rests on 22 files out of 58,906.
 - The honest framing is therefore not "we detect malware structurally." It is that the
   filter **reduces the input language reaching the consumer**, so that whatever the
   consumer's parsing bugs are, fewer of them are reachable. That is a Rule 1 argument and
