@@ -131,6 +131,26 @@ A kernel-side and a userspace-side reader. A parser and its serializer, which en
 an implicit second model of the format. A validator run at ingest and a processor run
 later, each with its own idea of the layout.
 
+**The observability re-parse.** A metrics counter, an audit digest, a sampling or tracing
+hook — anything that re-reads the payload the application also parses in order to describe
+it. Nobody calls it a parser: it is filed under observability, it is usually a hand-rolled
+byte loop written to be counts only, and it reads as too simple to be a grammar. It is one
+anyway, and it is the *inverse* of the stage that cannot reject — this stage does reject,
+and counting its rejections is the whole feature; it simply rejects under a different
+language than the consumer's. A summary pass over stored server-sent events that splits on
+newlines and JSON-parses each `data:` line separately reports two unparseable frames where
+the concatenation rule gives one event that parses, and zero where it gives one event that
+does not: the same bytes scored both too harshly and too leniently by one reader. False
+positives fire the counter on healthy traffic until somebody tunes it out; the false
+negative reports clean on precisely the anomaly the counter exists to catch. And because
+the output is what an operator reaches for mid-incident, the disagreement misdirects the
+human response inside the tool built for it. Grep the vocabulary rather than the shape —
+`summar`, `metric`, `telemetr`, `statistic`, `digest` — on any path that also carries the
+real parser's input, and recommend the sharp fix: **do not re-parse; count what the real
+parser dispatched.** Where only a raw pass will do, because the library drops something
+the count needs to see, restrict its output to the claims that level can honestly make. A
+wrong count is worse than an absent one.
+
 **Across a network boundary.** Proxy versus origin is the canonical case. HTTP request
 smuggling comes entirely from this: `Content-Length` versus `Transfer-Encoding`,
 duplicated headers, whitespace before the colon, obsolete line folding, bare CR. Any

@@ -103,6 +103,59 @@ and computational complexity in protocols should be discouraged rather than abso
   `fallback`, `lenient`, `tolerant` — and, for each hit, ask which components take that
   path and which do not.
 
+**The sweep is an instrument; check it before trusting a negative.** Every item above is a
+grep, and `grep` decides a file is binary from a prefix heuristic and then skips it in
+silence, so a clean sweep and an unread file produce identical output. That is
+`second-parsers.md`'s argument about prefix-based identification turned inward — anything
+deciding on less input than the consumer sees is a second parser with a smaller domain,
+and the sweep is one. A single NUL pasted into a
+comment is enough to remove a source file from every `grep` audit of a tree, including the
+secret scan. Pass `-a`, and note that the other tools skip for their own reasons: `rg`
+honours ignore files, `git grep` honours pathspecs, and each carries its own binary
+heuristic. Then, before concluding that anything is absent, run a **positive control** —
+grep for something you know is present and confirm the expected hit count. The flag fixes
+the one known cause; the control catches the ones nobody has enumerated, such as a path an
+ignore file excluded, a symlink not followed, a directory argument that did not cover the
+tree, or a pattern that does not mean what it looks like. `reporting.md` requires an
+absence claim to say what backs it, and for most of them what backs it is a sweep.
+
+## Siblings that share a job but not a format
+
+Where two components implement the same role over different wire languages — one backend
+adapter per provider, one importer per vendor format, a legacy path beside its
+replacement — no input reaches both, and everything above is unavailable. A differential
+test needs one byte string that both components accept, and none exists. What they share
+is a job, not a format. The wire-vocabulary sweep does not help either: it finds the sites
+that *parse*, and what is missing at the second site is a decision — an absent guard, an
+absent bound, an absent table — which has no tag constant or field name to grep for.
+
+Compare their decisions instead. Four diffs, all mechanical:
+
+- **Diff the allowlists.** Siblings that each carry a known-keys, known-events or
+  "accounted for" constant should have those diffed as sets. An entry present in one and
+  absent in the other is either a real protocol difference or a gap, and the code rarely
+  says which.
+- **Diff the failure idiom at analogous sites.** Defaulting on one side against skipping
+  on the other — an unusable value silently replaced rather than refused — is a decision
+  about the accepted language, and it is a one-line grep once you look for the pair rather
+  than for the site.
+- **Diff the shape of the per-entity state.** A single most-recent slot on one side and a
+  keyed map on the other means one sibling recognizes a narrower session language than its
+  twin. The keyed map is often the residue of a bug already fixed once, in one place.
+- **Treat a cross-reference as a claim to check.** Where one sibling's comment says "same
+  reason as X" or "the identical shape as Y", that is an assertion about a component the
+  reader has not opened, and it can cite a rule that has since been shown wrong.
+
+The reusable form: **a rule stated in one sibling is a claim about the other.** An
+invariant asserted in one place and absent in its twin is a finding even when neither
+component is wrong on its own input — which is why neither shows up in a review of either
+module alone.
+
+Writing the lesson down is not a substitute for the diff. A codebase can carry the
+observation in the architecture document every contributor reads and still ship the same
+asymmetry repeatedly, because prose is consulted by people who already suspect the
+problem. The four diffs run without suspecting anything.
+
 ## Testing for disagreement
 
 Structural findings are stronger than tests, but tests are what convince people:
