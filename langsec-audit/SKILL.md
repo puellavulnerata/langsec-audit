@@ -272,6 +272,10 @@ reaches both and there is nothing to feed a differential test; `differentials.md
 four decision diffs that apply instead, and the rule they share — an invariant asserted in
 one sibling is a claim about the other.
 
+Before reporting that a sweep came back empty, check the instrument: `grep` skips files it
+judges binary without saying so, so pass `-a` and run a positive control against something
+you know is present. A clean sweep and an unread file look identical in the output.
+
 ## Step 6 — Weird machines
 
 Ask what an attacker can *compute* here, not just what can crash. Read

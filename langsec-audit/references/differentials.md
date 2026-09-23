@@ -103,6 +103,22 @@ and computational complexity in protocols should be discouraged rather than abso
   `fallback`, `lenient`, `tolerant` — and, for each hit, ask which components take that
   path and which do not.
 
+**The sweep is an instrument; check it before trusting a negative.** Every item above is a
+grep, and `grep` decides a file is binary from a prefix heuristic and then skips it in
+silence, so a clean sweep and an unread file produce identical output. That is
+`second-parsers.md`'s argument about prefix-based identification turned inward — anything
+deciding on less input than the consumer sees is a second parser with a smaller domain,
+and the sweep is one. A single NUL pasted into a
+comment is enough to remove a source file from every `grep` audit of a tree, including the
+secret scan. Pass `-a`, and note that the other tools skip for their own reasons: `rg`
+honours ignore files, `git grep` honours pathspecs, and each carries its own binary
+heuristic. Then, before concluding that anything is absent, run a **positive control** —
+grep for something you know is present and confirm the expected hit count. The flag fixes
+the one known cause; the control catches the ones nobody has enumerated, such as a path an
+ignore file excluded, a symlink not followed, a directory argument that did not cover the
+tree, or a pattern that does not mean what it looks like. `reporting.md` requires an
+absence claim to say what backs it, and for most of them what backs it is a sweep.
+
 ## Siblings that share a job but not a format
 
 Where two components implement the same role over different wire languages — one backend
