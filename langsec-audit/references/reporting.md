@@ -14,7 +14,7 @@ What was examined, what was not, and what was assumed.
 
 ## Input language inventory
 One row per recognizer, not per format; siblings repeat the Input value.
-| Input | Entry point | Specification | Language class | Recognizer class |
+| Input | Entry point | Specification | Language class | Recognizer class | Depth |
 
 ## Recognizer boundary
 Where it is, or that there isn't one. Note any streaming that the format doesn't permit.
@@ -38,10 +38,32 @@ the input is a single artifact with no history.
 ## Open questions
 ```
 
-The "checked and found sound" section is not filler. Without it a reader cannot tell the
-difference between a clean subsystem and one nobody looked at. It is also an *absence*
-claim, so say what backs it — see the approximation-direction section of
-`grammar-inference.md` for which tools can support one and which cannot.
+## Disclosing coverage
+
+A structural claim and an absence claim look identical on the page, and this method's
+output is mostly the two of them. The report therefore has to say not only what was found
+but where the looking went — otherwise a subsystem nobody opened reads exactly like a
+clean one.
+
+**Every inventory row carries a depth.** Three values are enough: *probed*, meaning an
+executable check was run; *read*, meaning the code was read and reasoned about; and
+*listed*, meaning identified but not examined. Because the column is part of the table,
+a recognizer cannot appear in the inventory, appear in no later section, and quietly read
+as absence of findings rather than absence of examination — the cell would be empty and an
+empty cell is visible. Keying the table by recognizer is what makes this work: a row per
+format lets a probed sibling's depth stand for an unprobed one.
+
+Two things this buys past honesty. It makes the report's own coverage reviewable, so
+someone can disagree with where the depth went. And the rows below *probed* are a work
+queue — each is a named next probe, which is more use to whoever receives the audit than a
+silent gap.
+
+**Checked and found sound** keeps what the inventory cannot: subsystems that are not
+inventory rows. For input languages the depth column now draws the distinction the section
+was invented for, so do not draw it twice. It remains an *absence* claim, so say what
+backs it — see the approximation-direction section of `grammar-inference.md` for which
+tools can support one and which cannot, and Step 5's note on checking a sweep before
+trusting it to have come back empty.
 
 ## Bounding a claim about a filter
 
