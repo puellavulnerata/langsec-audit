@@ -337,8 +337,11 @@ Three failures recur in every language; each idiom file names its local spelling
 ## The report
 
 Read `reporting.md` before writing up: it has the required structure, the finding
-template, and the calibration rules for what belongs in a finding and what does not. Skim
-it early on a long audit so findings get framed right the first time.
+template, the calibration rules for what belongs in a finding and what does not, and the
+three coverage disclosures — a depth per inventory row, an outcome per step, and a
+reachability per finding — which are what keep an unexamined thing from reading as a clean
+one. Skim it early on a long audit so findings get framed right the first time, and note
+that depth and reachability are recorded as you go rather than reconstructed at the end.
 
 ## Sources
 
