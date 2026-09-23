@@ -34,6 +34,10 @@ the input is a single artifact with no history.
 - **Structural fix:** what removes the class
 - **Local fix:** what stops this instance
 
+## Step coverage
+One line per step: findings (linked), checked and nothing found (with what backs it), or
+not run (with why).
+
 ## Checked and found sound
 ## Open questions
 ```
@@ -52,6 +56,27 @@ a recognizer cannot appear in the inventory, appear in no later section, and qui
 as absence of findings rather than absence of examination — the cell would be empty and an
 empty cell is visible. Keying the table by recognizer is what makes this work: a row per
 format lets a probed sibling's depth stand for an unprobed one.
+
+**Every step gets an outcome, not only every finding.** Findings are organised by
+category, so a step that produced nothing produces no text, and "this step found nothing"
+is indistinguishable from "this step was never run." One line per step, with three
+permitted outcomes: findings, linked; *checked, nothing found*, with what backs it; or
+*not run*, with why.
+
+This is a different axis from depth, and both are needed. A language can be probed
+exhaustively by Steps 1 through 3 and never subjected to Step 6 — depth says *what* was
+examined, the step line says *how*. Steps 6 and 7 also do not decompose by input language
+at all: Step 6 asks what an attacker can compute from state accumulated across a
+subsystem, and Step 7 is keyed by the implementation language rather than the wire format.
+Neither would fit a column on the inventory even in principle.
+
+*Checked, nothing found* is worth publishing rather than filler, and Step 6 is the case
+that proves it. "All three ingredients are present, and the transitions compose into
+nothing beyond keyed writes into a bounded array" is a real result about the system, and
+it is the sentence the next auditor most wants, because it says the question was asked and
+answered rather than skipped. The same goes for a section these rules let you omit:
+"omitted, the input has no history" and "omitted, I did not think about it" are otherwise
+the same silence.
 
 Two things this buys past honesty. It makes the report's own coverage reviewable, so
 someone can disagree with where the depth went. And the rows below *probed* are a work
