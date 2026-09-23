@@ -13,6 +13,7 @@ for what belongs in it.
 What was examined, what was not, and what was assumed.
 
 ## Input language inventory
+One row per recognizer, not per format; siblings repeat the Input value.
 | Input | Entry point | Specification | Language class | Recognizer class |
 
 ## Recognizer boundary
