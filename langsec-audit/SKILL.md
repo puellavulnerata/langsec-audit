@@ -267,6 +267,11 @@ the bytes are — a detector run before the parser is a parser with a smaller do
 Sessions have differentials too: two peers, two roles, or a fast path and a resumption
 path that disagree about which sequences are permitted.
 
+Where two components implement the same job over *different* wire languages, no input
+reaches both and there is nothing to feed a differential test; `differentials.md` has the
+four decision diffs that apply instead, and the rule they share — an invariant asserted in
+one sibling is a claim about the other.
+
 ## Step 6 — Weird machines
 
 Ask what an attacker can *compute* here, not just what can crash. Read
