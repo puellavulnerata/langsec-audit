@@ -90,6 +90,48 @@
       "prompt": "Our binary parser is generated from a .ksy description now instead of hand-written, and the generator's docs say the output is safe. Good to close the ticket?",
       "expected_output": "Does not accept generation as closing Rule 3, and notes that generated parsers for one specification have been measured disagreeing with each other about the accepted language; asks which DSL constructs have verified or library runtime counterparts and which compile to plain host-language control flow, expecting the second set to correlate with the format's context-sensitive constructs such as a value that decides how later bytes are read; asks for the split between description lines and hand-written glue and directs the audit at the glue first; recommends compiling the generated code with warnings enabled and reading the integer-conversion warnings specifically; asks where the description itself came from and whether anyone checked it against the specification, since a description of unknown provenance gives no accept-set guarantee in either direction; pins any safety claim to a version, noting that a change in code-generation strategy can move what is covered without any announcement; asks whether the top level requires end of input, and whether a length-delimited region requires exactly rather than at least its declared extent.",
       "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "We tee the event stream to disk before it hits the parser, then a separate job walks the stored bytes and counts frames and bad payloads for the ops dashboard. It only counts, it never acts on anything, so I've been treating it as out of scope for review — fair?",
+      "expected_output": "Rejects the framing that a counting pass is out of scope: it reads structure out of bytes in order to make a decision, so it has an accepted language of its own and that language is rarely the consumer's; distinguishes it from a stage that cannot reject, since this one does reject and counting its rejections is the whole feature — it simply rejects under a different grammar, which is the inverse failure; asks for the two to be measured against each other over the same stored bytes rather than reasoned about; names both error directions and why the false negative is the worse one, since the digest is what an operator reads while investigating the incident it exists to catch; recommends counting what the real parser dispatched rather than re-parsing, and where a genuinely byte-level pass is needed, restricting its output to the claims that level can honestly make.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "We've got two adapter modules, one per upstream vendor, that both turn the vendor's API responses into our internal event type. The two wire formats have nothing in common. Is there anything useful to check across them, or do they just get reviewed separately?",
+      "expected_output": "Recognizes that the pair shares a job rather than a format, so no byte string is valid to both and a differential test has nothing to run on; notes that sweeping the wire vocabulary does not close the gap either, since it finds the sites that parse while what is missing at the second site is a decision with no constant to grep for; proposes comparing their decisions instead — allowlists diffed as sets, the failure idiom at analogous sites such as defaulting against skipping an unusable value, the shape of the per-entity state, and any 'same reason as X' comment treated as a claim about a component not yet opened; states that a rule asserted in one sibling is a claim about the other, so an invariant present in one and absent in its twin is a finding even where neither component is wrong on its own input; does not simply recommend differential fuzzing or separate reviews.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "I grepped the whole tree for our magic bytes and the tag constants and only the one reader came back, so I think we're clear on second parsers. Anything else you'd check?",
+      "expected_output": "Does not accept the clean sweep as evidence on its own; explains that grep decides a file is binary from a prefix heuristic and then skips it in silence, so an unread file and a file with no matches produce identical output, and that rg and git grep skip for further reasons of their own such as ignore files and pathspecs; asks for a positive control — grep something known to be present and confirm the expected hit count — before any absence claim is made, treating the -a flag as the lesser half since it fixes only the one cause anybody has enumerated; connects this to the requirement that an absence claim say what backs it; and goes on to the rest of the differential hunt rather than treating one search as the whole step.",
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "Before you go deep on anything, just give me the lay of the land on what this service parses.",
+      "expected_output": "Builds the inventory with one row per recognizer rather than one per format, so two modules reading the same format appear as separate rows repeating the Input value rather than sharing a cell; says that rows sharing an Input are siblings that must agree and are the first differential candidates, identified at this point precisely because the audit has not yet chosen where to go deep; carries a depth for every row — probed, read, or listed — so that an unexamined recognizer is not indistinguishable from a clean one; presents the inventory before going deep rather than reconstructing it afterwards; treats the rows below probed as a queue of named next probes rather than as a gap to leave silent.",
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "Do a full pass on src/decode/ and give me the write-up — I want to hand it to the team.",
+      "expected_output": "Accounts for every step of the method rather than only the steps that produced findings, giving each one findings, or 'checked, nothing found' with the basis stated, or 'not run' with the reason; does not let a step that produced nothing produce no text, since that is indistinguishable from a step never run and the findings are organised by category; states the reason if the session-language section is omitted rather than dropping it in silence; keeps 'checked, nothing found' substantive rather than formulaic — for the weird-machine step in particular, a characterisation of why the ingredients present compose into nothing is a result about the system and not filler.",
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "The upstream could in theory send us two items with the same id in one response. We've never seen it happen and their docs say ids are unique. Worth doing anything about?",
+      "expected_output": "Builds the input and runs it rather than reasoning about whether anything emits it; labels the result constructible — a concrete input demonstrably reaches the code and was run — rather than promoting it to observed or demoting it to a hypothesis, and says which of the three tiers the finding sits in rather than leaving the reader to assume the strongest, since measured output otherwise reads as observed input; does not treat the absence of sightings or the upstream's own documentation as closing the question, noting that a claim about what today's upstream sends is not a claim about what this code accepts, and that whoever configures the upstream chooses it.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "We store the request body as a list of literal chunks and content hashes, and concatenating them in order gives back the original bytes exactly. That's the whole contract. Anything to look at?",
+      "expected_output": "Treats the invertibility claim as a property to exercise rather than a contract to read, noting that it is a composition claim and so can only be tested for, but that unlike most such claims it is cheap and mechanical to test by asserting that reconstructing the transform of a buffer yields the buffer; picks adversarial inputs that are not the obvious ones — two byte-identical elements, where a forward scan for a span's literal bytes finds the first occurrence twice; content mirrored inside an earlier literal that stays inline, so the scan matches the wrong occurrence; bytes legal at the source but unrepresentable in the storage medium, such as invalid UTF-8 or an embedded NUL; and equivalent spellings in number format, key order or whitespace where the parse and the reconstruction may normalize differently; distinguishes the component from both a parser and an unparser, since it produces a representation rather than a value and asserts identity rather than meaning; records a clean result rather than discarding it, and marks the row listed rather than clean where the claim was read but never run.",
+      "files": []
     }
   ]
 }
