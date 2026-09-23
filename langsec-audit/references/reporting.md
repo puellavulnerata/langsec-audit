@@ -30,6 +30,7 @@ the input is a single artifact with no history.
 - **Rule violated:** minimal power / full recognition before processing / composition agreement
 - **Location:**
 - **Reachable input:** the byte string, or the message sequence, that gets there
+- **Reachability:** observed | constructible | hypothesis
 - **Consequence:** what an attacker gets, computes, or makes two parties disagree about
 - **Structural fix:** what removes the class
 - **Local fix:** what stops this instance
@@ -119,8 +120,18 @@ artifact the property was actually tested over.
 
 ## Calibration
 
-- Anchor every finding to a concrete input. If you cannot describe the byte string that
-  reaches the code, it is a hypothesis; put it under Open questions and label it.
+- Anchor every finding to a concrete input, and say how reachable that input is.
+  **Observed**: the shape appears in captured traffic, or a specification requires it.
+  **Constructible**: a concrete input demonstrably reaches the code and was run, with no
+  evidence that anything emits it. **Hypothesis**: no concrete input yet — which is not a
+  finding, so put it under Open questions and label it. Constructible is neither of the
+  others and is not the lesser finding it looks like: the adversary is often the one
+  choosing whether an input occurs, and a measured result whose input nobody has seen in
+  the wild is where confirmed bugs frequently start. But a report that does not separate
+  the three invites the strongest reading, because measured output reads as observed
+  input. The threat model sets the weight. "No backend sends this" is a claim about
+  today's backends, and somebody chooses the backend; "no real file looks like this"
+  barely matters when the attacker supplies the file.
 - Prefer one structural finding to five instances of it. List the instances underneath
   the structural finding, not as peers of it.
 - Skip generic hygiene — naming, missing `const`, formatting. It dilutes the findings
