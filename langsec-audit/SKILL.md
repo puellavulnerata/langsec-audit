@@ -131,6 +131,18 @@ For each attacker-controlled input:
   `unparsing.md`. A forwarding sink whose target language nobody has named is the same
   finding as a format with no grammar.
 
+**Key the inventory by recognizer, not by format.** Before filling the table in, sweep the
+tree for the format's magic values, tag constants and field names, and give every site
+that knows the wire layout its own row, repeating the format in the Input column. A
+format-keyed inventory hides implementation duplication, and implementation duplication is
+where differentials live. Two rows sharing an Input value are siblings that must agree,
+and they are Step 5's first candidates — named here, before Steps 2 through 4 spend the
+audit's depth. This is Step 5's sweep run early, so it carries Step 5's caveat: check the
+instrument before trusting it to have come back empty, since a clean sweep and an unread
+file look identical in the output. Where the siblings implement one job over different
+wire languages, no input reaches both and `differentials.md` has the decision diffs that
+apply instead.
+
 If a format has no written grammar, that is finding #1, ahead of anything in the code: the
 accepted language is whatever the code happens to accept, which nobody has enumerated and
 which changes with every patch. Read `grammar-inference.md` before recommending that
@@ -325,8 +337,11 @@ Three failures recur in every language; each idiom file names its local spelling
 ## The report
 
 Read `reporting.md` before writing up: it has the required structure, the finding
-template, and the calibration rules for what belongs in a finding and what does not. Skim
-it early on a long audit so findings get framed right the first time.
+template, the calibration rules for what belongs in a finding and what does not, and the
+three coverage disclosures — a depth per inventory row, an outcome per step, and a
+reachability per finding — which are what keep an unexamined thing from reading as a clean
+one. Skim it early on a long audit so findings get framed right the first time, and note
+that depth and reachability are recorded as you go rather than reconstructed at the end.
 
 ## Sources
 
