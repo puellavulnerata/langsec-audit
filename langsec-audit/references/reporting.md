@@ -22,12 +22,16 @@ Where it is, or that there isn't one. Note any streaming that the format doesn't
 Where the state machine lives, or that it doesn't exist. Omit this section only when
 the input is a single artifact with no history.
 
-## Findings ### F1: <title>   [structural | session | differential | weird-machine |
-implementation] - Rule violated: minimal power / full recognition before processing /
-composition agreement - Location: - Reachable input: the byte string, or the message
-sequence, that gets there - Consequence: what an attacker gets, computes, or makes two
-parties disagree about - Structural fix: what removes the class - Local fix: what stops
-this instance
+## Findings
+
+### F<n>: <title>  [structural | session | differential | weird-machine | implementation]
+
+- **Rule violated:** minimal power / full recognition before processing / composition agreement
+- **Location:**
+- **Reachable input:** the byte string, or the message sequence, that gets there
+- **Consequence:** what an attacker gets, computes, or makes two parties disagree about
+- **Structural fix:** what removes the class
+- **Local fix:** what stops this instance
 
 ## Checked and found sound
 ## Open questions
