@@ -220,6 +220,18 @@ completes first.
 Never assume a check exists because it would be sensible to have one. Find it in the code
 or report it missing.
 
+A transform claiming to be **invertible** is a third case, and neither the parser
+questions above nor `unparsing.md` reach it: it produces a representation rather than a
+value, and the relation asserted between the writer and the reader is identity rather than
+meaning. Serialization round trips, content-addressed chunking, compression wrappers,
+canonicalization, any design that stores a recipe and replays it later. The claim is a
+Rule 3 claim, so it can only be tested for — but unlike most Rule 3 cases it is cheap and
+mechanical to test, and `differentials.md` has the test and the input classes that break
+it, `unparsing.md` the adversarial form where the data holds control tokens of the output
+language, and `second-parsers.md` the invertibility and injectivity obligations the claim
+carries. Finding the contract written down is not the same as exercising it: a transform
+whose central claim nobody ran is a *listed* row in the inventory, not a clean one.
+
 **Streaming is the hard case and must be called out.** Processing element *k* while *k+1*
 is unread cannot be full recognition, so the rule holds only per element, and only if no
 later element can change the interpretation of an earlier one — which offsets,

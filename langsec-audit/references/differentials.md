@@ -185,6 +185,19 @@ cluster as a hypothesis about the oracle first. And **triage yield is what decid
 the campaign is worth funding**: 100 candidate discrepancies yielded 3 confirmed bugs,
 where those 58,808 yielded none. Budget for the triage, not the fuzzing.
 
+Where byte-exact invertibility is a component's whole contract rather than a property of a
+format — a stored representation that must reproduce the original on replay — the
+round-trip and canonicality tests above are the ones that matter, and the interesting
+inputs are not the obvious ones. Four classes worth generating: **duplicate content**, two
+byte-identical elements, where a forward scan for a span's literal bytes finds the first
+occurrence twice; **content mirrored inside an earlier literal**, where a span's bytes
+also appear inside a fragment that stays inline, so the scan matches the wrong occurrence;
+**bytes legal at the source but unrepresentable in the storage medium**, invalid UTF-8 and
+embedded NUL being the usual pair; and **equivalent spellings** — number formats, key
+order, whitespace — where the transform's parse and its reconstruction may normalize
+differently. A clean result is worth recording rather than discarding: it is an absence
+claim about the one property the component exists to have.
+
 ## Disagreement is also identity
 
 Not every differential is an exploit, and the ones that are not still belong in the
