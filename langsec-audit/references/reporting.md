@@ -20,8 +20,9 @@ One row per recognizer, not per format; siblings repeat the Input value.
 Where it is, or that there isn't one. Note any streaming that the format doesn't permit.
 
 ## Session language
-Where the state machine lives, or that it doesn't exist. Omit this section only when
-the input is a single artifact with no history.
+Where the state machine lives, or that it doesn't exist. Drop this section only when the
+input is a single artifact with no history, and say that is why rather than dropping it
+in silence.
 
 ## Findings
 
@@ -58,6 +59,11 @@ as absence of findings rather than absence of examination — the cell would be 
 empty cell is visible. Keying the table by recognizer is what makes this work: a row per
 format lets a probed sibling's depth stand for an unprobed one.
 
+Two things this buys past honesty. It makes the report's own coverage reviewable, so
+someone can disagree with where the depth went. And the rows below *probed* are a work
+queue — each is a named next probe, which is more use to whoever receives the audit than a
+silent gap.
+
 **Every step gets an outcome, not only every finding.** Findings are organised by
 category, so a step that produced nothing produces no text, and "this step found nothing"
 is indistinguishable from "this step was never run." One line per step, with three
@@ -78,11 +84,6 @@ it is the sentence the next auditor most wants, because it says the question was
 answered rather than skipped. The same goes for a section these rules let you omit:
 "omitted, the input has no history" and "omitted, I did not think about it" are otherwise
 the same silence.
-
-Two things this buys past honesty. It makes the report's own coverage reviewable, so
-someone can disagree with where the depth went. And the rows below *probed* are a work
-queue — each is a named next probe, which is more use to whoever receives the audit than a
-silent gap.
 
 **Checked and found sound** keeps what the inventory cannot: subsystems that are not
 inventory rows. For input languages the depth column now draws the distinction the section
